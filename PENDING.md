@@ -50,7 +50,8 @@ Last updated: 2026-11-16 (cycle 1)
 | 28 | Deploy the asset-ai function update (new 'advise' action) after the predictive PR merges | owner | todo |
 | 29 | Sensors: pick wireless temperature (walk-ins / freezers) and current / vibration sensors; then a sensor intake endpoint (readings source 'sensor') | owner + agent | todo |
 | 30 | **AI energy management** (owner, 11-22) | owner request | todo (next PR) |
-| 31 | **AI inspections** (owner, 11-22) | owner request | todo |
+| 31 | **Inspections & audits** (owner, 12-08; sample PDF/Excel approved): fx20 applied; /inspections — phone camera photos, comments, readings, Pass/Fail/N/A, signatures, score + grade, PDF + Excel; work orders only by hand per failed item | owner request | in PR |
+| 32 | Inspections next: AI photo check (spot the fault in a photo, suggest Pass/Fail + comment); scheduled inspections per store (monthly) with reminders; score trend per store on the dashboard; offline drafts | agent | todo |
 
 ## Log
 _(done items move here)_
