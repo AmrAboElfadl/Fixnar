@@ -83,7 +83,6 @@ export default function PublicAssetScan({ id, signedIn }) {
         {asset.brand && <span>Brand: {asset.brand}</span>}
         {asset.model && <span>Model: {asset.model}</span>}
         {asset.serial_number && <span>S/N: {asset.serial_number}</span>}
-        {asset.purchase_date && <span>Bought: {fmtDate(asset.purchase_date)}</span>}
         <span style={{ textTransform:'capitalize' }}>Status: {asset.status}</span>
       </div>
     </div>
@@ -118,7 +117,7 @@ export default function PublicAssetScan({ id, signedIn }) {
       <div style={{ fontWeight:700, marginBottom:10 }}>Service history</div>
       {history.length === 0 ? <div style={{ color:'var(--text3)', fontSize:13 }}>No work orders for this asset yet.</div> : history.map((w, i) => (
         <div key={i} style={{ display:'flex', justifyContent:'space-between', gap:10, padding:'9px 0', borderTop:'1px solid var(--border)', fontSize:13 }}>
-          <span><b>{w.wo_type === 'ppm' ? 'PPM' : w.priority}</b> · {w.title}</span>
+          <span><b>{w.wo_type === 'ppm' ? 'PPM' : w.priority}</b> · {w.wo_type === 'ppm' ? 'Planned maintenance' : 'Breakdown repair'}</span>
           <span style={{ color:'var(--text3)', whiteSpace:'nowrap' }}>{STATUS_LABEL[w.status] || w.status} · {fmtDate(w.done_at || w.created_at)}</span>
         </div>
       ))}
