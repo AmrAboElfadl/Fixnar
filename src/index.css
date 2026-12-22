@@ -282,3 +282,6 @@ body {
   .fx-main { padding: 0 !important; margin: 0 !important; }
   .fx-print-block { break-inside: avoid; }
 }
+
+/* EPD wordmark: drop "FACILITIES" in the top bar on phones */
+@media (max-width: 600px) { .fx-topbar .epd-sub { display: none !important; } }

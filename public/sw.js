@@ -1,6 +1,6 @@
 // Fixnar service worker — makes the app installable and loads fast on weak signal.
 // App files: cache-first after first load. Data (Supabase): always network, never cached.
-const CACHE = 'fixnar-v3'
+const CACHE = 'fixnar-v4'
 const SHELL = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png']
 const STATIC_ASSETS = ['/manifest.json', '/icon-192.png', '/icon-512.png']
 

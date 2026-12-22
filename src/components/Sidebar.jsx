@@ -5,6 +5,7 @@ import WorkspaceSwitcher from './WorkspaceSwitcher'
 import ChangePassword from './ChangePassword'
 import { useState as useStateCP } from 'react'
 import { hasModule, moduleOfPath, BRAND } from '../lib/brand'
+import { EpdMark, EpdWordmark } from './EpdLogo'
 
 const DEV_EMAIL = import.meta.env.VITE_DEV_EMAIL || 'amrmorsy93@gmail.com'
 
@@ -84,10 +85,10 @@ export default function Sidebar({ open, onClose, pinned, onPin }) {
         <div style={{ display:'flex', alignItems:'center', gap:8 }}>
           {BRAND.logo
             ? <img src={BRAND.logo} alt="" style={{ width:28, height:28, borderRadius:8, objectFit:'contain', background:'#fff' }}/>
-            : (<div style={{ width:28, height:28, borderRadius:8, background:'var(--green)', display:'flex', alignItems:'center', justifyContent:'center' }}>
-            <span style={{ color:'white', fontSize:14, fontWeight:700 }}>+</span>
-          </div>)}
-          <span style={{ fontWeight:700, fontSize:15, color:'var(--text)' }}>{BRAND.name}</span>
+            : <EpdMark size={28}/>}
+          {BRAND.isClient
+            ? <span style={{ fontWeight:700, fontSize:15, color:'var(--text)' }}>{BRAND.name}</span>
+            : <EpdWordmark size={16} compact/>}
         </div>
         <button
           onClick={onPin}

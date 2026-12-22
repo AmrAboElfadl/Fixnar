@@ -5,6 +5,7 @@ import { useLocation } from 'react-router-dom'
 import { WORKSPACES, CURRENT, switchWorkspace, sessionKey } from '../lib/workspaces'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
+import { EpdMark, EpdWordmark } from '../components/EpdLogo'
 
 const MAX_ATTEMPTS = 10
 const LOCKOUT_MINUTES = 10
@@ -178,13 +179,10 @@ export default function Login() {
             ? <img src={BRAND.banner} alt={BRAND.name} style={{ width:'100%', maxWidth:360, background:'#fff', borderRadius:12, padding:8, marginBottom:16 }}/>
             : BRAND.logo
             ? <img src={BRAND.logo} alt="" style={{ width:56, height:56, borderRadius:16, objectFit:'contain', background:'#fff' }}/>
-            : (<div style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:56, height:56, background:'var(--green)', borderRadius:16, marginBottom:16 }}>
-            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-              <path d="M4 14h8M16 14h8M14 4v8M14 16v8" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
-              <circle cx="14" cy="14" r="3" fill="white"/>
-            </svg>
-          </div>)}
-          <h1 style={{ color:'#ffffff', fontSize:28, fontWeight:600, margin:0, letterSpacing:'-0.5px' }}>{BRAND.name}</h1>
+            : (<div style={{ display:'inline-block', marginBottom:16 }}><EpdMark size={64}/></div>)}
+          {BRAND.isClient
+            ? <h1 style={{ color:'#ffffff', fontSize:28, fontWeight:600, margin:0, letterSpacing:'-0.5px' }}>{BRAND.name}</h1>
+            : <h1 style={{ margin:0 }}><EpdWordmark size={34} color="#ffffff"/></h1>}
           <p style={{ color:'#6b7280', fontSize:14, margin:'6px 0 0' }}>{BRAND.tag}</p>
         </div>
 
