@@ -1,39 +1,27 @@
-// EPD brand: the logo mark (a rounded tile with a bold "E" and a live green dot)
-// and the wordmark set in Sora. Used wherever the workspace has no logo of its own.
+// EPD brand: the logo mark (navy tile with "EPD" and a green underline, green edge)
+// and the wordmark "EPD | FACILITIES" set in Sora. Used wherever the workspace has no logo of its own.
 import '@fontsource/sora/600.css'
-import '@fontsource/sora/700.css'
-
-let gid = 0
+import '@fontsource/sora/800.css'
 
 export function EpdMark({ size = 28 }) {
-  const id = `epd-g-${++gid}`
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="EPD" style={{ display:'block', flexShrink:0 }}>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#25B98A"/>
-          <stop offset="1" stopColor="#0B6E50"/>
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="15" fill={`url(#${id})`}/>
-      <g fill="#fff">
-        <rect x="17" y="15" width="8" height="34" rx="3"/>
-        <rect x="17" y="15" width="30" height="8" rx="3"/>
-        <rect x="17" y="28" width="20" height="8" rx="3"/>
-        <rect x="17" y="41" width="30" height="8" rx="3"/>
-      </g>
-      <circle cx="45" cy="32" r="4.5" fill="#B6F2D8"/>
+      <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#0F2233" stroke="#1D9E75" strokeWidth="3"/>
+      <text x="32" y="38.5" textAnchor="middle" fontFamily="Sora, 'DM Sans', sans-serif" fontWeight="800" fontSize="20" fill="#fff" letterSpacing="0.5">EPD</text>
+      <rect x="16" y="44" width="32" height="4" rx="2" fill="#25B98A"/>
     </svg>
   )
 }
 
-export function EpdWordmark({ size = 16, color = 'var(--text)', className }) {
+// compact: hide "FACILITIES" (narrow spaces such as the sidebar)
+export function EpdWordmark({ size = 16, color = 'var(--text)', className, compact = false }) {
   return (
-    <span className={className} style={{
-      fontFamily: "'Sora', 'DM Sans', sans-serif", fontWeight: 700, fontSize: size,
-      letterSpacing: '0.08em', color, lineHeight: 1,
-    }}>
-      EPD
+    <span className={className} style={{ display:'inline-flex', alignItems:'center', gap:'0.45em', lineHeight:1, whiteSpace:'nowrap' }}>
+      <span style={{ fontFamily:"'Sora', 'DM Sans', sans-serif", fontWeight:800, fontSize:size, letterSpacing:'0.04em', color }}>EPD</span>
+      {!compact && <>
+        <span className="epd-sub" style={{ width:1, height:size * 0.9, background:color, opacity:0.35 }}/>
+        <span className="epd-sub" style={{ fontFamily:"'Sora', 'DM Sans', sans-serif", fontWeight:600, fontSize:size * 0.55, letterSpacing:'0.14em', color:'#1D9E75' }}>FACILITIES</span>
+      </>}
     </span>
   )
 }

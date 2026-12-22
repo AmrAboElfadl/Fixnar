@@ -88,7 +88,7 @@ export default function Sidebar({ open, onClose, pinned, onPin }) {
             : <EpdMark size={28}/>}
           {BRAND.isClient
             ? <span style={{ fontWeight:700, fontSize:15, color:'var(--text)' }}>{BRAND.name}</span>
-            : <EpdWordmark size={16}/>}
+            : <EpdWordmark size={16} compact/>}
         </div>
         <button
           onClick={onPin}
