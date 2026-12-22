@@ -6,7 +6,7 @@ import { useLive } from '../lib/useLive'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 
 const STATUSES = ['open','travelling','arrived','in_progress','on_hold','completed','closed']
-const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#378ADD', P4:'#1D9E75' }
+const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
 const STATUS_LABELS = {
   open:'Open', travelling:'On the Way', arrived:'Arrived',
   in_progress:'In Progress', on_hold:'On Hold', completed:'Completed', closed:'Closed'
@@ -14,8 +14,8 @@ const STATUS_LABELS = {
 const PRIORITY_COLORS = {
   P1:{ bg:'#fdeaea', text:'#E24B4A' },
   P2:{ bg:'#FFF3E0', text:'#EF9F27' },
-  P3:{ bg:'#E3F2FD', text:'#378ADD' },
-  P4:{ bg:'#E8F5E9', text:'#1D9E75' },
+  P3:{ bg:'#EEF3EF', text:'#6B8573' },
+  P4:{ bg:'#E8F5E9', text:'#16805F' },
 }
 
 // ── CATEGORIES (embedded) ──
@@ -424,7 +424,7 @@ export default function WorkOrders() {
   const sel = { ...inp, cursor:'pointer' }
 
   return (
-    <div style={{ fontFamily:"'DM Sans', sans-serif" }}>
+    <div style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
 
       {/* ── HEADER ── */}
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:20 }}>
@@ -456,7 +456,7 @@ export default function WorkOrders() {
           { label:'In Progress', value: counts.inProgress, color:'var(--blue)',  bg:'var(--blue-bg)',  filter:'in_progress', filterKey:'status' },
           { label:'On Hold',     value: counts.onHold,     color:'#E24B4A',      bg:'#fdeaea',         filter:'on_hold',     filterKey:'status' },
           { label:'Completed',   value: counts.completed,  color:'var(--green)', bg:'var(--green-bg)', filter:'completed',   filterKey:'status' },
-          { label:'Assigned',    value: counts.assigned,   color:'#7F77DD',      bg:'#f3f0ff',         filter:null,          filterKey:null },
+          { label:'Assigned',    value: counts.assigned,   color:'#A9844F',      bg:'#F7F1E6',         filter:null,          filterKey:null },
           { label:'Unassigned',  value: wos.length - counts.assigned, color:'var(--text3)', bg:'var(--bg3)', filter:'unassigned', filterKey:'tech' },
         ].map(c => (
           <div key={c.label}
@@ -673,7 +673,7 @@ export default function WorkOrders() {
 
           <div style={{ display:'flex', gap:10 }}>
             <button onClick={handleSave} disabled={saving||!canSave}
-              style={{ background:saving||!canSave?'#ccc':'#1D9E75', color:saving||!canSave?'#999':'white', border:'none', borderRadius:8, padding:'10px 20px', fontSize:13, fontWeight:500, cursor:saving||!canSave?'not-allowed':'pointer' }}>
+              style={{ background:saving||!canSave?'#ccc':'#16805F', color:saving||!canSave?'#999':'white', border:'none', borderRadius:8, padding:'10px 20px', fontSize:13, fontWeight:500, cursor:saving||!canSave?'not-allowed':'pointer' }}>
               {saving ? 'Creating...' : '✓ Create & Go to Dispatch Board'}
             </button>
             <button onClick={() => { setShowForm(false); setForm(EMPTY) }}
@@ -751,7 +751,7 @@ export default function WorkOrders() {
                   {/* Assigned To */}
                   <td style={{ padding:'11px 14px', fontSize:12 }}>
                     {wo.tech_name ? (
-                      <span style={{ background:'#f3f0ff', color:'#7F77DD', padding:'2px 8px', borderRadius:6, fontSize:11, fontWeight:500 }}>{wo.tech_name}</span>
+                      <span style={{ background:'#F7F1E6', color:'#A9844F', padding:'2px 8px', borderRadius:6, fontSize:11, fontWeight:500 }}>{wo.tech_name}</span>
                     ) : (
                       <span style={{ color:'var(--text3)', fontSize:11 }}>Unassigned</span>
                     )}

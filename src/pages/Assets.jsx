@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 
-const STATUS_COLORS = { operational:'#1D9E75', maintenance:'#EF9F27', inactive:'#f85149', retired:'#6b7280' }
+const STATUS_COLORS = { operational:'#16805F', maintenance:'#EF9F27', inactive:'#f85149', retired:'#6b7280' }
 const EMPTY_ASSET = { name:'', category:'', location:'', store_id:'', serial_number:'', status:'operational' }
 
 export default function Assets() {
@@ -90,7 +90,7 @@ export default function Assets() {
 
   // ── STORES LIST VIEW ──
   if (view === 'stores') return (
-    <div style={{ fontFamily:"'DM Sans', sans-serif" }}>
+    <div style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:20 }}>
         <div>
           <h1 style={{ color:'#e6edf3', fontSize:22, fontWeight:600, margin:0 }}>Stores</h1>
@@ -110,7 +110,7 @@ export default function Assets() {
             return (
               <div key={s.id} onClick={() => selectStore(s)}
                 style={{ background:'#161b22', border:'1px solid #21262d', borderRadius:12, padding:18, cursor:'pointer', transition:'border-color 0.15s' }}
-                onMouseEnter={e => e.currentTarget.style.borderColor='#1D9E75'}
+                onMouseEnter={e => e.currentTarget.style.borderColor='#16805F'}
                 onMouseLeave={e => e.currentTarget.style.borderColor='#21262d'}
               >
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:12 }}>
@@ -127,7 +127,7 @@ export default function Assets() {
                   {s.email && <div style={{ color:'#8b949e', fontSize:12 }}>✉️ {s.email}</div>}
                   {!s.phone && !s.email && <div style={{ color:'#6b7280', fontSize:12 }}>No contact info</div>}
                 </div>
-                <div style={{ marginTop:10, color:'#378ADD', fontSize:12, fontWeight:500 }}>
+                <div style={{ marginTop:10, color:'#6B8573', fontSize:12, fontWeight:500 }}>
                   View details →
                 </div>
               </div>
@@ -140,7 +140,7 @@ export default function Assets() {
 
   // ── STORE DETAIL VIEW ──
   if (view === 'store-detail' && selectedStore) return (
-    <div style={{ fontFamily:"'DM Sans', sans-serif" }}>
+    <div style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
       {/* Breadcrumb */}
       <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:20 }}>
         <button onClick={goBack} style={{ background:'transparent', border:'none', color:'#6b7280', cursor:'pointer', fontSize:13, padding:0 }}>
@@ -210,7 +210,7 @@ export default function Assets() {
               )}
               {selectedStore.maps_url && (
                 <a href={selectedStore.maps_url} target="_blank" rel="noreferrer"
-                  style={{ display:'inline-flex', alignItems:'center', gap:6, background:'#1a2b3c', color:'#378ADD', border:'1px solid #1f3a56', borderRadius:8, padding:'8px 14px', fontSize:12, textDecoration:'none', marginTop:4, width:'fit-content' }}>
+                  style={{ display:'inline-flex', alignItems:'center', gap:6, background:'#1E2A24', color:'#6B8573', border:'1px solid #2A3A32', borderRadius:8, padding:'8px 14px', fontSize:12, textDecoration:'none', marginTop:4, width:'fit-content' }}>
                   📍 Open in Google Maps →
                 </a>
               )}
@@ -247,7 +247,7 @@ export default function Assets() {
 
   // ── STORE ASSETS VIEW ──
   if (view === 'store-assets' && selectedStore) return (
-    <div style={{ fontFamily:"'DM Sans', sans-serif" }}>
+    <div style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
       {/* Breadcrumb */}
       <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:20 }}>
         <button onClick={() => { setView('stores'); setSelectedStore(null) }} style={{ background:'transparent', border:'none', color:'#6b7280', cursor:'pointer', fontSize:13, padding:0 }}>
@@ -290,7 +290,7 @@ export default function Assets() {
           </div>
           <div style={{ display:'flex', gap:8, marginTop:12 }}>
             <button onClick={handleSaveAsset} disabled={saving||!assetForm.name}
-              style={{ background:saving||!assetForm.name?'#155740':'#1D9E75', color:'white', border:'none', borderRadius:7, padding:'9px 18px', fontSize:13, cursor:'pointer' }}>
+              style={{ background:saving||!assetForm.name?'#0E4A38':'#16805F', color:'white', border:'none', borderRadius:7, padding:'9px 18px', fontSize:13, cursor:'pointer' }}>
               {saving?'Saving...':'Save Asset'}
             </button>
             <button onClick={() => setShowAssetForm(false)}

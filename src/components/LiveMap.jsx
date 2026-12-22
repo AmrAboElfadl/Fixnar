@@ -264,7 +264,7 @@ export default function LiveMap() {
             style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 10px',fontSize:12,cursor:'pointer',color:'var(--text)'}}>↻</button>
           {!isAdmin && (
             <button onClick={tracking ? stopTracking : startTracking} style={{
-              background:tracking?'#E24B4A':'#1D9E75',color:'#fff',
+              background:tracking?'#E24B4A':'#16805F',color:'#fff',
               border:'none',borderRadius:8,padding:'6px 14px',fontSize:12,cursor:'pointer',fontWeight:600,
             }}>
               {tracking ? '⏹ Stop' : '📍 Share Location'}
@@ -305,7 +305,7 @@ export default function LiveMap() {
             const {x, y} = toXY(b.lat, b.lng)
             if (x < -50 || x > W+50 || y < -50 || y > H+50) return null
             const hasWO = false
-            const color = hasWO ? '#E24B4A' : '#1D9E75'
+            const color = hasWO ? '#E24B4A' : '#16805F'
             return (
               <g key={b.id} style={{pointerEvents:'all',cursor:'pointer'}}
                 onClick={e => { e.stopPropagation(); zoomTo(b.lat, b.lng, Math.max(zoom, 13)) }}
@@ -338,7 +338,7 @@ export default function LiveMap() {
             if (x < -50 || x > W+50 || y < -50 || y > H+50) return null
             const age    = (Date.now() - new Date(loc.updated_at)) / 60000
             const recent = age < 10
-            const color  = recent ? '#7F77DD' : '#9e9e9e'
+            const color  = recent ? '#A9844F' : '#9e9e9e'
             const init   = tech.full_name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()
             const myWOs  = woByTech[tech.id] || []
             return (
@@ -414,14 +414,14 @@ export default function LiveMap() {
             return (
               <div key={tech.id}
                 onClick={() => { if (loc) zoomTo(parseFloat(loc.latitude), parseFloat(loc.longitude), 14) }}
-                style={{display:'flex',alignItems:'center',gap:8,padding:'8px 12px',background:'var(--surface)',border:`1.5px solid ${recent?'#7F77DD':'var(--border)'}`,borderRadius:10,cursor:loc?'pointer':'default',minWidth:140}}
+                style={{display:'flex',alignItems:'center',gap:8,padding:'8px 12px',background:'var(--surface)',border:`1.5px solid ${recent?'#A9844F':'var(--border)'}`,borderRadius:10,cursor:loc?'pointer':'default',minWidth:140}}
               >
-                <div style={{width:32,height:32,borderRadius:'50%',background:recent?'#7F77DD':'#9e9e9e',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:700,flexShrink:0}}>
+                <div style={{width:32,height:32,borderRadius:'50%',background:recent?'#A9844F':'#9e9e9e',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:700,flexShrink:0}}>
                   {tech.full_name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}
                 </div>
                 <div>
                   <div style={{fontSize:13,fontWeight:600,color:'var(--text)'}}>{tech.full_name.split(' ')[0]}</div>
-                  <div style={{fontSize:11,color:recent?'#7F77DD':'var(--text3)'}}>
+                  <div style={{fontSize:11,color:recent?'#A9844F':'var(--text3)'}}>
                     {recent ? `🟢 ${age<1?'just now':`${Math.floor(age)}m ago`}${woCnt?` · ${woCnt} job${woCnt>1?'s':''}`:''}`
                       : loc ? `⚫ ${Math.floor(age)}m ago` : '⚫ not sharing'}
                   </div>

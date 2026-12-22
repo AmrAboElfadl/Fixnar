@@ -6,37 +6,46 @@ import ChangePassword from './ChangePassword'
 import { useState as useStateCP } from 'react'
 import { hasModule, moduleOfPath, BRAND } from '../lib/brand'
 import { EpdMark, EpdWordmark } from './EpdLogo'
+import {
+  LayoutDashboard, ClipboardList, CalendarCheck, Truck, CalendarDays, ClipboardCheck,
+  Building2, Package, Activity, Wrench, Handshake, Wallet, Receipt, BarChart3, Users, History,
+  Pin, PinOff, KeyRound, LogOut, Zap,
+} from 'lucide-react'
 
 const DEV_EMAIL = import.meta.env.VITE_DEV_EMAIL || 'amrmorsy93@gmail.com'
 
-const NAV_ITEMS = [
-  { path:'/',            label:'Dashboard',      icon:'⊞', roles:['admin','operations','technician'] },
-  { path:'/stores',      label:'Stores',         icon:'◈', roles:['admin','operations'] },
-  { path:'/assets',      label:'Assets',         icon:'▥', roles:['admin','operations','technician'] },
-  { path:'/work-orders', label:'Work Orders',    icon:'✦', roles:['admin','operations','technician'] },
-  { path:'/work-orders', label:'My Jobs',        icon:'✦', roles:['vendor'] },
-  { path:'/ppm',         label:'PPM Schedule',   icon:'◎', roles:['admin','operations'] },
-  { path:'/schedule',    label:'Dispatch Board', icon:'◉', roles:['admin','operations'] },
-  { path:'/my-schedule', label:'My Schedule',    icon:'▤', roles:['technician'] },
-  { path:'/my-schedule', label:'30-Day Schedule', icon:'▤', roles:['admin','operations'] },
-  { path:'/predictive',  label:'Predictive',     icon:'⚠', roles:['admin','operations','technician'] },
-  { path:'/inspections', label:'Inspections',    icon:'☑', roles:['admin','operations','technician'] },
-  { path:'/vendors',     label:'Vendors',        icon:'⚒', roles:['admin','operations'] },
-  { path:'/inventory',   label:'Spare Parts',    icon:'▣', roles:['admin','operations','technician'] },
-  { path:'/budgets',     label:'Budgets',        icon:'◐', roles:['admin','operations'] },
-  { path:'/analytics',   label:'Analytics',      icon:'▤', roles:['admin'] },
-  { path:'/users',       label:'Users & Access', icon:'◎', roles:['admin'] },
-  { path:'/finance',     label:'Finance',        icon:'💰', roles:['admin'] },
-  { path:'/audit',       label:'Audit Trail',    icon:'☰', roles:['admin'] },
+// Grouped menu. Same pages, paths and role rules as before.
+const NAV_GROUPS = [
+  { title:'Operations', items:[
+    { path:'/',            label:'Dashboard',       Icon:LayoutDashboard, roles:['admin','operations','technician'] },
+    { path:'/work-orders', label:'Work Orders',     Icon:ClipboardList,   roles:['admin','operations','technician'] },
+    { path:'/work-orders', label:'My Jobs',         Icon:ClipboardList,   roles:['vendor'] },
+    { path:'/ppm',         label:'PPM Schedule',    Icon:CalendarCheck,   roles:['admin','operations'] },
+    { path:'/schedule',    label:'Dispatch Board',  Icon:Truck,           roles:['admin','operations'] },
+    { path:'/my-schedule', label:'My Schedule',     Icon:CalendarDays,    roles:['technician'] },
+    { path:'/my-schedule', label:'30-Day Schedule', Icon:CalendarDays,    roles:['admin','operations'] },
+    { path:'/inspections', label:'Inspections',     Icon:ClipboardCheck,  roles:['admin','operations','technician'] },
+  ]},
+  { title:'Assets', items:[
+    { path:'/stores',      label:'Stores',          Icon:Building2,       roles:['admin','operations'] },
+    { path:'/assets',      label:'Assets',          Icon:Package,         roles:['admin','operations','technician'] },
+    { path:'/predictive',  label:'Predictive',      Icon:Activity,        roles:['admin','operations','technician'] },
+    { path:'/inventory',   label:'Spare Parts',     Icon:Wrench,          roles:['admin','operations','technician'] },
+    { path:'/vendors',     label:'Vendors',         Icon:Handshake,       roles:['admin','operations'] },
+  ]},
+  { title:'Business', items:[
+    { path:'/budgets',     label:'Budgets',         Icon:Wallet,          roles:['admin','operations'] },
+    { path:'/finance',     label:'Finance',         Icon:Receipt,         roles:['admin'] },
+    { path:'/analytics',   label:'Analytics',       Icon:BarChart3,       roles:['admin'] },
+  ]},
+  { title:'Admin', items:[
+    { path:'/users',       label:'Users & Access',  Icon:Users,           roles:['admin'] },
+    { path:'/audit',       label:'Audit Trail',     Icon:History,         roles:['admin'] },
+  ]},
 ]
 
-const ROLE_COLORS = {
-  admin:      '#E24B4A',
-  technician: '#7F77DD',
-  operations: '#EF9F27',
-  vendor:     '#378ADD',
-  viewer:     '#9e9e9e',
-}
+const GOLD = '#CDAE6D'
+const btn = { width:'100%', display:'flex', alignItems:'center', justifyContent:'center', gap:8, background:'transparent', border:'1px solid var(--border)', borderRadius:8, padding:'8px', color:'var(--text2)', fontSize:13, cursor:'pointer', marginBottom:8 }
 
 export default function Sidebar({ open, onClose, pinned, onPin }) {
   const { profile, signOut } = useAuth()
@@ -48,8 +57,6 @@ export default function Sidebar({ open, onClose, pinned, onPin }) {
   const initials = (profile?.full_name || profile?.email || 'U')
     .split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(w => w[0]).join('').slice(0,2).toUpperCase()
 
-  const rc = ROLE_COLORS[role] || '#9e9e9e'
-
   async function handleSignOut() {
     try {
       await signOut()
@@ -60,13 +67,12 @@ export default function Sidebar({ open, onClose, pinned, onPin }) {
     }
   }
 
-  const visibleItems = NAV_ITEMS.filter(item => hasModule(moduleOfPath(item.path)) &&
-    (!item.roles || item.roles.includes(role))
-  )
+  const allowed = item => hasModule(moduleOfPath(item.path)) && (!item.roles || item.roles.includes(role))
+  const groups = NAV_GROUPS.map(g => ({ ...g, items: g.items.filter(allowed) })).filter(g => g.items.length)
 
   return (
     <aside className="fx-sidebar" style={{
-      width: 200,
+      width: '100%',
       height: '100vh',
       background: 'var(--surface)',
       borderRight: '1px solid var(--border)',
@@ -76,125 +82,105 @@ export default function Sidebar({ open, onClose, pinned, onPin }) {
       position: 'relative',
     }}>
 
-      {/* Logo + Pin */}
+      {/* Logo + pin */}
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '18px 16px 12px',
-        borderBottom: '1px solid var(--border)',
+        minHeight: 64, padding: '0 14px 0 18px',
+        borderBottom: '1px solid var(--border)', flexShrink: 0,
       }}>
-        <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+        <div style={{ display:'flex', alignItems:'center', gap:10, minWidth:0 }}>
           {BRAND.logo
-            ? <img src={BRAND.logo} alt="" style={{ width:28, height:28, borderRadius:8, objectFit:'contain', background:'#fff' }}/>
-            : <EpdMark size={28}/>}
+            ? <img src={BRAND.logo} alt="" style={{ width:30, height:30, borderRadius:8, objectFit:'contain', background:'#fff' }}/>
+            : <EpdMark size={32}/>}
           {BRAND.isClient
-            ? <span style={{ fontWeight:700, fontSize:15, color:'var(--text)' }}>{BRAND.name}</span>
+            ? <span style={{ fontWeight:700, fontSize:15, color:'var(--text)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{BRAND.name}</span>
             : <EpdWordmark size={16} compact/>}
         </div>
-        <button
-          onClick={onPin}
-          title={pinned ? 'Unpin sidebar' : 'Pin sidebar'}
-          style={{
-            background: pinned ? '#E24B4A22' : 'var(--surface)',
-            border: `1px solid ${pinned ? '#E24B4A' : 'var(--border)'}`,
-            borderRadius: 20, padding: '2px 10px',
-            fontSize: 11, cursor: 'pointer',
-            color: pinned ? '#E24B4A' : 'var(--text3)',
-            fontWeight: 600, display:'flex', alignItems:'center', gap:4,
-          }}
-        >
-          ★ {pinned ? 'Pinned' : 'Pin'}
+        <button onClick={onPin} title={pinned ? 'Unpin sidebar' : 'Pin sidebar'} aria-label={pinned ? 'Unpin sidebar' : 'Pin sidebar'}
+          style={{ width:30, height:30, display:'flex', alignItems:'center', justifyContent:'center', background: pinned ? 'var(--green-bg)' : 'transparent',
+            border:'1px solid var(--border)', borderRadius:8, cursor:'pointer', color: pinned ? 'var(--green)' : 'var(--text3)', flexShrink:0 }}>
+          {pinned ? <PinOff size={15} strokeWidth={1.75}/> : <Pin size={15} strokeWidth={1.75}/>}
         </button>
       </div>
 
-      {/* MENU label */}
-      <div style={{ padding:'14px 16px 6px', fontSize:10, fontWeight:700, color:'var(--text3)', letterSpacing:'0.08em' }}>
-        MENU
-      </div>
-
-      {/* Nav items */}
-      <nav style={{ flex:1, padding:'0 8px', display:'flex', flexDirection:'column', gap:2 }}>
-        {visibleItems.map(item => (
-          <NavLink
-            key={item.path + item.label}
-            to={item.path}
-            end={item.path === '/'}
-            onClick={!pinned ? onClose : undefined}
-            style={({ isActive }) => ({
-              display: 'flex', alignItems: 'center', gap: 10,
-              padding: '9px 10px', borderRadius: 9,
-              color: isActive ? 'var(--green)' : 'var(--text2)',
-              background: isActive ? 'var(--green-bg)' : 'transparent',
-              textDecoration: 'none', fontSize: 14,
-              fontWeight: isActive ? 600 : 400,
-              transition: 'all 0.15s',
-            })}
-          >
-            <span style={{ fontSize:16, width:20, textAlign:'center', opacity:0.8 }}>{item.icon}</span>
-            {item.label}
-          </NavLink>
+      {/* Grouped menu */}
+      <nav className="fx-nav" style={{ flex:1, padding:'6px 10px 10px', display:'flex', flexDirection:'column' }}>
+        {groups.map(g => (
+          <div key={g.title}>
+            <div className="fx-cap" style={{ padding:'16px 10px 6px', color:'var(--text3)' }}>{g.title}</div>
+            {g.items.map(item => (
+              <NavLink
+                key={item.path + item.label}
+                to={item.path}
+                end={item.path === '/'}
+                onClick={!pinned ? onClose : undefined}
+                style={({ isActive }) => ({
+                  display:'flex', alignItems:'center', gap:11, position:'relative',
+                  padding:'8px 10px', borderRadius:8, marginBottom:1,
+                  color: isActive ? '#FFFFFF' : 'var(--text2)',
+                  background: isActive ? 'rgba(255,255,255,0.08)' : 'transparent',
+                  boxShadow: isActive ? `inset 3px 0 0 ${GOLD}` : 'none',
+                  textDecoration:'none', fontSize:13.5,
+                  fontWeight: isActive ? 600 : 450,
+                  transition:'background 0.15s, color 0.15s',
+                })}
+              >
+                {({ isActive }) => (<>
+                  <item.Icon size={17} strokeWidth={1.75} color={isActive ? GOLD : 'currentColor'} style={{ opacity: isActive ? 1 : 0.75, flexShrink:0 }}/>
+                  {item.label}
+                </>)}
+              </NavLink>
+            ))}
+          </div>
         ))}
       </nav>
 
       {/* Developer Panel — only for dev email */}
       {isDev && (
-        <div style={{ padding:'8px', borderTop:'1px solid var(--border)', marginTop:4 }}>
+        <div style={{ padding:'8px 10px', borderTop:'1px solid var(--border)' }}>
           <NavLink
             to="/dev"
             onClick={!pinned ? onClose : undefined}
             style={({ isActive }) => ({
               display:'flex', alignItems:'center', gap:10,
-              padding:'10px 12px', borderRadius:10,
-              background: isActive
-                ? 'linear-gradient(135deg,#7F77DD33,#1D9E7533)'
-                : 'linear-gradient(135deg,#7F77DD11,#1D9E7511)',
-              border:`1px solid ${isActive?'#7F77DD':'#7F77DD44'}`,
+              padding:'9px 12px', borderRadius:9,
+              background: isActive ? 'rgba(205,174,109,0.16)' : 'rgba(205,174,109,0.07)',
+              border:`1px solid ${isActive ? GOLD : 'rgba(205,174,109,0.35)'}`,
               textDecoration:'none', transition:'all 0.15s',
             })}
           >
-            <span style={{ fontSize:18 }}>⚡</span>
+            <Zap size={17} strokeWidth={1.75} color={GOLD}/>
             <div>
-              <div style={{ fontSize:13, fontWeight:700, background:'linear-gradient(135deg,#7F77DD,#1D9E75)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent' }}>
-                Developer
-              </div>
-              <div style={{ fontSize:10, color:'var(--text3)', marginTop:1 }}>Full control panel</div>
+              <div style={{ fontSize:13, fontWeight:600, color:GOLD }}>Developer</div>
+              <div style={{ fontSize:10.5, color:'var(--text3)', marginTop:1 }}>Full control panel</div>
             </div>
           </NavLink>
         </div>
       )}
 
-      {/* Divider */}
-      <div style={{ height:1, background:'var(--border)', margin:'0 16px' }}/>
-
       {/* User profile */}
-      <div style={{ padding:16 }}>
+      <div style={{ padding:'14px 14px 16px', borderTop:'1px solid var(--border)' }}>
         <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:12 }}>
           <div style={{
-            width:38, height:38, borderRadius:10,
-            background:rc, display:'flex', alignItems:'center',
-            justifyContent:'center', color:'white',
-            fontSize:13, fontWeight:600, flexShrink:0,
+            width:36, height:36, borderRadius:'50%',
+            border:`1px solid ${GOLD}`, color:GOLD,
+            display:'flex', alignItems:'center', justifyContent:'center',
+            fontSize:12.5, fontWeight:600, flexShrink:0,
           }}>
             {initials}
           </div>
           <div style={{ flex:1, minWidth:0 }}>
-            <div style={{ color:'var(--text)', fontSize:13, fontWeight:500, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>
+            <div style={{ color:'var(--text)', fontSize:13, fontWeight:600, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>
               {profile?.full_name || 'User'}
             </div>
-            <div style={{ color:rc, fontSize:11, textTransform:'capitalize' }}>{role}</div>
+            <div style={{ color:'var(--text3)', fontSize:11.5, textTransform:'capitalize' }}>{role}</div>
           </div>
         </div>
         <WorkspaceSwitcher/>
         <div style={{ marginBottom:8 }}><ThemePicker full/></div>
-        <button onClick={() => setPwOpen(true)} style={{ width:'100%', background:'transparent', border:'1px solid var(--border)', borderRadius:8, padding:'8px', color:'var(--text2)', fontSize:13, cursor:'pointer', marginBottom:8 }}>🔑 Change password</button>
+        <button onClick={() => setPwOpen(true)} style={btn}><KeyRound size={14} strokeWidth={1.75}/>Change password</button>
         {pwOpen && <ChangePassword onClose={() => setPwOpen(false)}/>}
-        <button onClick={handleSignOut} style={{
-          width:'100%', background:'transparent',
-          border:'1px solid var(--border)',
-          borderRadius:8, padding:'8px',
-          color:'var(--text2)', fontSize:13, cursor:'pointer',
-        }}>
-          Sign out
-        </button>
+        <button onClick={handleSignOut} style={{ ...btn, marginBottom:0 }}><LogOut size={14} strokeWidth={1.75}/>Sign out</button>
       </div>
     </aside>
   )

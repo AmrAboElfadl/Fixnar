@@ -140,13 +140,13 @@ export default function Login() {
   }
 
   const s = {
-    wrap:  { minHeight:'100vh', background:'#0d1117', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:"'DM Sans', sans-serif" },
-    box:   { background:'#161b22', border:'1px solid #30363d', borderRadius:16, padding:32 },
+    wrap:  { minHeight:'100vh', background:'#08130F', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:"'Inter Variable', 'Inter', sans-serif" },
+    box:   { background:'#0E1E18', border:'1px solid #24392F', borderRadius:16, padding:32 },
     err:   { background:'#2d1b1b', border:'1px solid #f85149', borderRadius:8, padding:'10px 14px', marginBottom:16, color:'#f85149', fontSize:13, lineHeight:1.5 },
     ok:    { background:'#1d2f26', border:'1px solid var(--green)', borderRadius:8, padding:'14px 16px', marginBottom:16, color:'var(--green)', fontSize:13, lineHeight:1.6 },
     warn:  { background:'#2d2208', border:'1px solid #EF9F27', borderRadius:8, padding:'10px 14px', marginBottom:16, color:'#EF9F27', fontSize:13 },
-    label: { display:'block', color:'#8b949e', fontSize:13, marginBottom:6 },
-    inp:   { width:'100%', background:'#0d1117', border:'1px solid #30363d', borderRadius:8, padding:'10px 14px', color:'#e6edf3', fontSize:14, outline:'none', boxSizing:'border-box' },
+    label: { display:'block', color:'#A9BDB3', fontSize:13, marginBottom:6 },
+    inp:   { width:'100%', background:'#08130F', border:'1px solid #24392F', borderRadius:8, padding:'10px 14px', color:'#EEF2EE', fontSize:14, outline:'none', boxSizing:'border-box' },
     btn:   { width:'100%', color:'white', border:'none', borderRadius:8, padding:'12px', fontSize:15, fontWeight:500, transition:'background 0.2s' },
     link:  { background:'none', border:'none', color:'var(--green)', fontSize:13, cursor:'pointer', padding:0, textDecoration:'underline' },
   }
@@ -170,7 +170,6 @@ export default function Login() {
 
   return (
     <div style={s.wrap}>
-      <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
       <div style={{ width:'100%', maxWidth:400, padding:'0 24px' }}>
 
         {/* Logo */}
@@ -191,13 +190,13 @@ export default function Login() {
           {/* ── CHOOSE COMPANY (email exists in more than one workspace) ── */}
           {choices && (
             <>
-              <h2 style={{ color:'#e6edf3', fontSize:18, fontWeight:500, margin:'0 0 6px' }}>Choose a company</h2>
+              <h2 style={{ color:'#EEF2EE', fontSize:18, fontWeight:500, margin:'0 0 6px' }}>Choose a company</h2>
               <p style={{ color:'#6b7280', fontSize:13, margin:'0 0 18px' }}>Your account has access to more than one workspace.</p>
               <div style={{ display:'grid', gap:10 }}>
                 {choices.list.map(ws => (
                   <button key={ws.id} onClick={() => switchWorkspace(ws.id, choices.dest)}
                     style={{ display:'flex', alignItems:'center', gap:12, width:'100%', padding:'12px 14px', borderRadius:10, cursor:'pointer',
-                      background:'#0d1117', border:`1px solid ${ws.color}`, color:'#e6edf3', fontSize:15, fontWeight:600, textAlign:'left' }}>
+                      background:'#08130F', border:`1px solid ${ws.color}`, color:'#EEF2EE', fontSize:15, fontWeight:600, textAlign:'left' }}>
                     {ws.logo
                       ? <img src={ws.logo} alt="" style={{ width:36, height:36, borderRadius:8, background:'#fff', objectFit:'contain' }}/>
                       : <span style={{ width:36, height:36, borderRadius:8, background:ws.color, display:'inline-flex', alignItems:'center', justifyContent:'center', color:'#fff', fontWeight:800 }}>{ws.name[0]}</span>}
@@ -211,7 +210,7 @@ export default function Login() {
           {/* ── FORGOT PASSWORD ── */}
           {mode === 'forgot' && (
             <>
-              <h2 style={{ color:'#e6edf3', fontSize:18, fontWeight:500, margin:'0 0 8px' }}>Reset your password</h2>
+              <h2 style={{ color:'#EEF2EE', fontSize:18, fontWeight:500, margin:'0 0 8px' }}>Reset your password</h2>
               <p style={{ color:'#6b7280', fontSize:13, margin:'0 0 24px', lineHeight:1.6 }}>
                 Enter your registered email and we'll send you a reset link.
               </p>
@@ -250,7 +249,7 @@ export default function Login() {
                     </div>
                   )}
                   <button type="submit" disabled={resetLoading || lockoutRemaining > 0}
-                    style={{ ...s.btn, background: resetLoading || lockoutRemaining > 0 ? '#155740':'#1D9E75', cursor: resetLoading || lockoutRemaining > 0 ? 'not-allowed':'pointer', marginBottom:16 }}>
+                    style={{ ...s.btn, background: resetLoading || lockoutRemaining > 0 ? '#0E4A38':'#16805F', cursor: resetLoading || lockoutRemaining > 0 ? 'not-allowed':'pointer', marginBottom:16 }}>
                     {resetLoading ? 'Sending...' : lockoutRemaining > 0 ? `Locked — wait ${lockoutRemaining} min` : 'Send reset link'}
                   </button>
                   <div style={{ textAlign:'center' }}>
@@ -266,7 +265,7 @@ export default function Login() {
           {/* ── LOGIN ── */}
           {mode === 'login' && !choices && (
             <>
-              <h2 style={{ color:'#e6edf3', fontSize:18, fontWeight:500, margin:'0 0 24px' }}>Sign in to your account</h2>
+              <h2 style={{ color:'#EEF2EE', fontSize:18, fontWeight:500, margin:'0 0 24px' }}>Sign in to your account</h2>
               {error && <div style={s.err}>{error}</div>}
               <form onSubmit={handleSubmit}>
                 <div style={{ marginBottom:16 }}>
@@ -308,7 +307,7 @@ export default function Login() {
                 </div>
 
                 <button type="submit" disabled={loading}
-                  style={{ ...s.btn, background: loading ? '#155740':'#1D9E75', cursor: loading ? 'not-allowed':'pointer' }}>
+                  style={{ ...s.btn, background: loading ? '#0E4A38':'#16805F', cursor: loading ? 'not-allowed':'pointer' }}>
                   {loading ? 'Signing in...' : 'Sign in'}
                 </button>
               </form>

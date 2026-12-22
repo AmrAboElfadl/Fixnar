@@ -5,9 +5,9 @@ import { useAuth } from '../context/AuthContext'
 const ROLES = ['admin', 'operations', 'technician', 'vendor']
 const ROLE_COLORS = {
   admin:      { bg:'#E24B4A22', text:'#E24B4A', border:'#E24B4A' },
-  technician: { bg:'#7F77DD22', text:'#7F77DD', border:'#7F77DD' },
+  technician: { bg:'#A9844F22', text:'#A9844F', border:'#A9844F' },
   operations: { bg:'#EF9F2722', text:'#EF9F27', border:'#EF9F27' },
-  vendor:     { bg:'#378ADD22', text:'#378ADD', border:'#378ADD' },
+  vendor:     { bg:'#6B857322', text:'#6B8573', border:'#6B8573' },
   viewer:     { bg:'#9e9e9e22', text:'#9e9e9e', border:'#9e9e9e' },
 }
 
@@ -284,7 +284,7 @@ export default function Users() {
         <div style={{ padding:'12px 16px', borderRadius:10, marginBottom:16, fontSize:13,
           background: msg.type==='error'?'#FBE9E7':msg.type==='warn'?'#FFF8E1':'#E8F5E9',
           color: msg.type==='error'?'#BF360C':msg.type==='warn'?'#7B5800':'#1B5E20',
-          border:`1px solid ${msg.type==='error'?'#E24B4A':msg.type==='warn'?'#EF9F27':'#1D9E75'}` }}>
+          border:`1px solid ${msg.type==='error'?'#E24B4A':msg.type==='warn'?'#EF9F27':'#16805F'}` }}>
           {msg.text}
         </div>
       )}

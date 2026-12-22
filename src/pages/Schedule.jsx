@@ -5,14 +5,14 @@ import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { useLive } from '../lib/useLive'
 
-const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#378ADD', P4:'#1D9E75' }
+const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
 const STATUS_CFG = {
   open:        { bg:'#FFF3E0', text:'#E65100', border:'#EF9F27',  label:'Open' },
-  travelling:  { bg:'#E3F2FD', text:'#1565C0', border:'#378ADD',  label:'On the Way' },
-  arrived:     { bg:'#E8EAF6', text:'#283593', border:'#7F77DD',  label:'Arrived' },
+  travelling:  { bg:'#EEF3EF', text:'#4A6656', border:'#6B8573',  label:'On the Way' },
+  arrived:     { bg:'#F1F0E6', text:'#5E6B4A', border:'#A9844F',  label:'Arrived' },
   in_progress: { bg:'#E8F5E9', text:'#1B5E20', border:'var(--green)',  label:'In Progress' },
   on_hold:     { bg:'#FBE9E7', text:'#BF360C', border:'#E24B4A',  label:'On Hold' },
-  completed:   { bg:'#F3E5F5', text:'#4A148C', border:'#9C27B0',  label:'Completed' },
+  completed:   { bg:'#F7F1E6', text:'#7A5A2E', border:'#A9844F',  label:'Completed' },
   closed:      { bg:'#ECEFF1', text:'#455A64', border:'#90A4AE',  label:'Closed' },
 }
 const NEXT_STATUS = {
@@ -138,7 +138,7 @@ function WeekView({ wos, techs, anchor, onMove, onOpen, onPickDay }) {
         {rows.map(t => (
           <div key={t.id} style={{display:'contents'}}>
             <div style={{display:'flex',alignItems:'center',gap:8,padding:'4px 0'}}>
-              <div style={{width:28,height:28,borderRadius:'50%',background:t.id==='unassigned'?'var(--border)':'#7F77DD',color:'white',display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:700}}>{t.id==='unassigned'?'?':initials(t.full_name)}</div>
+              <div style={{width:28,height:28,borderRadius:'50%',background:t.id==='unassigned'?'var(--border)':'#A9844F',color:'white',display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:700}}>{t.id==='unassigned'?'?':initials(t.full_name)}</div>
               <div style={{fontSize:12,fontWeight:600}}>{t.full_name.split(' ')[0]}</div>
             </div>
             {days.map(d => {
@@ -540,14 +540,14 @@ export default function Schedule() {
                   style={{display:'flex',alignItems:'stretch',marginBottom:6,background:dragOver===tech.id?'rgba(29,158,117,0.05)':'transparent',borderRadius:8,border:dragOver===tech.id?'1px dashed var(--green)':'1px solid transparent'}}
                 >
                   <div style={{width:155,flexShrink:0,display:'flex',alignItems:'center',gap:8,paddingRight:8}}>
-                    <div style={{width:32,height:32,borderRadius:'50%',flexShrink:0,background:tech.id==='unassigned'?'var(--border)':'#7F77DD',color:'white',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700}}>
+                    <div style={{width:32,height:32,borderRadius:'50%',flexShrink:0,background:tech.id==='unassigned'?'var(--border)':'#A9844F',color:'white',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700}}>
                       {tech.id==='unassigned'?'?':tech.full_name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}
                     </div>
                     <div>
                       <div style={{fontSize:12,fontWeight:600,color:'var(--text)'}}>{tech.full_name.split(' ')[0]}
                         {tech.id!=='unassigned' && <span style={{marginLeft:6,fontSize:10,fontWeight:700,color:myWOs.length>=MAX_PER_DAY?'var(--red)':'var(--text3)'}}>{myWOs.length}/{MAX_PER_DAY}</span>}
                       </div>
-                      <div style={{fontSize:10,color:online?'#1D9E75':'var(--text3)'}}>{tech.id==='unassigned'?'':online?'🟢 online':'⚫ offline'}</div>
+                      <div style={{fontSize:10,color:online?'#16805F':'var(--text3)'}}>{tech.id==='unassigned'?'':online?'🟢 online':'⚫ offline'}</div>
                     </div>
                   </div>
                   <div onDragOver={e=>e.preventDefault()} onDrop={e=>onStripDrop(e, tech.id)}

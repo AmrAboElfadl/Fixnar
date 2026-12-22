@@ -53,7 +53,7 @@ export default function PublicAssetScan({ id, signedIn }) {
   const signIn = () => navigate('/login', { state: { from: `/a/${id}` } })
   const card = { background:'var(--surface)', border:'1px solid var(--border)', borderRadius:12, padding:16 }
   const wrap = (body) => (
-    <div style={{ minHeight:'100vh', background:'var(--bg)', color:'var(--text)', padding:'20px 14px', fontFamily:"'DM Sans', sans-serif" }}>
+    <div style={{ minHeight:'100vh', background:'var(--bg)', color:'var(--text)', padding:'20px 14px', fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
       <div style={{ maxWidth:640, margin:'0 auto' }}>
         <div style={{ fontWeight:700, color:'var(--green)', marginBottom:14 }}>{BRAND.name}</div>
         {body}

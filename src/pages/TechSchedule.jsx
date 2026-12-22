@@ -7,7 +7,7 @@ import { useLive } from '../lib/useLive'
 // 30-day work schedule for one technician: what, where and when — ready to read on the phone or print.
 const DAYS = 30
 const MAX_PER_DAY = 8
-const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#378ADD', P4:'#1D9E75' }
+const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
 const P_LABEL  = { P1:'Critical', P2:'High', P3:'Medium', P4:'Low' }
 const STATUS_LABEL = { open:'To do', travelling:'On the way', arrived:'Arrived', in_progress:'In progress', on_hold:'On hold', completed:'Done – needs signature', closed:'Closed' }
 const pad2 = n => String(n).padStart(2, '0')

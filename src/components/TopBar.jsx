@@ -1,101 +1,94 @@
 import { useTheme } from '../context/ThemeContext'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import NotificationBell from './NotificationBell'
 import ThemePicker from './ThemePicker'
-import { BRAND } from '../lib/brand'
+import { BRAND, hasModule } from '../lib/brand'
 import { EpdMark, EpdWordmark } from './EpdLogo'
+import { Menu, Globe, ChevronDown, Plus, Check } from 'lucide-react'
 
 const LANGS = [
-  { code:'en', label:'EN', name:'English', flag:'' },
-  { code:'ar', label:'ع', name:'العربية', flag:'' },
-  { code:'ur', label:'UR', name:'اردو',    flag:'' },
+  { code:'en', label:'EN', name:'English' },
+  { code:'ar', label:'ع', name:'العربية' },
+  { code:'ur', label:'UR', name:'اردو' },
 ]
 
-export default function TopBar({ onMenuToggle, pinned, onPin }) {
+const ghost = { height:38, display:'flex', alignItems:'center', justifyContent:'center', gap:6, background:'var(--surface)', border:'1px solid var(--border)', borderRadius:9, cursor:'pointer', color:'var(--text2)', fontSize:13, fontWeight:500 }
+
+export default function TopBar({ onMenuToggle, pinned, sidebarW = 240 }) {
   const { lang, setLang } = useTheme()
+  const { profile } = useAuth()
+  const navigate = useNavigate()
   const [langOpen, setLangOpen] = useState(false)
   const current = LANGS.find(l => l.code === lang) || LANGS[0]
+  const canCreate = ['admin','operations','technician'].includes(profile?.role) && hasModule('work-orders')
 
   return (
     <div className="fx-topbar" style={{
-      position:'fixed', top:0, right:0, left:0,
-      height:52, zIndex:300,
+      position:'fixed', top:0, right:0, left: pinned ? sidebarW : 0,
+      height:64, zIndex:300,
       background:'var(--sidebar-bg)',
       borderBottom:'1px solid var(--border)',
       display:'flex', alignItems:'center',
       justifyContent:'space-between',
-      padding:'0 16px',
+      padding:'0 24px 0 16px',
       boxShadow:'var(--shadow)',
+      transition:'left 0.25s ease',
     }}>
 
-      {/* Left: hamburger + logo + pin button */}
-      <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-
-        {/* Hamburger — hidden when pinned */}
+      {/* Left: menu button + logo (the sidebar shows the logo when it is pinned) */}
+      <div style={{ display:'flex', alignItems:'center', gap:12, minWidth:0 }}>
         {!pinned && (
-          <button onClick={onMenuToggle} title="Open menu"
-            style={{ width:38, height:38, borderRadius:10, background:'var(--bg3)', border:'1px solid var(--border)', cursor:'pointer', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:5, padding:0 }}>
-            <div style={{ width:18, height:2, background:'var(--text2)', borderRadius:1 }}/>
-            <div style={{ width:18, height:2, background:'var(--text2)', borderRadius:1 }}/>
-            <div style={{ width:18, height:2, background:'var(--text2)', borderRadius:1 }}/>
+          <button onClick={onMenuToggle} title="Open menu" aria-label="Open menu" style={{ ...ghost, width:38 }}>
+            <Menu size={18} strokeWidth={1.75}/>
           </button>
         )}
-
-        {/* Logo */}
-        <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-          {BRAND.logo
-            ? <img src={BRAND.logo} alt="" style={{ width:28, height:28, borderRadius:8, objectFit:'contain', background:'#fff' }}/>
-            : <EpdMark size={30}/>}
-          {BRAND.isClient
-            ? <span className="fx-brand" style={{ color:'var(--text)', fontSize:16, fontWeight:600, letterSpacing:'-0.3px' }}>{BRAND.name}</span>
-            : <EpdWordmark className="fx-brand" size={18}/>}
-        </div>
-
-        {/* Pin sidebar toggle */}
-        <button onClick={onPin} className="fx-hide-mobile"
-          title={pinned ? 'Click to hide sidebar (slide-in mode)' : 'Click to pin sidebar (always visible)'}
-          style={{
-            display:'flex', alignItems:'center', gap:5,
-            background: pinned ? 'var(--green-bg)' : 'var(--bg3)',
-            border:`1px solid ${pinned ? 'var(--green)' : 'var(--border)'}`,
-            borderRadius:8, padding:'5px 12px', cursor:'pointer',
-            color: pinned ? 'var(--green)' : 'var(--text2)',
-            fontSize:12, fontWeight:500, transition:'all 0.15s',
-          }}>
-          {pinned ? '📌 Sidebar on' : '📌 Pin sidebar'}
-        </button>
+        {!pinned && (
+          <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+            {BRAND.logo
+              ? <img src={BRAND.logo} alt="" style={{ width:30, height:30, borderRadius:8, objectFit:'contain', background:'#fff' }}/>
+              : <EpdMark size={32}/>}
+            {BRAND.isClient
+              ? <span className="fx-brand" style={{ color:'var(--text)', fontSize:16, fontWeight:600, letterSpacing:'-0.3px' }}>{BRAND.name}</span>
+              : <EpdWordmark className="fx-brand" size={16}/>}
+          </div>
+        )}
       </div>
 
-      {/* Right: Theme + Language */}
+      {/* Right: notifications, theme, language, new work order */}
       <div style={{ display:'flex', alignItems:'center', gap:8 }}>
         <NotificationBell/>
-        {/* Theme: Light / Dark / Retro */}
         <div className="fx-hide-mobile"><ThemePicker/></div>
 
-        {/* Language selector */}
         <div style={{ position:'relative' }}>
-          <button onClick={() => setLangOpen(o => !o)}
-            style={{ display:'flex', alignItems:'center', gap:6, background:'var(--bg3)', border:'1px solid var(--border)', borderRadius:8, padding:'6px 12px', cursor:'pointer', color:'var(--text2)', fontSize:13, fontWeight:500 }}>
-            🌐 {current.label} ▾
+          <button onClick={() => setLangOpen(o => !o)} aria-label="Language" style={{ ...ghost, padding:'0 11px' }}>
+            <Globe size={16} strokeWidth={1.75}/> {current.label} <ChevronDown size={13} strokeWidth={1.75}/>
           </button>
 
           {langOpen && (
-            <div style={{ position:'absolute', top:'calc(100% + 6px)', right:0, background:'var(--card-bg)', border:'1px solid var(--border)', borderRadius:10, padding:4, minWidth:160, boxShadow:'0 8px 24px rgba(0,0,0,0.12)', zIndex:400 }}>
+            <div style={{ position:'absolute', top:'calc(100% + 6px)', right:0, background:'var(--card-bg)', border:'1px solid var(--border)', borderRadius:10, padding:4, minWidth:160, boxShadow:'0 8px 24px rgba(0,0,0,0.10)', zIndex:400 }}>
               {LANGS.map(l => (
                 <button key={l.code}
                   onClick={() => { setLang(l.code); setLangOpen(false) }}
-                  style={{ display:'flex', alignItems:'center', gap:10, width:'100%', background: lang===l.code ? 'var(--green-bg)' : 'transparent', border:'none', borderRadius:7, padding:'9px 12px', cursor:'pointer', color: lang===l.code ? 'var(--green)' : 'var(--text)', fontSize:13, fontWeight: lang===l.code ? 500 : 400, textAlign:'left' }}>
-                  
+                  style={{ display:'flex', alignItems:'center', gap:10, width:'100%', background: lang===l.code ? 'var(--green-bg)' : 'transparent', border:'none', borderRadius:7, padding:'9px 12px', cursor:'pointer', color: lang===l.code ? 'var(--green)' : 'var(--text)', fontSize:13, fontWeight: lang===l.code ? 600 : 400, textAlign:'left' }}>
                   <div>
                     <div style={{ fontSize:13 }}>{l.name}</div>
                     <div style={{ fontSize:11, color:'var(--text3)' }}>{l.label}</div>
                   </div>
-                  {lang===l.code && <span style={{ marginLeft:'auto', color:'var(--green)' }}>✓</span>}
+                  {lang===l.code && <Check size={15} style={{ marginLeft:'auto' }}/>}
                 </button>
               ))}
             </div>
           )}
         </div>
+
+        {canCreate && (
+          <button onClick={() => navigate('/work-orders?new=1')} className="fx-hide-mobile"
+            style={{ height:38, display:'flex', alignItems:'center', gap:7, padding:'0 16px', background:'var(--emerald, var(--green))', color:'#F7F2E7', border:'none', borderRadius:9, cursor:'pointer', fontSize:13.5, fontWeight:600 }}>
+            <Plus size={16} strokeWidth={2} color="var(--gold, #C5A572)"/> New work order
+          </button>
+        )}
       </div>
 
       {langOpen && <div onClick={() => setLangOpen(false)} style={{ position:'fixed', inset:0, zIndex:350 }}/>}
