@@ -101,9 +101,10 @@ export function getSLAStatus(priority, createdAt, status, dueAt = null, now = ne
 
 export function formatRemaining(minutes) {
   if (minutes <= 0) return 'Breached'
-  if (minutes < 60) return `${Math.round(minutes)}m left`
-  const h = Math.floor(minutes / 60)
-  const m = Math.round(minutes % 60)
+  const total = Math.max(1, Math.round(minutes))   // round once, so 3h 59.6m shows as 4h, not "3h 60m"
+  if (total < 60) return `${total}m left`
+  const h = Math.floor(total / 60)
+  const m = total % 60
   return m > 0 ? `${h}h ${m}m left` : `${h}h left`
 }
 
