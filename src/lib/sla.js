@@ -9,8 +9,8 @@ const WORK_HOURS_PER_DAY = WORK_END - WORK_START // 9 hours
 export const OFF_DAYS = [0]
 
 export const SLA_CONFIG = {
-  P1: { hours: 4,                    label: 'P1 — Critical',  color: '#E24B4A' },
-  P2: { hours: 8,                    label: 'P2 — High',      color: '#EF9F27' },
+  P1: { hours: 4,                    label: 'P1 — Critical',  color: '#C2302F' },
+  P2: { hours: 8,                    label: 'P2 — High',      color: '#C98A1B' },
   P3: { hours: 12,                   label: 'P3 — Medium',    color: '#6B8573' },
   P4: { hours: 7 * WORK_HOURS_PER_DAY, label: 'P4 — Low',    color: '#16805F' },
 }

@@ -56,28 +56,28 @@ const FIELDS = [
 
 const EMPTY = { name:'', address:'', city:'', manager_name:'', phone:'', email:'', latitude:'', longitude:'', opening_hours:'', notes:'' }
 
-const PRIORITY_COLOR = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
+const PRIORITY_COLOR = { P1:'#C2302F', P2:'#C98A1B', P3:'#6B8573', P4:'#16805F' }
 const STATUS_COLOR = {
-  open:        { bg:'#FBE9E7', text:'#BF360C', label:'Open' },
-  in_progress: { bg:'#FFF3E0', text:'#E65100', label:'In Progress' },
+  open:        { bg:'#FBEAE8', text:'#B42E2D', label:'Open' },
+  in_progress: { bg:'#FBF2E2', text:'#8F5A06', label:'In Progress' },
   on_hold:     { bg:'#ECEFF1', text:'#455A64', label:'On Hold' },
-  closed:      { bg:'#E8F5E9', text:'#1B5E20', label:'Closed' },
+  closed:      { bg:'#E8F0EB', text:'#0F5A43', label:'Closed' },
 }
 const ASSET_STATUS_COLOR = {
-  operational: { bg:'#E8F5E9', text:'#1B5E20' },
-  maintenance: { bg:'#FFF3E0', text:'#E65100' },
+  operational: { bg:'#E8F0EB', text:'#0F5A43' },
+  maintenance: { bg:'#FBF2E2', text:'#8F5A06' },
   inactive:    { bg:'#ECEFF1', text:'#455A64' },
-  retired:     { bg:'#FBE9E7', text:'#BF360C' },
+  retired:     { bg:'#FBEAE8', text:'#B42E2D' },
 }
 const CAT_ICON = {
-  'Kitchen Equipment':'🍳', 'Office Equipment':'🖥️', 'Furniture & Fittings':'🪑',
-  'Operational Equipment':'⚙️', 'Vehicles':'🚐', 'HVAC':'❄️', 'Electrical':'⚡', 'Plumbing':'🔧',
+  'Kitchen Equipment':'', 'Office Equipment':'', 'Furniture & Fittings':'',
+  'Operational Equipment':'', 'Vehicles':'', 'HVAC':'', 'Electrical':'', 'Plumbing':'',
 }
 const AED = (n) => `AED ${Number(n||0).toLocaleString(undefined,{minimumFractionDigits:0, maximumFractionDigits:2})}`
 
 // ── Work order category → subcategory → faults (with suggested priority) ──
 const CATEGORIES = {
-  'HVAC': { icon:'❄️', subcategories: {
+  'HVAC': { icon:'', subcategories: {
     'Air Conditioning': { faults:[
       { name:'Not Cooling', priority:'P2' }, { name:'Water Leaking', priority:'P2' },
       { name:'Strange Noise', priority:'P3' }, { name:'Unit Not Starting', priority:'P1' },
@@ -89,7 +89,7 @@ const CATEGORIES = {
     'Ventilation': { faults:[
       { name:'Duct Blocked', priority:'P2' }, { name:'Damper Stuck', priority:'P3' },
       { name:'Grille Damaged', priority:'P4' } ] } } },
-  'Plumbing': { icon:'🔧', subcategories: {
+  'Plumbing': { icon:'', subcategories: {
     'Drainage': { faults:[
       { name:'Drain Blocked', priority:'P1' }, { name:'Slow Drainage', priority:'P2' },
       { name:'Bad Odor', priority:'P2' }, { name:'Grease Trap Full', priority:'P1' },
@@ -100,7 +100,7 @@ const CATEGORIES = {
     'Grease Trap': { faults:[
       { name:'Needs Cleaning', priority:'P2' }, { name:'Overflow', priority:'P1' },
       { name:'Bad Odor', priority:'P2' } ] } } },
-  'Electrical': { icon:'⚡', subcategories: {
+  'Electrical': { icon:'', subcategories: {
     'Lighting': { faults:[
       { name:'Light Not Working', priority:'P3' }, { name:'Flickering', priority:'P3' },
       { name:'Bulb Replacement', priority:'P4' }, { name:'Emergency Light Fault', priority:'P1' } ] },
@@ -110,7 +110,7 @@ const CATEGORIES = {
     'Generator': { faults:[
       { name:'Not Starting', priority:'P1' }, { name:'Low Fuel', priority:'P2' },
       { name:'Overheating', priority:'P1' }, { name:'Service Due', priority:'P3' } ] } } },
-  'Kitchen Equipment': { icon:'🍳', subcategories: {
+  'Kitchen Equipment': { icon:'', subcategories: {
     'Cooking Equipment': { faults:[
       { name:'Not Heating', priority:'P1' }, { name:'Gas Leak', priority:'P1' },
       { name:'Temperature Issue', priority:'P2' }, { name:'Ignition Fault', priority:'P2' } ] },
@@ -121,7 +121,7 @@ const CATEGORIES = {
     'Dishwasher': { faults:[
       { name:'Not Starting', priority:'P2' }, { name:'Not Draining', priority:'P2' },
       { name:'Water Leaking', priority:'P1' }, { name:'Poor Cleaning', priority:'P3' } ] } } },
-  'Fire & Safety': { icon:'🔥', subcategories: {
+  'Fire & Safety': { icon:'', subcategories: {
     'Fire Suppression': { faults:[
       { name:'System Fault', priority:'P1' }, { name:'Nozzle Blocked', priority:'P1' },
       { name:'Pressure Low', priority:'P1' }, { name:'Service Due', priority:'P2' } ] },
@@ -131,7 +131,7 @@ const CATEGORIES = {
     'Emergency Exit': { faults:[
       { name:'Door Blocked', priority:'P1' }, { name:'Sign Not Lit', priority:'P2' },
       { name:'Lock Fault', priority:'P1' } ] } } },
-  'Civil & Structure': { icon:'🏗️', subcategories: {
+  'Civil & Structure': { icon:'', subcategories: {
     'Flooring': { faults:[
       { name:'Tile Broken', priority:'P3' }, { name:'Floor Slippery', priority:'P2' },
       { name:'Water Seepage', priority:'P2' } ] },
@@ -141,18 +141,18 @@ const CATEGORIES = {
     'Doors & Windows': { faults:[
       { name:'Door Not Closing', priority:'P3' }, { name:'Lock Broken', priority:'P2' },
       { name:'Glass Cracked', priority:'P3' }, { name:'Hinge Broken', priority:'P3' } ] } } },
-  'Pest Control': { icon:'🐛', subcategories: {
+  'Pest Control': { icon:'', subcategories: {
     'Infestation': { faults:[
       { name:'Cockroach Sighting', priority:'P1' }, { name:'Rodent Activity', priority:'P1' },
       { name:'Fly Infestation', priority:'P2' }, { name:'Ant Infestation', priority:'P3' } ] },
     'Preventive': { faults:[
       { name:'Scheduled Treatment', priority:'P3' }, { name:'Bait Station Check', priority:'P4' } ] } } },
-  'LPG & Gas': { icon:'⛽', subcategories: {
+  'LPG & Gas': { icon:'', subcategories: {
     'Gas System': { faults:[
       { name:'Gas Leak', priority:'P1' }, { name:'Low Pressure', priority:'P1' },
       { name:'Valve Fault', priority:'P1' }, { name:'Meter Issue', priority:'P2' },
       { name:'Service Due', priority:'P3' } ] } } },
-  'General': { icon:'🛠️', subcategories: {
+  'General': { icon:'', subcategories: {
     'Other': { faults:[
       { name:'Inspection', priority:'P3' }, { name:'Repair', priority:'P3' },
       { name:'Replacement', priority:'P3' }, { name:'Other Issue', priority:'P3' } ] } } },
@@ -160,6 +160,7 @@ const CATEGORIES = {
 
 import StoreDocuments from '../components/StoreDocuments'
 import { AssetForm, EMPTY_ASSET } from './AssetRegister'
+import { CircleCheck, Map, Pencil, Trash2, TriangleAlert } from 'lucide-react'
 
 export default function Stores() {
   const { profile } = useAuth()
@@ -339,7 +340,7 @@ export default function Stores() {
 
     if (error && Object.keys(error).length) {
       console.error('Create ticket error:', error)
-      flash('❌ ' + (error.message || 'Could not create ticket'), 'error')
+      flash('' + (error.message || 'Could not create ticket'), 'error')
       setTicketSaving(false)
       return
     }
@@ -375,16 +376,16 @@ export default function Stores() {
     const { error } = editing
       ? await supabase.from('stores').update(payload).eq('id', editing.id)
       : await supabase.from('stores').insert(payload)
-    if (error && Object.keys(error).length) flash('❌ ' + (error.message || 'Could not save'), 'error')
-    else { flash(editing ? '✅ Store updated' : '✅ Store added'); setShowForm(false); loadAll() }
+    if (error && Object.keys(error).length) flash('' + (error.message || 'Could not save'), 'error')
+    else { flash(editing ? 'Store updated' : 'Store added'); setShowForm(false); loadAll() }
     setSaving(false)
   }
 
   async function deleteStore(store) {
     setSaving(true)
     const { error } = await supabase.from('stores').delete().eq('id', store.id)
-    if (error && Object.keys(error).length) flash('❌ ' + (error.message || 'Could not save'), 'error')
-    else flash(`✅ "${store.name}" deleted`)
+    if (error && Object.keys(error).length) flash('' + (error.message || 'Could not save'), 'error')
+    else flash(`"${store.name}" deleted`)
     setConfirmDel(null); loadAll(); setSaving(false)
   }
 
@@ -444,18 +445,18 @@ export default function Stores() {
               <Spec label="Category"      value={selectedAsset.category}/>
             </div>
             {selectedAsset.notes && (
-              <div style={{ marginTop:12, fontSize:13, color:'var(--text2)', background:'var(--bg)', border:'1px solid var(--border)', borderRadius:8, padding:'10px 12px' }}>📝 {selectedAsset.notes}</div>
+              <div style={{ marginTop:12, fontSize:13, color:'var(--text2)', background:'var(--bg)', border:'1px solid var(--border)', borderRadius:8, padding:'10px 12px' }}>{selectedAsset.notes}</div>
             )}
           </div>
 
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12, marginTop:14 }}>
-            <StatCard label="No. of Breakdowns" value={breakdownCount} accent="#E24B4A"/>
+            <StatCard label="No. of Breakdowns" value={breakdownCount} accent="#C2302F"/>
             <StatCard label="Total Repair Cost" value={AED(totalRepairCost)} accent="#16805F"/>
           </div>
 
           <button onClick={() => setQrAssets([selectedAsset])}
             style={{ width:'100%', marginTop:14, padding:'10px', background:'var(--surface)', color:'var(--text)', border:'1px solid var(--border)', borderRadius:9, fontSize:13, fontWeight:600, cursor:'pointer' }}>
-            📱 Print QR label for this asset
+            Print QR label for this asset
           </button>
           <button onClick={() => openTicketForm(selectedAsset)}
             style={{ width:'100%', marginTop:8, padding:'10px', background:'var(--green)11', color:'var(--green)', border:'1px solid var(--green)44', borderRadius:9, fontSize:13, fontWeight:600, cursor:'pointer' }}>
@@ -485,13 +486,13 @@ export default function Stores() {
                       <div style={{ fontSize:12, color:'var(--text2)', marginTop:6, lineHeight:1.5 }}>{wo.work_update}</div>
                     )}
                     <div style={{ display:'flex', flexWrap:'wrap', gap:10, marginTop:8, fontSize:12, color:'var(--text3)' }}>
-                      {wo.vendor_name && <span>🏢 {wo.vendor_name}</span>}
-                      {wo.category && <span>🏷️ {wo.category}</span>}
-                      {Number(wo.cost) > 0 && <span style={{ color:'var(--green)', fontWeight:700 }}>💰 {AED(wo.cost)}</span>}
-                      {wo.created_at && <span>📅 {new Date(wo.created_at).toLocaleDateString()}</span>}
-                      {wo.completed_at && <span>✅ {new Date(wo.completed_at).toLocaleDateString()}</span>}
-                      {wo.signature_url && <span>✍️ Signed</span>}
-                      {Array.isArray(wo.photos) && wo.photos.length > 0 && <span>📷 {wo.photos.length}</span>}
+                      {wo.vendor_name && <span>{wo.vendor_name}</span>}
+                      {wo.category && <span>{wo.category}</span>}
+                      {Number(wo.cost) > 0 && <span style={{ color:'var(--green)', fontWeight:700 }}>{AED(wo.cost)}</span>}
+                      {wo.created_at && <span>{new Date(wo.created_at).toLocaleDateString()}</span>}
+                      {wo.completed_at && <span>{new Date(wo.completed_at).toLocaleDateString()}</span>}
+                      {wo.signature_url && <span>Signed</span>}
+                      {Array.isArray(wo.photos) && wo.photos.length > 0 && <span>{wo.photos.length}</span>}
                     </div>
                   </div>
                 )
@@ -552,7 +553,7 @@ export default function Stores() {
                 <div key={cat} style={{ marginBottom:16 }}>
                   <div onClick={() => setCollapsed(c => ({ ...c, [cat]: !c[cat] }))}
                     style={{ display:'flex', alignItems:'center', gap:8, padding:'10px 12px', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:10, cursor:'pointer', userSelect:'none' }}>
-                    <span style={{ fontSize:16 }}>{CAT_ICON[cat] || '📦'}</span>
+                    <span style={{ fontSize:16 }}>{CAT_ICON[cat] || ''}</span>
                     <span style={{ fontWeight:700, fontSize:14 }}>{cat}</span>
                     <span style={{ background:'var(--green)11', color:'var(--green)', borderRadius:20, padding:'1px 9px', fontSize:11, fontWeight:700 }}>{catCount}</span>
                     <span style={{ marginLeft:'auto', color:'var(--text3)', fontSize:13 }}>{isCollapsed ? '▸' : '▾'}</span>
@@ -575,10 +576,10 @@ export default function Stores() {
                                   <span style={{ background:sc.bg, color:sc.text, borderRadius:20, padding:'2px 10px', fontSize:10.5, fontWeight:700, flexShrink:0, textTransform:'capitalize' }}>{a.status || 'operational'}</span>
                                 </div>
                                 <div style={{ display:'flex', flexWrap:'wrap', gap:10, marginTop:5, fontSize:11.5, color:'var(--text3)' }}>
-                                  {a.brand && <span>🏭 {a.brand}</span>}
-                                  {a.model && <span>📋 {a.model}</span>}
+                                  {a.brand && <span>{a.brand}</span>}
+                                  {a.model && <span>{a.model}</span>}
                                   {a.serial_number && <span>#️⃣ {a.serial_number}</span>}
-                                  {a.location && <span>📌 {a.location}</span>}
+                                  {a.location && <span>{a.location}</span>}
                                 </div>
                               </div>
                               <div style={{ display:'flex', gap:8, marginTop:9 }}>
@@ -633,9 +634,9 @@ export default function Stores() {
                 </div>
                 <div style={{ display:'flex', flexWrap:'wrap', gap:10, marginTop:6, fontSize:12, color:'var(--text3)' }}>
                   <span style={{ color:PRIORITY_COLOR[wo.priority], fontWeight:700 }}>{wo.priority}</span>
-                  {asset && <span>🔧 {asset.name}</span>}
-                  {wo.created_at && <span>📅 {new Date(wo.created_at).toLocaleDateString()}</span>}
-                  {wo.closed_at && <span>✅ {new Date(wo.closed_at).toLocaleDateString()}</span>}
+                  {asset && <span>{asset.name}</span>}
+                  {wo.created_at && <span>{new Date(wo.created_at).toLocaleDateString()}</span>}
+                  {wo.closed_at && <span>{new Date(wo.closed_at).toLocaleDateString()}</span>}
                 </div>
               </div>
             )
@@ -656,7 +657,7 @@ export default function Stores() {
 
       <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:24, flexWrap:'wrap', gap:12 }}>
         <div>
-          <h2 style={{ margin:0, fontSize:22, fontWeight:700 }}>Stores</h2>
+          <h2 style={{ margin:0, fontSize:34, fontWeight:600 }}>Stores</h2>
           <p style={{ margin:'4px 0 0', color:'var(--text3)', fontSize:13 }}>
             {stores.length} branches · {Object.keys(woCounts).length} with open work orders
           </p>
@@ -684,9 +685,9 @@ export default function Stores() {
 
       {msg.text && (
         <div style={{ padding:'12px 16px', borderRadius:10, marginBottom:16, fontSize:13,
-          background: msg.type==='error' ? '#FBE9E7' : '#E8F5E9',
-          color: msg.type==='error' ? '#BF360C' : '#1B5E20',
-          border: `1px solid ${msg.type==='error'?'#E24B4A':'#16805F'}` }}>{msg.text}</div>
+          background: msg.type==='error' ? '#FBEAE8' : '#E8F0EB',
+          color: msg.type==='error' ? '#B42E2D' : '#0F5A43',
+          border: `1px solid ${msg.type==='error'?'#C2302F':'#16805F'}` }}>{msg.text}</div>
       )}
 
       {view === 'grid' && (
@@ -694,34 +695,34 @@ export default function Stores() {
           {filtered.map(s => {
             const openWOs = woCounts[s.id] || 0
             return (
-              <div key={s.id} style={{ background:'var(--surface)', borderRadius:14, border: `1px solid ${openWOs > 0 ? '#EF9F2766' : 'var(--border)'}`, padding:20, display:'flex', flexDirection:'column', gap:10, transition:'box-shadow 0.15s', cursor:'pointer' }}
+              <div key={s.id} style={{ background:'var(--surface)', borderRadius:14, border: `1px solid ${openWOs > 0 ? '#C98A1B66' : 'var(--border)'}`, padding:20, display:'flex', flexDirection:'column', gap:10, transition:'box-shadow 0.15s', cursor:'pointer' }}
                 onClick={() => openDetail(s)}
                 onMouseEnter={e => e.currentTarget.style.boxShadow='0 4px 16px rgba(0,0,0,.1)'}
                 onMouseLeave={e => e.currentTarget.style.boxShadow='none'}>
                 <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:8 }}>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ fontWeight:700, fontSize:15, marginBottom:2 }}>{s.name}</div>
-                    {s.city && <div style={{ fontSize:12, color:'var(--text3)' }}>📍 {s.city}</div>}
+                    {s.city && <div style={{ fontSize:12, color:'var(--text3)' }}>{s.city}</div>}
                   </div>
                   {openWOs > 0 && (
-                    <span style={{ background:'#EF9F2722', color:'#EF9F27', border:'1px solid #EF9F27', borderRadius:20, padding:'2px 10px', fontSize:11, fontWeight:700, flexShrink:0 }}>🔧 {openWOs} WO{openWOs>1?'s':''}</span>
+                    <span style={{ background:'#C98A1B22', color:'#C98A1B', border:'1px solid #C98A1B', borderRadius:20, padding:'2px 10px', fontSize:11, fontWeight:700, flexShrink:0 }}>{openWOs} WO{openWOs>1?'s':''}</span>
                   )}
                 </div>
                 <div style={{ display:'flex', flexDirection:'column', gap:5 }}>
-                  {s.address && <div style={{ fontSize:12, color:'var(--text2)' }}>🏠 {s.address}</div>}
-                  {s.manager_name && <div style={{ fontSize:12, color:'var(--text2)' }}>👤 {s.manager_name}</div>}
-                  {s.phone && <div style={{ fontSize:12, color:'var(--text2)' }}>📞 {s.phone}</div>}
-                  {s.opening_hours && <div style={{ fontSize:12, color:'var(--text2)' }}>🕐 {s.opening_hours}</div>}
-                  {s.latitude && <div style={{ fontSize:11, color:'var(--text3)' }}>🗺️ {parseFloat(s.latitude).toFixed(4)}, {parseFloat(s.longitude).toFixed(4)}</div>}
+                  {s.address && <div style={{ fontSize:12, color:'var(--text2)' }}>{s.address}</div>}
+                  {s.manager_name && <div style={{ fontSize:12, color:'var(--text2)' }}>{s.manager_name}</div>}
+                  {s.phone && <div style={{ fontSize:12, color:'var(--text2)' }}>{s.phone}</div>}
+                  {s.opening_hours && <div style={{ fontSize:12, color:'var(--text2)' }}>{s.opening_hours}</div>}
+                  {s.latitude && <div style={{ fontSize:11, color:'var(--text3)' }}>{parseFloat(s.latitude).toFixed(4)}, {parseFloat(s.longitude).toFixed(4)}</div>}
                 </div>
                 <div style={{ display:'flex', gap:8, marginTop:'auto', paddingTop:8, borderTop:'1px solid var(--border)' }} onClick={e => e.stopPropagation()}>
                   <button onClick={() => openDetail(s)} style={{ flex:1, padding:'7px', background:'var(--green)11', color:'var(--green)', border:'1px solid var(--green)44', borderRadius:8, fontSize:12, cursor:'pointer', fontWeight:600 }}>View Details</button>
                   {isAdmin && <>
-                    <button onClick={() => openEdit(s)} style={{ padding:'7px 14px', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:8, fontSize:12, cursor:'pointer', color:'var(--text)' }}>✏️</button>
-                    <button onClick={() => setConfirmDel(s)} style={{ padding:'7px 14px', background:'#FBE9E7', border:'1px solid #E24B4A', borderRadius:8, fontSize:12, cursor:'pointer', color:'#E24B4A' }}>🗑️</button>
+                    <button onClick={() => openEdit(s)} style={{ padding:'7px 14px', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:8, fontSize:12, cursor:'pointer', color:'var(--text)' }}><Pencil size={16} strokeWidth={1.75}/></button>
+                    <button onClick={() => setConfirmDel(s)} style={{ padding:'7px 14px', background:'#FBEAE8', border:'1px solid #C2302F', borderRadius:8, fontSize:12, cursor:'pointer', color:'#C2302F' }}><Trash2 size={16} strokeWidth={1.75}/></button>
                   </>}
                   {s.latitude && (
-                    <a href={`https://maps.google.com/?q=${s.latitude},${s.longitude}`} target="_blank" rel="noreferrer" style={{ padding:'7px 10px', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:8, fontSize:12, textDecoration:'none', color:'var(--text)' }}>🗺️</a>
+                    <a href={`https://maps.google.com/?q=${s.latitude},${s.longitude}`} target="_blank" rel="noreferrer" style={{ padding:'7px 10px', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:8, fontSize:12, textDecoration:'none', color:'var(--text)' }}><Map size={16} strokeWidth={1.75}/></a>
                   )}
                 </div>
               </div>
@@ -738,28 +739,28 @@ export default function Stores() {
           {filtered.map(s => {
             const openWOs = woCounts[s.id] || 0
             return (
-              <div key={s.id} style={{ display:'flex', alignItems:'center', gap:14, padding:'14px 18px', background:'var(--surface)', borderRadius:12, border:`1px solid ${openWOs>0?'#EF9F2744':'var(--border)'}`, flexWrap:'wrap', cursor:'pointer' }}
+              <div key={s.id} style={{ display:'flex', alignItems:'center', gap:14, padding:'14px 18px', background:'var(--surface)', borderRadius:12, border:`1px solid ${openWOs>0?'#C98A1B44':'var(--border)'}`, flexWrap:'wrap', cursor:'pointer' }}
                 onClick={() => openDetail(s)}>
                 <div style={{ flex:1, minWidth:200 }}>
                   <div style={{ fontWeight:600, fontSize:14 }}>{s.name}</div>
                   <div style={{ fontSize:12, color:'var(--text3)', marginTop:2 }}>
-                    {[s.city, s.manager_name&&`👤 ${s.manager_name}`, s.phone&&`📞 ${s.phone}`].filter(Boolean).join(' · ')}
+                    {[s.city, s.manager_name&&`${s.manager_name}`, s.phone&&`${s.phone}`].filter(Boolean).join(' · ')}
                   </div>
                 </div>
                 {openWOs > 0 && (
-                  <span style={{ background:'#EF9F2722', color:'#EF9F27', border:'1px solid #EF9F27', borderRadius:20, padding:'3px 12px', fontSize:12, fontWeight:700 }}>🔧 {openWOs} open</span>
+                  <span style={{ background:'#C98A1B22', color:'#C98A1B', border:'1px solid #C98A1B', borderRadius:20, padding:'3px 12px', fontSize:12, fontWeight:700 }}>{openWOs} open</span>
                 )}
                 {s.latitude && (
-                  <span style={{ fontSize:11, color:'var(--text3)' }}>📍 {parseFloat(s.latitude).toFixed(4)}, {parseFloat(s.longitude).toFixed(4)}</span>
+                  <span style={{ fontSize:11, color:'var(--text3)' }}>{parseFloat(s.latitude).toFixed(4)}, {parseFloat(s.longitude).toFixed(4)}</span>
                 )}
                 <div style={{ display:'flex', gap:6, flexShrink:0 }} onClick={e => e.stopPropagation()}>
                   <button onClick={() => openDetail(s)} style={{ padding:'6px 12px', background:'var(--green)11', color:'var(--green)', border:'1px solid var(--green)44', borderRadius:8, fontSize:12, cursor:'pointer', fontWeight:600 }}>Details</button>
                   {isAdmin && <>
-                    <button onClick={() => openEdit(s)} style={{ padding:'6px 12px', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:8, fontSize:12, cursor:'pointer', color:'var(--text)' }}>✏️ Edit</button>
-                    <button onClick={() => setConfirmDel(s)} style={{ padding:'6px 12px', background:'#FBE9E7', border:'1px solid #E24B4A', borderRadius:8, fontSize:12, cursor:'pointer', color:'#E24B4A' }}>🗑️</button>
+                    <button onClick={() => openEdit(s)} style={{ padding:'6px 12px', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:8, fontSize:12, cursor:'pointer', color:'var(--text)' }}>Edit</button>
+                    <button onClick={() => setConfirmDel(s)} style={{ padding:'6px 12px', background:'#FBEAE8', border:'1px solid #C2302F', borderRadius:8, fontSize:12, cursor:'pointer', color:'#C2302F' }}><Trash2 size={16} strokeWidth={1.75}/></button>
                   </>}
                   {s.latitude && (
-                    <a href={`https://maps.google.com/?q=${s.latitude},${s.longitude}`} target="_blank" rel="noreferrer" style={{ padding:'6px 10px', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:8, fontSize:12, textDecoration:'none', color:'var(--text)' }}>🗺️</a>
+                    <a href={`https://maps.google.com/?q=${s.latitude},${s.longitude}`} target="_blank" rel="noreferrer" style={{ padding:'6px 10px', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:8, fontSize:12, textDecoration:'none', color:'var(--text)' }}><Map size={16} strokeWidth={1.75}/></a>
                   )}
                 </div>
               </div>
@@ -777,18 +778,18 @@ export default function Stores() {
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:12 }}>
                 <div>
                   <h2 style={{ margin:0, fontSize:20, fontWeight:700 }}>{detailStore.name}</h2>
-                  {detailStore.city && <div style={{ fontSize:13, color:'var(--text3)', marginTop:4 }}>📍 {detailStore.city}</div>}
+                  {detailStore.city && <div style={{ fontSize:13, color:'var(--text3)', marginTop:4 }}>{detailStore.city}</div>}
                 </div>
                 <button onClick={closeDetail} style={{ background:'var(--surface)', border:'1px solid var(--border)', borderRadius:8, width:34, height:34, fontSize:18, cursor:'pointer', color:'var(--text)', lineHeight:1 }}>✕</button>
               </div>
               <div style={{ display:'flex', flexWrap:'wrap', gap:8, marginTop:14 }}>
-                {detailStore.address && <Chip>🏠 {detailStore.address}</Chip>}
-                {detailStore.manager_name && <Chip>👤 {detailStore.manager_name}</Chip>}
-                {detailStore.phone && <Chip>📞 {detailStore.phone}</Chip>}
-                {detailStore.email && <Chip>✉️ {detailStore.email}</Chip>}
-                {detailStore.opening_hours && <Chip>🕐 {detailStore.opening_hours}</Chip>}
+                {detailStore.address && <Chip>{detailStore.address}</Chip>}
+                {detailStore.manager_name && <Chip>{detailStore.manager_name}</Chip>}
+                {detailStore.phone && <Chip>{detailStore.phone}</Chip>}
+                {detailStore.email && <Chip>{detailStore.email}</Chip>}
+                {detailStore.opening_hours && <Chip>{detailStore.opening_hours}</Chip>}
                 {detailStore.latitude && (
-                  <a href={`https://maps.google.com/?q=${detailStore.latitude},${detailStore.longitude}`} target="_blank" rel="noreferrer" style={{ textDecoration:'none' }}><Chip>🗺️ Open in Maps</Chip></a>
+                  <a href={`https://maps.google.com/?q=${detailStore.latitude},${detailStore.longitude}`} target="_blank" rel="noreferrer" style={{ textDecoration:'none' }}><Chip>Open in Maps</Chip></a>
                 )}
               </div>
 
@@ -822,11 +823,11 @@ export default function Stores() {
                 </button>
                 {detailAssets.length > 0 && (
                   <button onClick={() => setQrAssets(detailAssets)}
-                    style={{ padding:'10px 14px', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:9, fontSize:14, cursor:'pointer', color:'var(--text)' }}>🖨 QR labels</button>
+                    style={{ padding:'10px 14px', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:9, fontSize:14, cursor:'pointer', color:'var(--text)' }}>QR labels</button>
                 )}
                 {isAdmin && (
                   <button onClick={() => { const st = detailStore; closeDetail(); openEdit(st) }}
-                    style={{ padding:'10px 18px', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:9, fontSize:14, cursor:'pointer', color:'var(--text)' }}>✏️ Edit Store</button>
+                    style={{ padding:'10px 18px', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:9, fontSize:14, cursor:'pointer', color:'var(--text)' }}>Edit Store</button>
                 )}
               </div>
             )}
@@ -846,7 +847,7 @@ export default function Stores() {
 
                   {ticketDone ? (
                     <div style={{ textAlign:'center', padding:'10px 0' }}>
-                      <div style={{ fontSize:48, marginBottom:10 }}>✅</div>
+                      <div style={{ fontSize:48, marginBottom:10 }}><CircleCheck size={16} strokeWidth={1.75}/></div>
                       <h3 style={{ margin:'0 0 6px', fontSize:18 }}>Ticket Created</h3>
                       <p style={{ color:'var(--text3)', fontSize:13, margin:'0 0 6px', lineHeight:1.6 }}>
                         Assigned to <b>{technicians[0]?.full_name || 'technician'}</b> and scheduled on the Dispatch Board.
@@ -873,7 +874,7 @@ export default function Stores() {
                           style={{ background:'none', border:'none', fontSize:20, cursor:'pointer', color:'var(--text3)', lineHeight:1 }}>✕</button>
                       </div>
                       <div style={{ fontSize:12, color:'var(--text3)', marginBottom:16 }}>
-                        🔧 {ticketAsset.name}{ticketAsset.location ? ` · 📌 ${ticketAsset.location}` : ''}
+                        {ticketAsset.name}{ticketAsset.location ? ` · ${ticketAsset.location}` : ''}
                       </div>
 
                       <Field label="Category">
@@ -935,8 +936,8 @@ export default function Stores() {
                       </Field>
 
                       <div style={{ background:'var(--surface)', border:'1px solid var(--border)', borderRadius:9, padding:'10px 12px', fontSize:12, color:'var(--text2)', marginBottom:18 }}>
-                        👤 Auto-assigned to <b>{technicians[0]?.full_name || 'first available technician'}</b>
-                        {technicians.length === 0 && <span style={{ color:'#E24B4A' }}> — no technician found, will be unassigned</span>}
+                        Auto-assigned to <b>{technicians[0]?.full_name || 'first available technician'}</b>
+                        {technicians.length === 0 && <span style={{ color:'#C2302F' }}> — no technician found, will be unassigned</span>}
                       </div>
 
                       <div style={{ display:'flex', gap:10 }}>
@@ -985,13 +986,13 @@ export default function Stores() {
       {confirmDel && (
         <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.55)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center', padding:20 }}>
           <div style={{ background:'var(--surface)', borderRadius:16, padding:28, width:'100%', maxWidth:380, textAlign:'center', boxShadow:'0 8px 40px rgba(0,0,0,.3)' }}>
-            <div style={{ fontSize:48, marginBottom:12 }}>⚠️</div>
+            <div style={{ fontSize:48, marginBottom:12 }}><TriangleAlert size={16} strokeWidth={1.75}/></div>
             <h3 style={{ margin:'0 0 8px', fontSize:18 }}>Delete Store?</h3>
             <p style={{ color:'var(--text3)', fontSize:14, margin:'0 0 8px' }}><b>{confirmDel.name}</b></p>
-            <p style={{ color:'#E24B4A', fontSize:12, margin:'0 0 20px' }}>This will also delete all work orders for this store!</p>
+            <p style={{ color:'#C2302F', fontSize:12, margin:'0 0 20px' }}>This will also delete all work orders for this store!</p>
             <div style={{ display:'flex', gap:10, justifyContent:'center' }}>
               <button onClick={()=>setConfirmDel(null)} style={{ background:'var(--surface)', border:'1px solid var(--border)', borderRadius:9, padding:'10px 24px', fontSize:14, cursor:'pointer', color:'var(--text)' }}>Cancel</button>
-              <button onClick={()=>deleteStore(confirmDel)} disabled={saving} style={{ background:'#E24B4A', color:'white', border:'none', borderRadius:9, padding:'10px 24px', fontSize:14, cursor:'pointer', fontWeight:600, opacity:saving?0.6:1 }}>
+              <button onClick={()=>deleteStore(confirmDel)} disabled={saving} style={{ background:'#C2302F', color:'white', border:'none', borderRadius:9, padding:'10px 24px', fontSize:14, cursor:'pointer', fontWeight:600, opacity:saving?0.6:1 }}>
                 {saving?'Deleting…':'Delete'}
               </button>
             </div>

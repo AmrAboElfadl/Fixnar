@@ -76,7 +76,7 @@ export default function Vendors() {
       : await supabase.from('vendors').insert(row)
     setSaving(false)
     if (hasErr(res.error)) return flash(res.error.message, 'error')
-    flash('✅ Saved'); setForm(null); load()
+    flash('Saved'); setForm(null); load()
   }
 
   const shown = vendors.filter(v => !search || `${v.name} ${v.specialty || ''}`.toLowerCase().includes(search.toLowerCase()))
@@ -97,7 +97,7 @@ export default function Vendors() {
     <div style={{ color:'var(--text)' }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:12, marginBottom:18 }}>
         <div>
-          <h2 style={{ margin:0, fontSize:22, fontWeight:700 }}>Vendors</h2>
+          <h2 style={{ margin:0, fontSize:34, fontWeight:600 }}>Vendors</h2>
           <p style={{ margin:'4px 0 0', fontSize:13, color:'var(--text3)' }}>
             Contractors, their jobs and spend. To give a vendor a login: Users &amp; Access → Invite → role “vendor”.
           </p>
@@ -150,12 +150,12 @@ export default function Vendors() {
                     </div>
                   </div>
                 )}
-                {s.pending > 0 && <div style={{ marginTop:8, fontSize:12, color:'var(--amber)', fontWeight:600 }}>💰 {s.pending} quote/invoice waiting for approval</div>}
+                {s.pending > 0 && <div style={{ marginTop:8, fontSize:12, color:'var(--amber)', fontWeight:600 }}>{s.pending} quote/invoice waiting for approval</div>}
                 <div style={{ marginTop:10, fontSize:12, color:'var(--text2)', display:'grid', gap:2 }}>
-                  {v.contact_name && <span>👤 {v.contact_name}</span>}
-                  {v.phone && <a href={`tel:${v.phone}`} style={{ color:'var(--blue)', textDecoration:'none' }}>📞 {v.phone}</a>}
-                  {v.email && <span>✉️ {v.email}</span>}
-                  <span style={{ color:'var(--text3)' }}>🔑 Portal logins: {(logins[v.id] || []).map(u => u.full_name || u.email).join(', ') || 'none'}</span>
+                  {v.contact_name && <span>{v.contact_name}</span>}
+                  {v.phone && <a href={`tel:${v.phone}`} style={{ color:'var(--blue)', textDecoration:'none' }}>{v.phone}</a>}
+                  {v.email && <span>{v.email}</span>}
+                  <span style={{ color:'var(--text3)' }}>Portal logins: {(logins[v.id] || []).map(u => u.full_name || u.email).join(', ') || 'none'}</span>
                 </div>
               </div>
             )

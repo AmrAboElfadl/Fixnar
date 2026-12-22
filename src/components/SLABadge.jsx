@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getSLAStatus, formatRemaining } from '../lib/sla'
+import { SlaText } from './lux'
 
 export default function SLABadge({ priority, createdAt, status, dueAt }) {
   const [sla, setSla] = useState(null)
@@ -12,27 +13,18 @@ export default function SLABadge({ priority, createdAt, status, dueAt }) {
   }, [priority, createdAt, status, dueAt])
 
   if (!sla) return null
-  if (sla.status === 'completed') return (
-    <span style={{ background:'var(--green-bg)', color:'var(--green)', fontSize:11, padding:'3px 8px', borderRadius:6, fontWeight:500 }}>Done</span>
-  )
+  if (sla.status === 'completed') return <SlaText state="done">Done</SlaText>
 
-  const colors = {
-    ok:       { bg:'var(--blue-bg)',  text:'var(--blue)',  bar:'var(--blue)' },
-    warning:  { bg:'var(--amber-bg)', text:'var(--amber)', bar:'var(--amber)' },
-    breached: { bg:'var(--red-bg)',   text:'var(--red)',   bar:'var(--red)' },
-  }
-  const c = colors[sla.status] || colors.ok
+  const bar = { ok:'var(--green)', warning:'var(--amber)', breached:'var(--red)' }[sla.status] || 'var(--green)'
 
   return (
-    <div style={{ display:'flex', flexDirection:'column', gap:4, minWidth:120 }}>
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-        <span style={{ background: c.bg, color: c.text, fontSize:11, padding:'2px 8px', borderRadius:6, fontWeight:500 }}>
-          {sla.status === 'breached' ? '⚠ SLA Breached' : formatRemaining(sla.remainingMin)}
-        </span>
-        <span style={{ color:'var(--text3)', fontSize:11 }}>{sla.pct}%</span>
+    <div style={{ display:'flex', flexDirection:'column', gap:5, minWidth:120 }}>
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8 }}>
+        <SlaText state={sla.status}>{sla.status === 'breached' ? 'Breached' : formatRemaining(sla.remainingMin)}</SlaText>
+        <span style={{ color:'var(--text3)', fontSize:11, fontVariantNumeric:'tabular-nums' }}>{sla.pct}%</span>
       </div>
-      <div style={{ height:4, background:'var(--bg3)', borderRadius:2, overflow:'hidden' }}>
-        <div style={{ height:'100%', width:`${sla.pct}%`, background: c.bar, borderRadius:2, transition:'width 0.5s' }}/>
+      <div style={{ height:3, background:'var(--bg3)', borderRadius:2, overflow:'hidden' }}>
+        <div style={{ height:'100%', width:`${sla.pct}%`, background: bar, borderRadius:2, transition:'width 0.5s' }}/>
       </div>
     </div>
   )

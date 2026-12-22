@@ -49,7 +49,7 @@ function AlertCard({ a, readings, isStaff, onChanged, profile }) {
   async function createWO() {
     setBusy(true)
     const { data, error } = await supabase.from('work_orders').insert({
-      title: '⚠ Predicted: ' + (a.assets?.name || 'machine') + ' — ' + prettyTitle(a.title),
+      title: 'Predicted: ' + (a.assets?.name || 'machine') + ' — ' + prettyTitle(a.title),
       description: 'From predictive maintenance. ' + (d.explain || ''), priority: a.severity === 'critical' ? 'P2' : 'P3',
       status: 'open', store_id: a.store_id, asset_id: a.asset_id, category: a.assets?.category || 'Predictive', wo_type: 'predictive', created_by: profile?.id,
     }).select('id').single()
@@ -98,19 +98,19 @@ function AlertCard({ a, readings, isStaff, onChanged, profile }) {
       </div>
       {ai && ai !== '…' && (
         <div style={{ marginTop:10, padding:'10px 12px', background:'var(--bg)', borderRadius:8, fontSize:13 }} data-ai>
-          <div style={{ fontWeight:600, marginBottom:4 }}>🤖 {ai.summary}</div>
+          <div style={{ fontWeight:600, marginBottom:4 }}>{ai.summary}</div>
           {Array.isArray(ai.likely_causes) && ai.likely_causes.length > 0 && <div><b>Likely causes:</b> {ai.likely_causes.join(' · ')}</div>}
           {Array.isArray(ai.checks) && ai.checks.length > 0 && <ol style={{ margin:'6px 0 0 18px' }}>{ai.checks.map((c, i) => <li key={i}>{c}</li>)}</ol>}
           {ai.urgency && <div style={{ marginTop:6, color:'var(--text3)' }}>Act: {String(ai.urgency).replace('_', ' ')}</div>}
         </div>
       )}
-      {ai === '…' && <div style={{ marginTop:8, fontSize:12, color:'var(--text3)' }}>🤖 Thinking…</div>}
+      {ai === '…' && <div style={{ marginTop:8, fontSize:12, color:'var(--text3)' }}>Thinking…</div>}
       {aiErr && <div style={{ marginTop:8, fontSize:12, color:'var(--amber)' }}>{aiErr}</div>}
       <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginTop:12 }}>
         {a.work_order_id
           ? <Link to={`/work-orders/${a.work_order_id}`} style={{ ...btn('var(--green)'), textDecoration:'none' }}>Open work order →</Link>
           : isStaff && <button disabled={busy} onClick={createWO} style={btn('var(--green)')}>+ Create work order</button>}
-        <button onClick={askAi} disabled={ai === '…'} style={btn('transparent', 'var(--text)')}>🤖 What should we check?</button>
+        <button onClick={askAi} disabled={ai === '…'} style={btn('transparent', 'var(--text)')}>What should we check?</button>
         {isStaff && a.status === 'open' && <button disabled={busy} onClick={() => setStatus({ status:'acknowledged' })} style={btn('transparent', 'var(--text)')}>Acknowledge</button>}
         {isStaff && <button disabled={busy} onClick={() => setStatus({ snoozed_until: new Date(Date.now() + 7 * 864e5).toISOString() })} style={btn('transparent', 'var(--text)')}>Snooze 7 days</button>}
         {isStaff && <button disabled={busy} onClick={() => setStatus({ status:'false_alarm' }, 'Marked as a false alarm')} style={btn('transparent', 'var(--text)')}>False alarm</button>}
@@ -148,12 +148,12 @@ function TestPanel({ stores, onDone }) {
       ? await supabase.rpc('simulate_readings', { p_asset: assetId, p_metric: metric, p_pattern: pattern })
       : await supabase.rpc('clear_simulated_readings', { p_asset: assetId })
     if (hasErr(error)) return setMsg('Error: ' + error.message)
-    setMsg(fn === 'sim' ? `✅ ${data} test readings added — press Run scan now` : `🧹 ${data} test readings removed`)
+    setMsg(fn === 'sim' ? `${data} test readings added — press Run scan now` : `${data} test readings removed`)
     onDone()
   }
   return (
     <div style={{ ...card, borderStyle:'dashed' }}>
-      <div style={{ fontWeight:600, marginBottom:8 }}>🧪 Test data (admin) — try the alarms without sensors</div>
+      <div style={{ fontWeight:600, marginBottom:8 }}>Test data (admin) — try the alarms without sensors</div>
       <MachinePicker stores={stores} storeId={storeId} setStoreId={setStoreId} assetId={assetId} setAssetId={setAssetId}/>
       <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginTop:8 }}>
         <select aria-label="Test measurement" value={metric} onChange={e => setMetric(e.target.value)} style={inp}>{METRICS.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}</select>
@@ -216,8 +216,8 @@ export default function Predictive() {
   async function runScan() {
     setScanMsg('Scanning…')
     const { data, error } = await supabase.rpc('run_predictive_scan')
-    if (hasErr(error)) return setScanMsg('❌ ' + error.message)
-    setScanMsg(settings?.enabled ? `✅ Scan done — ${data} finding${data === 1 ? '' : 's'}` : 'Predictive maintenance is switched off — nothing was scanned')
+    if (hasErr(error)) return setScanMsg('' + error.message)
+    setScanMsg(settings?.enabled ? `Scan done — ${data} finding${data === 1 ? '' : 's'}` : 'Predictive maintenance is switched off — nothing was scanned')
     load(true); setTimeout(() => setScanMsg(''), 6000)
   }
 
@@ -230,7 +230,7 @@ export default function Predictive() {
     <div style={{ maxWidth:1000, color:'var(--text)' }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:12, flexWrap:'wrap', marginBottom:16 }}>
         <div>
-          <h1 style={{ fontSize:22, fontWeight:700, margin:0 }}>Predictive maintenance</h1>
+          <h1 style={{ fontSize:34, fontWeight:600, margin:0 }}>Predictive maintenance</h1>
           <div style={{ fontSize:13, color:'var(--text2)', marginTop:4 }}>Warnings before a machine breaks down — from readings, sensors, repeat faults and technician notes.</div>
         </div>
         <div style={{ display:'flex', gap:8, alignItems:'center', flexWrap:'wrap' }}>
@@ -240,7 +240,7 @@ export default function Predictive() {
 
       {settings && (
         <div style={{ ...card, display:'flex', gap:16, alignItems:'center', flexWrap:'wrap', background: settings.enabled ? 'var(--surface)' : 'var(--amber-bg)' }} data-settings>
-          <b style={{ fontSize:13 }}>{settings.enabled ? '🟢 Switched on — scans every hour' : '⏸ Switched off — no scans, alarms or work orders'}</b>
+          <b style={{ fontSize:13 }}>{settings.enabled ? 'Switched on — scans every hour' : '⏸ Switched off — no scans, alarms or work orders'}</b>
           {isAdmin && <button onClick={() => saveSetting({ enabled: !settings.enabled })} style={btn(settings.enabled ? 'transparent' : 'var(--green)', settings.enabled ? 'var(--text)' : 'white')}>{settings.enabled ? 'Switch off' : 'Switch on'}</button>}
           {isAdmin && <label style={{ fontSize:13, display:'flex', gap:6, alignItems:'center' }}>
             <input type="checkbox" checked={!!settings.auto_work_orders} onChange={e => saveSetting({ auto_work_orders: e.target.checked })}/> Critical alarms open a work order automatically
@@ -269,7 +269,7 @@ export default function Predictive() {
         ))}
 
       <div style={card}>
-        <div style={{ fontWeight:600, marginBottom:8 }}>📈 Add a reading</div>
+        <div style={{ fontWeight:600, marginBottom:8 }}>Add a reading</div>
         <MachinePicker stores={stores} storeId={rStore} setStoreId={setRStore} assetId={rAsset} setAssetId={setRAsset}/>
         <div style={{ marginTop:8 }}><ReadingForm assetId={rAsset} onSaved={() => load(true)}/></div>
       </div>

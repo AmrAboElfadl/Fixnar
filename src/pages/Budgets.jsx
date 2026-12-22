@@ -58,7 +58,7 @@ export default function Budgets() {
     if (isNaN(amount) || amount < 0) return flash('Enter a valid amount', 'error')
     const { error } = await supabase.from('budgets').upsert({ store_id:storeId, month, amount }, { onConflict:'store_id,month' })
     if (hasErr(error)) return flash(error.message, 'error')
-    flash('✅ Budget saved'); load()
+    flash('Budget saved'); load()
   }
 
   async function copyLastMonth() {
@@ -70,7 +70,7 @@ export default function Budgets() {
     if (!rows.length) return flash('All stores already have a budget this month')
     const res = await supabase.from('budgets').insert(rows)
     if (hasErr(res.error)) return flash(res.error.message, 'error')
-    flash(`✅ Copied ${rows.length} budgets from last month`); load()
+    flash(`Copied ${rows.length} budgets from last month`); load()
   }
 
   const rows = useMemo(() => stores.map(s => {
@@ -103,7 +103,7 @@ export default function Budgets() {
     <div style={{ color:'var(--text)' }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:12, marginBottom:18 }}>
         <div>
-          <h2 style={{ margin:0, fontSize:22, fontWeight:700 }}>Budget vs Actual</h2>
+          <h2 style={{ margin:0, fontSize:34, fontWeight:600 }}>Budget vs Actual</h2>
           <p style={{ margin:'4px 0 0', fontSize:13, color:'var(--text3)' }}>Maintenance spend per store = approved job/vendor cost + spare parts used, counted in the month the job was completed. Admins get an alert at 80% and 100%.</p>
         </div>
         <div style={{ display:'flex', gap:6, alignItems:'center' }}>

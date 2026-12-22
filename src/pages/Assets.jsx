@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 
-const STATUS_COLORS = { operational:'#16805F', maintenance:'#EF9F27', inactive:'#f85149', retired:'#6b7280' }
+const STATUS_COLORS = { operational:'#16805F', maintenance:'#C98A1B', inactive:'#f85149', retired:'#6b7280' }
 const EMPTY_ASSET = { name:'', category:'', location:'', store_id:'', serial_number:'', status:'operational' }
 
 export default function Assets() {
@@ -93,7 +93,7 @@ export default function Assets() {
     <div style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:20 }}>
         <div>
-          <h1 style={{ color:'#e6edf3', fontSize:22, fontWeight:600, margin:0 }}>Stores</h1>
+          <h1 style={{ color:'#e6edf3', fontSize:34, fontWeight:600, margin:0 }}>Stores</h1>
           <p style={{ color:'#6b7280', fontSize:13, margin:'4px 0 0' }}>{stores.length} locations · {assets.length} total assets</p>
         </div>
       </div>
@@ -116,15 +116,15 @@ export default function Assets() {
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:12 }}>
                   <div>
                     <div style={{ color:'#e6edf3', fontSize:14, fontWeight:600 }}>{s.name}</div>
-                    {s.manager_name && <div style={{ color:'var(--green)', fontSize:12, marginTop:3 }}>👤 {s.manager_name}</div>}
+                    {s.manager_name && <div style={{ color:'var(--green)', fontSize:12, marginTop:3 }}>{s.manager_name}</div>}
                   </div>
                   <span style={{ background:'#1d2f26', color:'var(--green)', fontSize:11, padding:'3px 8px', borderRadius:6, fontWeight:500, whiteSpace:'nowrap' }}>
                     {storeAssetCount} assets
                   </span>
                 </div>
                 <div style={{ borderTop:'1px solid #21262d', paddingTop:10, display:'flex', flexDirection:'column', gap:5 }}>
-                  {s.phone && <div style={{ color:'#8b949e', fontSize:12 }}>📞 {s.phone}</div>}
-                  {s.email && <div style={{ color:'#8b949e', fontSize:12 }}>✉️ {s.email}</div>}
+                  {s.phone && <div style={{ color:'#8b949e', fontSize:12 }}>{s.phone}</div>}
+                  {s.email && <div style={{ color:'#8b949e', fontSize:12 }}>{s.email}</div>}
                   {!s.phone && !s.email && <div style={{ color:'#6b7280', fontSize:12 }}>No contact info</div>}
                 </div>
                 <div style={{ marginTop:10, color:'#6B8573', fontSize:12, fontWeight:500 }}>
@@ -187,19 +187,19 @@ export default function Assets() {
               {selectedStore.manager_name && (
                 <div style={{ display:'flex', gap:10, alignItems:'center' }}>
                   <span style={{ color:'#6b7280', fontSize:12, width:80 }}>Manager</span>
-                  <span style={{ color:'var(--green)', fontSize:13, fontWeight:500 }}>👤 {selectedStore.manager_name}</span>
+                  <span style={{ color:'var(--green)', fontSize:13, fontWeight:500 }}>{selectedStore.manager_name}</span>
                 </div>
               )}
               {selectedStore.phone && (
                 <div style={{ display:'flex', gap:10, alignItems:'center' }}>
                   <span style={{ color:'#6b7280', fontSize:12, width:80 }}>Phone</span>
-                  <a href={`tel:${selectedStore.phone}`} style={{ color:'#e6edf3', fontSize:13, textDecoration:'none' }}>📞 {selectedStore.phone}</a>
+                  <a href={`tel:${selectedStore.phone}`} style={{ color:'#e6edf3', fontSize:13, textDecoration:'none' }}>{selectedStore.phone}</a>
                 </div>
               )}
               {selectedStore.email && (
                 <div style={{ display:'flex', gap:10, alignItems:'center' }}>
                   <span style={{ color:'#6b7280', fontSize:12, width:80 }}>Email</span>
-                  <a href={`mailto:${selectedStore.email}`} style={{ color:'#e6edf3', fontSize:13, textDecoration:'none' }}>✉️ {selectedStore.email}</a>
+                  <a href={`mailto:${selectedStore.email}`} style={{ color:'#e6edf3', fontSize:13, textDecoration:'none' }}>{selectedStore.email}</a>
                 </div>
               )}
               {selectedStore.address && (
@@ -211,7 +211,7 @@ export default function Assets() {
               {selectedStore.maps_url && (
                 <a href={selectedStore.maps_url} target="_blank" rel="noreferrer"
                   style={{ display:'inline-flex', alignItems:'center', gap:6, background:'#1E2A24', color:'#6B8573', border:'1px solid #2A3A32', borderRadius:8, padding:'8px 14px', fontSize:12, textDecoration:'none', marginTop:4, width:'fit-content' }}>
-                  📍 Open in Google Maps →
+                  Open in Google Maps →
                 </a>
               )}
             </div>
@@ -225,7 +225,7 @@ export default function Assets() {
             {[
               { label:'Total Assets',    value: storeAssets.length,                                    color:'#e6edf3' },
               { label:'Operational',     value: storeAssets.filter(a=>a.status==='operational').length, color:'var(--green)' },
-              { label:'Maintenance',     value: storeAssets.filter(a=>a.status==='maintenance').length, color:'#EF9F27' },
+              { label:'Maintenance',     value: storeAssets.filter(a=>a.status==='maintenance').length, color:'#C98A1B' },
               { label:'Inactive',        value: storeAssets.filter(a=>a.status==='inactive').length,    color:'#f85149' },
             ].map(k => (
               <div key={k.label} style={{ background:'#0d1117', borderRadius:8, padding:'12px 14px' }}>
@@ -320,20 +320,20 @@ export default function Assets() {
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:8 }}>
                     <div style={{ flex:1, minWidth:0, marginRight:8 }}>
                       <div style={{ color:'var(--text)', fontSize:13, fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical' }}>{a.name}</div>
-                      {a.serial_number && <div style={{ color:'var(--text3)', fontSize:11, marginTop:2 }}>🏷 {a.serial_number}</div>}
+                      {a.serial_number && <div style={{ color:'var(--text3)', fontSize:11, marginTop:2 }}>{a.serial_number}</div>}
                     </div>
                     <select value={a.status} onChange={e => handleUpdateAssetStatus(a.id, e.target.value)}
                       style={{ background: STATUS_COLORS[a.status]+'22', color: STATUS_COLORS[a.status], border:'none', borderRadius:6, padding:'3px 6px', fontSize:10, cursor:'pointer', fontWeight:500, flexShrink:0 }}>
-                      <option value="operational">✅ OK</option>
-                      <option value="maintenance">🔧 Maint.</option>
-                      <option value="inactive">❌ Inactive</option>
-                      <option value="retired">🗄 Retired</option>
+                      <option value="operational">OK</option>
+                      <option value="maintenance">Maint.</option>
+                      <option value="inactive">Inactive</option>
+                      <option value="retired">Retired</option>
                     </select>
                   </div>
                   <button
                     onClick={() => navigate('/work-orders?new=1&asset_id=' + a.id + '&store_id=' + (selectedStore?.id||'') + '&asset_name=' + encodeURIComponent(a.name))}
                     style={{ width:'100%', background:'var(--green-bg)', color:'var(--green)', border:'1px solid var(--green)', borderRadius:7, padding:'6px', fontSize:11, fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:4 }}>
-                    🔧 Open Ticket for this Asset
+                    Open Ticket for this Asset
                   </button>
                 </div>
               ))}

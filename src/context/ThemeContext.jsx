@@ -4,10 +4,10 @@ import { startTranslating } from '../lib/i18n/translator'
 const ThemeContext = createContext({})
 
 export const THEMES = [
-  { id:'light', icon:'☀️', label:'Light' },
-  { id:'dark',  icon:'🌙', label:'Dark' },
-  { id:'retro', icon:'🕹️', label:'Retro 80s/90s' },
-  { id:'pro',   icon:'💼', label:'Professional' },   // Salesforce Lightning-style
+  { id:'light', icon:'', label:'Light' },
+  { id:'dark',  icon:'', label:'Dark' },
+  { id:'retro', icon:'', label:'Retro 80s/90s' },
+  { id:'pro',   icon:'', label:'Professional' },   // Salesforce Lightning-style
 ]
 
 export function ThemeProvider({ children }) {

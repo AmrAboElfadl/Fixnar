@@ -8,18 +8,19 @@ import { hasModule } from '../lib/brand'
 import { compressImage, uploadWoFile, openWoFile } from '../lib/files'
 import { CHECKLIST_TEMPLATES } from '../lib/checklists'
 import { useLive } from '../lib/useLive'
+import { CircleCheck } from 'lucide-react'
 
 const hasErr = (e) => e && Object.keys(e).length
-const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
+const P_COLORS = { P1:'#C2302F', P2:'#C98A1B', P3:'#6B8573', P4:'#16805F' }
 
 const STATUS_STEPS = [
-  { key:'open',        label:'Open',        icon:'◯' },
-  { key:'travelling',  label:'On the Way',  icon:'🚗' },
-  { key:'arrived',     label:'Arrived',     icon:'📍' },
-  { key:'in_progress', label:'In Progress', icon:'🔧' },
-  { key:'on_hold',     label:'On Hold',     icon:'⏸' },
-  { key:'completed',   label:'Completed',   icon:'✅' },
-  { key:'closed',      label:'Closed',      icon:'🔒' },
+  { key:'open',        label:'Open',        icon:'1' },
+  { key:'travelling',  label:'On the Way',  icon:'2' },
+  { key:'arrived',     label:'Arrived',     icon:'3' },
+  { key:'in_progress', label:'In Progress', icon:'4' },
+  { key:'on_hold',     label:'On Hold',     icon:'5' },
+  { key:'completed',   label:'Completed',   icon:'6' },
+  { key:'closed',      label:'Closed',      icon:'7' },
 ]
 const QUOTE_STATUS = {
   submitted: { label:'Waiting approval', color:'var(--amber)', bg:'var(--amber-bg)' },
@@ -225,7 +226,7 @@ export default function WorkOrderDetail() {
     if (patch.priority && patch.priority !== wo.priority) changes.push(`priority → ${patch.priority}`)
     if (patch.helper_ids) changes.push(`second technician → ${techs.find(t => t.id === patch.helper_ids[0])?.full_name || 'none'}`)
     if (changes.length) await logUpdate('note', 'Updated: ' + changes.join(', '))
-    setAction(null); await fetchWO(); setSaving(false); flash('✅ Saved')
+    setAction(null); await fetchWO(); setSaving(false); flash('Saved')
   }
 
   // ── Checklist ──
@@ -265,7 +266,7 @@ export default function WorkOrderDetail() {
       if (hasErr(error)) throw new Error(error.message)
       await logUpdate('note', `${quoteForm.kind === 'invoice' ? 'Invoice' : 'Quote'} submitted: ${AED(amount)}`)
       setQuoteForm({ kind:'quote', amount:'', description:'', file:null }); setAction(null)
-      flash('✅ Sent for approval'); fetchWO()
+      flash('Sent for approval'); fetchWO()
     } catch (e) { flash(e.message || 'Could not submit', 'error') }
     setSaving(false)
   }
@@ -322,7 +323,7 @@ export default function WorkOrderDetail() {
   const PhotoPicker = (
     <div style={{ marginBottom:12 }}>
       <label style={{ display:'inline-flex', alignItems:'center', gap:8, background:'var(--blue-bg)', border:'1px solid var(--blue)', borderRadius:8, padding:'8px 14px', cursor:'pointer', color:'var(--blue)', fontSize:13 }}>
-        📸 Add photos
+        Add photos
         <input type="file" accept="image/*" multiple capture="environment" onChange={handlePhotoUpload} style={{ display:'none' }}/>
       </label>
       {photos.length > 0 && (
@@ -350,9 +351,9 @@ export default function WorkOrderDetail() {
         <button onClick={() => navigate('/work-orders')} style={{ background:'transparent', border:'none', color:'var(--text3)', cursor:'pointer', fontSize:13, padding:0 }}>← Work Orders</button>
         <span style={{ color:'var(--border2)' }}>/</span>
         <span style={{ fontSize:13, fontWeight:500 }}>{wo.title}</span>
-        <Link to={`/work-orders/${id}/report`} style={{ marginLeft:'auto', fontSize:12, color:'var(--blue)', fontWeight:600 }}>📄 PDF report</Link>
-        {role === 'admin' && <Link to={`/finance/quotes/new?wo=${id}`} style={{ fontSize:12, color:'var(--purple)', fontWeight:600 }}>📝 Quote</Link>}
-        {role === 'admin' && <Link to={`/finance/invoices/new?wo=${id}`} style={{ fontSize:12, color:'var(--purple)', fontWeight:600 }}>🧾 Invoice this job</Link>}
+        <Link to={`/work-orders/${id}/report`} style={{ marginLeft:'auto', fontSize:12, color:'var(--blue)', fontWeight:600 }}>PDF report</Link>
+        {role === 'admin' && <Link to={`/finance/quotes/new?wo=${id}`} style={{ fontSize:12, color:'var(--purple)', fontWeight:600 }}>Quote</Link>}
+        {role === 'admin' && <Link to={`/finance/invoices/new?wo=${id}`} style={{ fontSize:12, color:'var(--purple)', fontWeight:600 }}>Invoice this job</Link>}
         {role === 'admin' && <Link to={`/audit?record=${id}`} style={{ fontSize:12, color:'var(--green)' }}>Full change history ↗</Link>}
       </div>
 
@@ -369,22 +370,22 @@ export default function WorkOrderDetail() {
             </div>
             <h1 style={{ fontSize:18, fontWeight:600, margin:'0 0 6px' }}>{wo.title}</h1>
             <div style={{ display:'flex', gap:14, flexWrap:'wrap', fontSize:13, color:'var(--text2)' }}>
-              {wo.stores && <span>📍 {wo.stores.name}</span>}
-              {wo.assets && <Link to={`/a/${wo.assets.id}`} style={{ color:'var(--text2)' }}>🔧 {wo.assets.name}</Link>}
-              {wo.stores?.manager_name && <span>👤 {wo.stores.manager_name}</span>}
-              {wo.stores?.phone && <a href={`tel:${wo.stores.phone}`} style={{ color:'var(--blue)', textDecoration:'none' }}>📞 {wo.stores.phone}</a>}
+              {wo.stores && <span>{wo.stores.name}</span>}
+              {wo.assets && <Link to={`/a/${wo.assets.id}`} style={{ color:'var(--text2)' }}>{wo.assets.name}</Link>}
+              {wo.stores?.manager_name && <span>{wo.stores.manager_name}</span>}
+              {wo.stores?.phone && <a href={`tel:${wo.stores.phone}`} style={{ color:'var(--blue)', textDecoration:'none' }}>{wo.stores.phone}</a>}
             </div>
             <div style={{ display:'flex', gap:14, flexWrap:'wrap', fontSize:12, color:'var(--text3)', marginTop:8 }}>
-              <span>👷 {wo.assigned_to === profile?.id ? 'You' : techs.find(t => t.id === wo.assigned_to)?.full_name || (wo.assigned_to ? 'Technician assigned' : 'No technician')}</span>
-              {(wo.helper_ids || []).length > 0 && <span title="Second technician">👥 + {(wo.helper_ids || []).map(h => h === profile?.id ? 'You' : (techs.find(t => t.id === h)?.full_name || 'second technician')).join(', ')}</span>}
-              {wo.vendor_name && <span>🧰 {wo.vendor_name}</span>}
-              {wo.scheduled_date && <span>📅 {new Date(wo.scheduled_date + 'T00:00:00').toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' })}{wo.scheduled_time ? ' · ' + wo.scheduled_time.slice(0,5) : ''}{wo.duration_hours ? ` (${Number(wo.duration_hours)}h)` : ''}{wo.schedule_locked ? ' 🔒' : ''}</span>}
-              {wo.cost != null && !isVendor && <span>💰 {AED(wo.cost)}</span>}
+              <span>{wo.assigned_to === profile?.id ? 'You' : techs.find(t => t.id === wo.assigned_to)?.full_name || (wo.assigned_to ? 'Technician assigned' : 'No technician')}</span>
+              {(wo.helper_ids || []).length > 0 && <span title="Second technician">+ {(wo.helper_ids || []).map(h => h === profile?.id ? 'You' : (techs.find(t => t.id === h)?.full_name || 'second technician')).join(', ')}</span>}
+              {wo.vendor_name && <span>{wo.vendor_name}</span>}
+              {wo.scheduled_date && <span>{new Date(wo.scheduled_date + 'T00:00:00').toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' })}{wo.scheduled_time ? ' · ' + wo.scheduled_time.slice(0,5) : ''}{wo.duration_hours ? ` (${Number(wo.duration_hours)}h)` : ''}{wo.schedule_locked ? ' ' : ''}</span>}
+              {wo.cost != null && !isVendor && <span>{AED(wo.cost)}</span>}
             </div>
           </div>
           <div style={{ minWidth:160 }}>
             <SLABadge priority={wo.priority} createdAt={wo.created_at} status={wo.status} dueAt={wo.sla_due_at}/>
-            {isStaff && !isClosed && <button onClick={openAssign} style={{ ...ghost, marginTop:10, width:'100%', padding:'7px 10px' }}>✏️ Assign / edit</button>}
+            {isStaff && !isClosed && <button onClick={openAssign} style={{ ...ghost, marginTop:10, width:'100%', padding:'7px 10px' }}>Assign / edit</button>}
           </div>
         </div>
         {wo.description && <div style={{ color:'var(--text2)', fontSize:13, marginTop:12, padding:'10px 12px', background:'var(--bg)', borderRadius:8 }}>{wo.description}</div>}
@@ -393,7 +394,7 @@ export default function WorkOrderDetail() {
       {/* Predictive maintenance (fx19): readings taken on this job */}
       {wo.asset_id && canAct && !isVendor && !isClosed && hasModule('predictive') && (
         <div style={card} data-readings>
-          <h3 style={{ fontSize:14, margin:'0 0 8px' }}>📈 Machine readings <span style={{ color:'var(--text3)', fontWeight:400, fontSize:12 }}>— help predict the next breakdown</span></h3>
+          <h3 style={{ fontSize:14, margin:'0 0 8px' }}>Machine readings <span style={{ color:'var(--text3)', fontWeight:400, fontSize:12 }}>— help predict the next breakdown</span></h3>
           <ReadingForm assetId={wo.asset_id} workOrderId={wo.id}/>
         </div>
       )}
@@ -452,16 +453,16 @@ export default function WorkOrderDetail() {
 
         {!isClosed && canAct && (
           <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
-            {wo.status === 'open' && <button onClick={() => updateStatus('travelling')} disabled={saving} style={btn('var(--blue)')}>🚗 Start Trip</button>}
+            {wo.status === 'open' && <button onClick={() => updateStatus('travelling')} disabled={saving} style={btn('var(--blue)')}>Start Trip</button>}
             {wo.status === 'open' && <button onClick={() => updateStatus('in_progress')} disabled={saving} style={ghost}>Already on site → Start Work</button>}
-            {wo.status === 'travelling' && <button onClick={() => updateStatus('arrived')} disabled={saving} style={btn('var(--amber)')}>📍 I've Arrived</button>}
-            {wo.status === 'arrived' && <button onClick={() => updateStatus('in_progress')} disabled={saving} style={btn('var(--green)')}>🔧 Start Work</button>}
+            {wo.status === 'travelling' && <button onClick={() => updateStatus('arrived')} disabled={saving} style={btn('var(--amber)')}>I've Arrived</button>}
+            {wo.status === 'arrived' && <button onClick={() => updateStatus('in_progress')} disabled={saving} style={btn('var(--green)')}>Start Work</button>}
             {wo.status === 'in_progress' && <>
               <button onClick={() => setAction('hold')} style={btn('var(--amber-bg)', 'var(--amber)', '1px solid var(--amber)')}>⏸ Put On Hold</button>
-              <button onClick={() => setAction('complete')} style={btn('var(--green)')}>✅ Work Complete</button>
+              <button onClick={() => setAction('complete')} style={btn('var(--green)')}>Work Complete</button>
             </>}
             {wo.status === 'on_hold' && <button onClick={() => updateStatus('in_progress')} disabled={saving} style={btn('var(--green)')}>↩ Resume Work</button>}
-            {wo.status === 'completed' && <button onClick={() => setAction('signature')} style={btn('var(--purple)')}>✍️ Get Manager Signature to Close</button>}
+            {wo.status === 'completed' && <button onClick={() => setAction('signature')} style={btn('var(--purple)')}>Get Manager Signature to Close</button>}
             {wo.status === 'completed' && isStaff && <button onClick={() => updateStatus('in_progress')} disabled={saving} style={ghost}>↩ Re-open (not fixed)</button>}
           </div>
         )}
@@ -469,7 +470,7 @@ export default function WorkOrderDetail() {
 
         {isClosed && (
           <div style={{ background:'var(--green-bg)', border:'1px solid var(--green)', borderRadius:8, padding:'12px 16px', display:'flex', alignItems:'center', gap:12, flexWrap:'wrap' }}>
-            <span style={{ fontSize:20 }}>✅</span>
+            <span style={{ fontSize:20 }}><CircleCheck size={16} strokeWidth={1.75}/></span>
             <div>
               <div style={{ color:'var(--green)', fontSize:13, fontWeight:600 }}>Closed{wo.signed_by ? ' & Signed' : ''}</div>
               {wo.signed_by && <div style={{ color:'var(--text3)', fontSize:12 }}>Signed by {wo.signed_by}{wo.signed_at ? ' · ' + new Date(wo.signed_at).toLocaleString('en-GB') : ''}</div>}
@@ -494,10 +495,10 @@ export default function WorkOrderDetail() {
 
       {action === 'complete' && (
         <div style={{ ...card, borderColor:'var(--green)' }}>
-          <h3 style={{ color:'var(--green)', fontSize:15, margin:'0 0 14px' }}>✅ Work Complete</h3>
+          <h3 style={{ color:'var(--green)', fontSize:15, margin:'0 0 14px' }}>Work Complete</h3>
           {checklistIncomplete && (
             <div style={{ background:'var(--amber-bg)', color:'var(--amber)', borderRadius:8, padding:'8px 12px', fontSize:13, marginBottom:12 }}>
-              ⚠️ Checklist not finished ({doneCount}/{checklist.length}). Please tick the remaining items below, or explain in the summary why they were skipped.
+              Checklist not finished ({doneCount}/{checklist.length}). Please tick the remaining items below, or explain in the summary why they were skipped.
             </div>
           )}
           <label style={lbl}>Work summary *</label>
@@ -512,7 +513,7 @@ export default function WorkOrderDetail() {
 
       {action === 'signature' && (
         <div style={{ ...card, borderColor:'var(--purple)' }}>
-          <h3 style={{ color:'var(--purple)', fontSize:15, margin:'0 0 6px' }}>✍️ Manager Signature Required</h3>
+          <h3 style={{ color:'var(--purple)', fontSize:15, margin:'0 0 6px' }}>Manager Signature Required</h3>
           <p style={{ color:'var(--text3)', fontSize:13, margin:'0 0 14px' }}>The store manager signs to confirm the job is done.</p>
           <label style={lbl}>Manager name *</label>
           <input style={{ ...inp, maxWidth:300, marginBottom:12 }} value={signedBy} onChange={e => setSignedBy(e.target.value)} placeholder={wo.stores?.manager_name || 'Manager name'}/>
@@ -532,7 +533,7 @@ export default function WorkOrderDetail() {
             </div>
           )}
           <div style={{ display:'flex', gap:10 }}>
-            <button onClick={submitSignature} disabled={saving || !hasSig || !signedBy.trim()} style={{ ...btn('var(--purple)'), opacity: saving || !hasSig || !signedBy.trim() ? 0.5 : 1 }}>{saving ? 'Closing…' : '🔒 Close Work Order'}</button>
+            <button onClick={submitSignature} disabled={saving || !hasSig || !signedBy.trim()} style={{ ...btn('var(--purple)'), opacity: saving || !hasSig || !signedBy.trim() ? 0.5 : 1 }}>{saving ? 'Closing…' : 'Close Work Order'}</button>
             <button onClick={() => setAction(null)} style={ghost}>Cancel</button>
           </div>
         </div>
@@ -657,7 +658,7 @@ export default function WorkOrderDetail() {
                   <span style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', color:'var(--text3)', width:58 }}>{q.kind}</span>
                   <span style={{ fontWeight:700 }}>{AED(q.amount)}</span>
                   <span style={{ fontSize:12, color:'var(--text2)', flex:1, minWidth:120 }}>{q.description}{q.review_note ? ` — ${q.review_note}` : ''}</span>
-                  {q.file_path && <button onClick={() => openFile(q.file_path)} style={{ ...ghost, padding:'4px 10px', fontSize:12 }}>📎 {q.file_name || 'File'}</button>}
+                  {q.file_path && <button onClick={() => openFile(q.file_path)} style={{ ...ghost, padding:'4px 10px', fontSize:12 }}>{q.file_name || 'File'}</button>}
                   <span style={{ fontSize:11, fontWeight:600, color:s.color, background:s.bg, borderRadius:20, padding:'3px 10px' }}>{s.label}</span>
                   {isStaff && q.status === 'submitted' && <>
                     <button onClick={() => reviewQuote(q, 'approved')} style={{ ...btn('var(--green)'), padding:'5px 12px' }}>Approve</button>

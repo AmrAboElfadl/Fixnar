@@ -4,24 +4,27 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { useLive } from '../lib/useLive'
+import { Lock, Users, Sparkles, RefreshCw, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { PageHeader, Btn, StatTiles } from '../components/lux'
+import { getSLAStatus } from '../lib/sla'
 
-const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
+const P_COLORS = { P1:'#C2302F', P2:'#C98A1B', P3:'#6B8573', P4:'#16805F' }
 const STATUS_CFG = {
-  open:        { bg:'#FFF3E0', text:'#E65100', border:'#EF9F27',  label:'Open' },
+  open:        { bg:'#FBF2E2', text:'#8F5A06', border:'#C98A1B',  label:'Open' },
   travelling:  { bg:'#EEF3EF', text:'#4A6656', border:'#6B8573',  label:'On the Way' },
   arrived:     { bg:'#F1F0E6', text:'#5E6B4A', border:'#A9844F',  label:'Arrived' },
-  in_progress: { bg:'#E8F5E9', text:'#1B5E20', border:'var(--green)',  label:'In Progress' },
-  on_hold:     { bg:'#FBE9E7', text:'#BF360C', border:'#E24B4A',  label:'On Hold' },
+  in_progress: { bg:'#E8F0EB', text:'#0F5A43', border:'var(--green)',  label:'In Progress' },
+  on_hold:     { bg:'#FBEAE8', text:'#B42E2D', border:'#C2302F',  label:'On Hold' },
   completed:   { bg:'#F7F1E6', text:'#7A5A2E', border:'#A9844F',  label:'Completed' },
   closed:      { bg:'#ECEFF1', text:'#455A64', border:'#90A4AE',  label:'Closed' },
 }
 const NEXT_STATUS = {
-  open:        { label:'🚗 Start Trip',  next:'travelling' },
-  travelling:  { label:'📍 Arrived',     next:'arrived' },
-  arrived:     { label:'🔧 Start Work',  next:'in_progress' },
-  in_progress: { label:'✅ Complete',    next:'completed' },
+  open:        { label:'Start Trip',  next:'travelling' },
+  travelling:  { label:'Arrived',     next:'arrived' },
+  arrived:     { label:'Start Work',  next:'in_progress' },
+  in_progress: { label:'Complete',    next:'completed' },
   on_hold:     { label:'↩ Reopen',       next:'in_progress' },
-  completed:   { label:'✍️ Sign & Close', next:'sign' },
+  completed:   { label:'Sign & Close', next:'sign' },
 }
 
 const DAY_START = 9
@@ -91,8 +94,8 @@ function JobChip({ wo, techName, onOpen, compact, helper }) {
       title={`${wo.priority} · ${wo.title}\n${wo.stores?.name || ''}${techName ? ' · ' + techName : ''}${wo.scheduled_time ? ' · ' + shortTime(wo.scheduled_time) : ''}`}
       style={{display:'flex',alignItems:'center',gap:4,background:cfg.bg,border:`1px solid ${cfg.border}`,borderRadius:6,padding:compact?'1px 5px':'3px 6px',fontSize:compact?10:11,color:cfg.text,cursor:'grab',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',userSelect:'none'}}>
       <span style={{width:7,height:7,borderRadius:'50%',flexShrink:0,background:P_COLORS[wo.priority]||'#999'}}/>
-      {helper && <span title="Helping (second technician) — move it from the main technician's row">👥</span>}
-      {wo.schedule_locked && <span>🔒</span>}
+      {helper && <span title="Helping (second technician) — move it from the main technician's row"><Users size={16} strokeWidth={1.75}/></span>}
+      {wo.schedule_locked && <span><Lock size={16} strokeWidth={1.75}/></span>}
       {wo.scheduled_time && <b>{shortTime(wo.scheduled_time)}</b>}
       {techName && <span style={{fontWeight:700}}>{techName}</span>}
       <span style={{overflow:'hidden',textOverflow:'ellipsis'}}>{wo.stores?.name?.split('-').pop().trim() || 'Store'}</span>
@@ -165,7 +168,7 @@ function MonthView({ wos, techs, anchor, onMove, onOpen, onPickDay }) {
   const start = new Date(first); start.setDate(first.getDate() - ((first.getDay() + 6) % 7))
   const days = Array.from({length:42}, (_,i) => { const d = new Date(start); d.setDate(start.getDate()+i); return d })
   const today = ymd(new Date())
-  const techName = id => { const t = techs.find(x => x.id === id); return t ? '👷' + t.full_name.split(' ')[0] : '' }
+  const techName = id => { const t = techs.find(x => x.id === id); return t ? '' + t.full_name.split(' ')[0] : '' }
   return (
     <div style={{overflowX:'auto'}}>
       <div style={{display:'grid',gridTemplateColumns:'repeat(7, minmax(120px, 1fr))',gap:4,minWidth:860}}>
@@ -256,8 +259,8 @@ export default function Schedule() {
     setPlanning(true); setPlanMsg('')
     const { data, error } = await supabase.rpc('run_auto_dispatch')
     setPlanning(false)
-    if (error && Object.keys(error).length) { setPlanMsg('❌ ' + error.message); return }
-    setPlanMsg(`✅ Planned ${data} job${data === 1 ? '' : 's'} — valid SLA first, max ${MAX_PER_DAY} per technician per day, 9am–6pm`)
+    if (error && Object.keys(error).length) { setPlanMsg('Error: ' + error.message); return }
+    setPlanMsg(`Planned ${data} job${data === 1 ? '' : 's'} — valid SLA first, max ${MAX_PER_DAY} per technician per day, 9am–6pm`)
     setTimeout(() => setPlanMsg(''), 6000)
     fetchAll()
   }
@@ -421,6 +424,7 @@ export default function Schedule() {
   const woByTech = {}
   const dayWOs  = wos.filter(wo => wo.scheduled_date === day)
   const backlog = wos.filter(wo => !wo.scheduled_date && !['completed','closed'].includes(wo.status))
+  const openBreached = wos.filter(wo => !['completed','closed'].includes(wo.status) && getSLAStatus(wo.priority, wo.created_at, wo.status, wo.sla_due_at)?.status === 'breached').length
   dayWOs.forEach(wo => {
     const key = wo.assigned_to || 'unassigned'
     if (!woByTech[key]) woByTech[key] = []
@@ -454,50 +458,61 @@ export default function Schedule() {
     <div style={{color:'var(--text)'}}>
 
       {/* Header */}
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20,flexWrap:'wrap',gap:12}}>
-        <div>
-          <h2 style={{margin:0,fontSize:22,fontWeight:700}}>Dispatch Board</h2>
-          <p style={{margin:'4px 0 0',color:'var(--text3)',fontSize:13}}>
-            {Object.values(techLocs).length} active · {techs.length} technicians ·{' '}
-            auto-planned daily 9am–6pm · max {MAX_PER_DAY} jobs per technician · valid SLA first
-          </p>
+      <PageHeader title="Dispatch Board"
+        subtitle={`${Object.values(techLocs).length} active · ${techs.length} technicians · auto-planned daily 9am–6pm · max ${MAX_PER_DAY} jobs per technician · valid SLA first`}>
+        {isAdmin && <Btn icon={Users} onClick={()=>setShowAssign(true)}>Tech coverage</Btn>}
+        <Btn icon={RefreshCw} onClick={fetchAll}>Refresh</Btn>
+        <Btn icon={CalendarDays} onClick={()=>navigate('/my-schedule')}>30-day list</Btn>
+        {isStaff && <Btn kind="primary" icon={Sparkles} onClick={autoPlan} disabled={planning} title="Re-plan all open jobs: valid SLA first, 9am–6pm, max 8 per technician per day">{planning ? 'Planning…' : 'Auto-plan'}</Btn>}
+      </PageHeader>
+
+      {/* Smart summary */}
+      <StatTiles items={[
+        { label: day === localDay(new Date()) ? 'Jobs today' : 'Jobs this day', value: dayWOs.length, dot:'#16805F', sub: `${techs.length} technician${techs.length===1?'':'s'}` },
+        { label:'Not scheduled yet', value: backlog.length, dot: backlog.length ? '#C98A1B' : '#16805F', sub: backlog.length ? 'press Auto-plan' : 'all planned' },
+        { label:'Past SLA, still open', value: openBreached, dot: openBreached ? '#C2302F' : '#16805F', sub:'need attention first' },
+        { label:'Technicians online', value: `${Object.values(techLocs).length}/${techs.length}`, dot:'#C5A572', sub:'sharing live location' },
+      ]}/>
+
+      {/* Technician load for the chosen day */}
+      {view !== 'map' && techs.length > 0 && (
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(210px, 1fr))',gap:10,marginBottom:16}}>
+          {techs.map(t => {
+            const n = dayWOs.filter(w => w.assigned_to === t.id || (w.helper_ids || []).includes(t.id)).length
+            const pct = Math.min(100, n / MAX_PER_DAY * 100)
+            const col = n >= MAX_PER_DAY ? 'var(--red)' : n >= MAX_PER_DAY * 0.75 ? 'var(--amber)' : 'var(--green)'
+            return (
+              <div key={t.id} style={{background:'var(--card-bg)',border:'1px solid var(--border)',borderRadius:12,padding:'12px 14px'}}>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:8}}>
+                  <span style={{fontSize:13,fontWeight:600,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{t.full_name}</span>
+                  <span style={{fontSize:12,color:'var(--text3)',whiteSpace:'nowrap'}}><b style={{color:'var(--text)',fontWeight:600}}>{n}</b> / {MAX_PER_DAY} jobs</span>
+                </div>
+                <div style={{height:5,background:'var(--bg3)',borderRadius:3,marginTop:9,overflow:'hidden'}}><div style={{width:`${pct}%`,height:'100%',background:col,borderRadius:3}}/></div>
+              </div>
+            )
+          })}
         </div>
-        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-          {isAdmin && (
-            <button onClick={()=>setShowAssign(true)} style={{background:'var(--green)',color:'white',border:'none',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',fontWeight:600}}>
-              ⚙️ Tech Coverage
-            </button>
-          )}
-          {isStaff && (
-            <button onClick={autoPlan} disabled={planning} title="Re-plan all open jobs: valid SLA first, 9am–6pm, max 8 per technician per day"
-              style={{background:'var(--blue)',color:'white',border:'none',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',fontWeight:600,opacity:planning?0.6:1}}>
-              {planning ? 'Planning…' : '⚡ Auto-plan'}
-            </button>
-          )}
-          <button onClick={fetchAll} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',color:'var(--text)'}}>
-            ↻ Refresh
-          </button>
-          <button onClick={()=>navigate('/my-schedule')} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',color:'var(--text)'}}>
-            📆 30-day list
-          </button>
+      )}
+
+      {/* View switch */}
+      <div style={{display:'flex',justifyContent:'flex-end',marginBottom:10}}>
+        <div role="radiogroup" aria-label="View" style={{display:'flex',gap:2,background:'var(--bg3)',border:'1px solid var(--border)',borderRadius:9,padding:2}}>
           {['day','week','month','map'].map(v => (
-            <button key={v} onClick={()=>setView(v)} style={{
-              background:view===v?'var(--green)':'var(--surface)',
-              color:view===v?'white':'var(--text)',
-              border:`1px solid ${view===v?'var(--green)':'var(--border)'}`,
-              borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',fontWeight:600,
+            <button key={v} role="radio" aria-checked={view===v} onClick={()=>setView(v)} style={{
+              border:'none',borderRadius:7,padding:'6px 14px',cursor:'pointer',fontSize:12.5,fontWeight:view===v?600:500,
+              background:view===v?'var(--card-bg)':'transparent',color:view===v?'var(--text)':'var(--text3)',boxShadow:view===v?'var(--shadow)':'none',
             }}>
-              {{day:'📋 Day',week:'🗓 Week',month:'📅 Month',map:'🗺️ Map'}[v]}
+              {{day:'Day',week:'Week',month:'Month',map:'Map'}[v]}
             </button>
           ))}
         </div>
       </div>
 
-      {planMsg && <div style={{padding:'10px 14px',borderRadius:10,marginBottom:12,fontSize:13,background:planMsg.startsWith('❌')?'var(--red-bg)':'var(--green-bg)',color:planMsg.startsWith('❌')?'var(--red)':'var(--green)'}}>{planMsg}</div>}
+      {planMsg && <div style={{padding:'10px 14px',borderRadius:10,marginBottom:12,fontSize:13,background:planMsg.startsWith('Error')?'var(--red-bg)':'var(--green-bg)',color:planMsg.startsWith('Error')?'var(--red)':'var(--green)'}}>{planMsg}</div>}
 
       {view!=='map' && (
         <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:12,flexWrap:'wrap'}}>
-          <button onClick={()=>shiftDay(-1)} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 12px',cursor:'pointer',color:'var(--text)'}}>←</button>
+          <button onClick={()=>shiftDay(-1)} aria-label="Previous" style={{background:'var(--card-bg)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 9px',cursor:'pointer',color:'var(--text)',display:'flex'}}><ChevronLeft size={16}/></button>
           <div style={{fontWeight:700,fontSize:15,minWidth:210,textAlign:'center'}}>
             {(() => {
               const dt = parseYmd(day)
@@ -507,7 +522,7 @@ export default function Schedule() {
               return dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}) + (dt.getDay()===0 ? ' · day off' : '')
             })()}
           </div>
-          <button onClick={()=>shiftDay(1)} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 12px',cursor:'pointer',color:'var(--text)'}}>→</button>
+          <button onClick={()=>shiftDay(1)} aria-label="Next" style={{background:'var(--card-bg)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 9px',cursor:'pointer',color:'var(--text)',display:'flex'}}><ChevronRight size={16}/></button>
           {day !== localDay(new Date()) && <button onClick={()=>setDay(localDay(new Date()))} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 12px',cursor:'pointer',color:'var(--text)',fontSize:12}}>Today</button>}
           <input type="date" value={day} onChange={e=>e.target.value&&setDay(e.target.value)} style={{background:'var(--input-bg)',border:'1px solid var(--border)',borderRadius:8,padding:'5px 8px',color:'var(--text)',fontSize:12}}/>
           {view==='day' && <span style={{fontSize:12,color:'var(--text3)'}}>{dayWOs.length} job{dayWOs.length===1?'':'s'} this day</span>}
@@ -547,7 +562,7 @@ export default function Schedule() {
                       <div style={{fontSize:12,fontWeight:600,color:'var(--text)'}}>{tech.full_name.split(' ')[0]}
                         {tech.id!=='unassigned' && <span style={{marginLeft:6,fontSize:10,fontWeight:700,color:myWOs.length>=MAX_PER_DAY?'var(--red)':'var(--text3)'}}>{myWOs.length}/{MAX_PER_DAY}</span>}
                       </div>
-                      <div style={{fontSize:10,color:online?'#16805F':'var(--text3)'}}>{tech.id==='unassigned'?'':online?'🟢 online':'⚫ offline'}</div>
+                      <div style={{fontSize:10,color:online?'#16805F':'var(--text3)'}}>{tech.id==='unassigned'?'':online?'online':'offline'}</div>
                     </div>
                   </div>
                   <div onDragOver={e=>e.preventDefault()} onDrop={e=>onStripDrop(e, tech.id)}
@@ -566,8 +581,8 @@ export default function Schedule() {
                           <div style={{minWidth:0}}>
                             <div style={{fontSize:10,fontWeight:700,color:cfg.text,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
                               <span style={{display:'inline-block',width:8,height:8,borderRadius:'50%',background:P_COLORS[wo.priority]||'#999',marginRight:4}}/>
-                              {wo._helper && <span title="Helping (second technician)">👥 </span>}
-                              {wo.schedule_locked && <span title="Placed by hand — auto-plan won't move it">🔒 </span>}
+                              {wo._helper && <span title="Helping (second technician)"><Users size={16} strokeWidth={1.75}/> </span>}
+                              {wo.schedule_locked && <span title="Placed by hand — auto-plan won't move it"><Lock size={16} strokeWidth={1.75}/> </span>}
                               {wo.stores?.name?.split('-').pop().trim()||'Store'}
                             </div>
                             <div style={{fontSize:9,color:cfg.text,opacity:0.8,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{wo._startTime}–{wo._endTime}</div>
@@ -580,17 +595,17 @@ export default function Schedule() {
               )
             })}
           </div>
-          <p style={{color:'var(--text3)',fontSize:11,marginTop:12}}>💡 Drag work orders between technicians to reassign · Click a card to update status · 🔒 = placed by hand (auto-plan keeps it)</p>
+          <p style={{color:'var(--text3)',fontSize:11,marginTop:12}}>Drag work orders between technicians to reassign · Click a card to update status · lock icon = placed by hand (auto-plan keeps it)</p>
           {false && backlog.length > 0 && (
             <div style={{marginTop:14,background:'var(--surface)',border:'1px solid var(--border)',borderRadius:10,padding:12}}>
               <div style={{fontSize:12,fontWeight:700,color:'var(--text2)',marginBottom:8}}>
-                Not scheduled yet ({backlog.length}) {isStaff && <span style={{fontWeight:400,color:'var(--text3)'}}>— press ⚡ Auto-plan, or open one to set a time</span>}
+                Not scheduled yet ({backlog.length}) {isStaff && <span style={{fontWeight:400,color:'var(--text3)'}}>— press Auto-plan, or open one to set a time</span>}
               </div>
               <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
                 {backlog.map(wo => (
                   <button key={wo.id} onClick={()=>setActiveWO(wo)} style={{display:'flex',alignItems:'center',gap:6,background:'var(--bg)',border:'1px solid var(--border)',borderRadius:8,padding:'5px 10px',fontSize:12,cursor:'pointer',color:'var(--text)'}}>
                     <span style={{width:8,height:8,borderRadius:'50%',background:P_COLORS[wo.priority]||'#999'}}/>
-                    {wo.priority} · {wo.stores?.name || 'Store'}{wo.vendor_name ? ` · 🧰 ${wo.vendor_name}` : ''}
+                    {wo.priority} · {wo.stores?.name || 'Store'}{wo.vendor_name ? ` · ${wo.vendor_name}` : ''}
                   </button>
                 ))}
               </div>
@@ -602,7 +617,7 @@ export default function Schedule() {
       {view!=='map' && backlog.length > 0 && (
         <div style={{marginTop:14,background:'var(--surface)',border:'1px solid var(--border)',borderRadius:10,padding:12}}>
           <div style={{fontSize:12,fontWeight:700,color:'var(--text2)',marginBottom:8}}>
-            Not scheduled yet ({backlog.length}) <span style={{fontWeight:400,color:'var(--text3)'}}>— drag onto a day{isStaff ? ', or press ⚡ Auto-plan' : ''}</span>
+            Not scheduled yet ({backlog.length}) <span style={{fontWeight:400,color:'var(--text3)'}}>— drag onto a day{isStaff ? ', or press Auto-plan' : ''}</span>
           </div>
           <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
             {backlog.map(wo => <JobChip key={wo.id} wo={wo} techName={techs.find(t=>t.id===wo.assigned_to)?.full_name?.split(' ')[0] || ''} onOpen={setActiveWO}/>)}
@@ -629,22 +644,22 @@ export default function Schedule() {
               {(()=>{const c=STATUS_CFG[activeWO.status]||STATUS_CFG.open;return <span style={{background:c.bg,color:c.text,border:`1px solid ${c.border}`,borderRadius:6,padding:'2px 10px',fontSize:12,fontWeight:600}}>{c.label}</span>})()}
             </div>
             <div style={{fontSize:12,color:'var(--text2)',marginBottom:12,display:'flex',gap:12,flexWrap:'wrap'}}>
-              <span>🗓 {activeWO.scheduled_date ? parseYmd(activeWO.scheduled_date).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : 'Not scheduled'}{activeWO.scheduled_time ? ' · ' + shortTime(activeWO.scheduled_time) : ''} · {Number(activeWO.duration_hours)||1}h</span>
-              <span>👷 {techs.find(t=>t.id===activeWO.assigned_to)?.full_name || 'Unassigned'}</span>
-              {activeWO.schedule_locked && <span title="Placed by hand">🔒 fixed time</span>}
+              <span>{activeWO.scheduled_date ? parseYmd(activeWO.scheduled_date).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : 'Not scheduled'}{activeWO.scheduled_time ? ' · ' + shortTime(activeWO.scheduled_time) : ''} · {Number(activeWO.duration_hours)||1}h</span>
+              <span>{techs.find(t=>t.id===activeWO.assigned_to)?.full_name || 'Unassigned'}</span>
+              {activeWO.schedule_locked && <span title="Placed by hand">fixed time</span>}
             </div>
             {activeWO.description && <p style={{fontSize:13,color:'var(--text2)',margin:'0 0 16px',lineHeight:1.5}}>{activeWO.description}</p>}
             <div style={{display:'flex',gap:8,justifyContent:'flex-end',flexWrap:'wrap'}}>
-              <button onClick={()=>navigate(`/work-orders/${activeWO.id}`)} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',color:'var(--text)'}}>📄 Full Details</button>
+              <button onClick={()=>navigate(`/work-orders/${activeWO.id}`)} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',color:'var(--text)'}}>Full Details</button>
               {(isStaff || isTechnician) && (
-                <button onClick={openScheduleEditor} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',color:'var(--text)'}}>🗓 Reschedule</button>
+                <button onClick={openScheduleEditor} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',color:'var(--text)'}}>Reschedule</button>
               )}
               {NEXT_STATUS[activeWO.status] && (
                 <button disabled={saving} onClick={()=>quickStatus(activeWO,NEXT_STATUS[activeWO.status].next)} style={{background:'var(--green)',color:'white',border:'none',borderRadius:8,padding:'8px 16px',fontSize:13,cursor:'pointer',fontWeight:600,opacity:saving?0.6:1}}>
                   {saving?'Saving…':NEXT_STATUS[activeWO.status].label}
                 </button>
               )}
-              <button onClick={()=>setShowHold(true)} style={{background:'#FBE9E7',color:'#BF360C',border:'1px solid #E24B4A',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',fontWeight:600}}>⏸ Hold</button>
+              <button onClick={()=>setShowHold(true)} style={{background:'#FBEAE8',color:'#B42E2D',border:'1px solid #C2302F',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',fontWeight:600}}>⏸ Hold</button>
             </div>
           </div>
         </div>
@@ -698,7 +713,7 @@ export default function Schedule() {
             <div style={{display:'flex',gap:8,justifyContent:'flex-end',flexWrap:'wrap'}}>
               {activeWO.schedule_locked && isStaff && (
                 <button onClick={releaseToAutoPlan} disabled={saving} title="Remove the manual time and let the automatic plan place this job"
-                  style={{background:'var(--surface)',border:'1px solid var(--blue)',borderRadius:8,padding:'9px 14px',fontSize:13,cursor:'pointer',color:'var(--blue)',marginRight:'auto'}}>⚡ Let auto-plan decide</button>
+                  style={{background:'var(--surface)',border:'1px solid var(--blue)',borderRadius:8,padding:'9px 14px',fontSize:13,cursor:'pointer',color:'var(--blue)',marginRight:'auto'}}>Let auto-plan decide</button>
               )}
               <button onClick={()=>setEditSched(false)} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'9px 16px',fontSize:13,cursor:'pointer',color:'var(--text)'}}>Cancel</button>
               <button onClick={saveSchedule} disabled={saving||!schedDate||!schedTime}
@@ -719,7 +734,7 @@ export default function Schedule() {
               style={{width:'100%',minHeight:80,borderRadius:8,border:'1px solid var(--border)',padding:10,fontSize:13,background:'var(--bg)',color:'var(--text)',resize:'vertical',boxSizing:'border-box'}}/>
             <div style={{display:'flex',gap:8,justifyContent:'flex-end',marginTop:12}}>
               <button onClick={()=>setShowHold(false)} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',color:'var(--text)'}}>Cancel</button>
-              <button onClick={submitHold} disabled={saving||!holdReason.trim()} style={{background:'#E24B4A',color:'white',border:'none',borderRadius:8,padding:'8px 16px',fontSize:13,cursor:'pointer',fontWeight:600,opacity:(saving||!holdReason.trim())?0.6:1}}>
+              <button onClick={submitHold} disabled={saving||!holdReason.trim()} style={{background:'#C2302F',color:'white',border:'none',borderRadius:8,padding:'8px 16px',fontSize:13,cursor:'pointer',fontWeight:600,opacity:(saving||!holdReason.trim())?0.6:1}}>
                 {saving?'Saving…':'Confirm Hold'}
               </button>
             </div>

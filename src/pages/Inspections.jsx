@@ -4,10 +4,12 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useLive } from '../lib/useLive'
 import { freshSections, fmtDateTime } from '../lib/inspections'
+import { PageHeader, Btn, StatTiles, Pill } from '../components/lux'
+import { Plus, ClipboardCheck } from 'lucide-react'
 
 // Store inspections & audits (fx20): list, start a new one, and (managers) edit the checklists.
 const hasErr = (e) => e && Object.keys(e).length
-const card = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 16, marginBottom: 12 }
+const card = { background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 14, padding: 16, marginBottom: 12 }
 const inp = { background: 'var(--input-bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '9px 10px', color: 'var(--text)', fontSize: 13, boxSizing: 'border-box' }
 const btn = (bg, color = 'white') => ({ background: bg, color, border: bg === 'transparent' ? '1px solid var(--border)' : 'none', borderRadius: 8, padding: '8px 14px', fontSize: 13, cursor: 'pointer' })
 const GRADE_COLOR = { A: 'var(--green)', B: 'var(--green)', C: 'var(--amber)', D: 'var(--red)' }
@@ -154,27 +156,45 @@ export default function Inspections() {
   const done = rows.filter(r => r.status === 'completed' && r.score != null)
   const avg = done.length ? Math.round(done.reduce((a, r) => a + Number(r.score), 0) / done.length) : null
   const active = templates.filter(t => t.is_active)
+  const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0)
+  const monthCount = rows.filter(r => r.started_at && new Date(r.started_at) >= monthStart).length
+  const latestByStore = {}
+  done.forEach(r => { const p = latestByStore[r.store_id]; if (!p || String(r.started_at) > String(p.started_at)) latestByStore[r.store_id] = r })
+  const weakest = Object.values(latestByStore).sort((a, b) => Number(a.score) - Number(b.score)).slice(0, 5)
 
   return (
     <div style={{ maxWidth: 1000, color: 'var(--text)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
-        <h1 style={{ fontSize: 22, margin: 0 }}>Inspections & audits</h1>
-        <span style={{ flex: 1 }}/>
-        {tab === 'list' && <button onClick={() => setShowNew(v => !v)} style={btn('var(--green)')}>📷 New inspection</button>}
-      </div>
-      <div style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
-        <button onClick={() => setTab('list')} style={btn(tab === 'list' ? 'var(--text)' : 'transparent', tab === 'list' ? 'var(--surface)' : 'var(--text)')}>Inspections</button>
-        <button onClick={() => setTab('checklists')} style={btn(tab === 'checklists' ? 'var(--text)' : 'transparent', tab === 'checklists' ? 'var(--surface)' : 'var(--text)')}>Checklists</button>
+      <PageHeader title="Inspections & audits" subtitle="Walk the store with your phone, score every item, and keep the evidence.">
+        {tab === 'list' && <Btn kind="primary" icon={Plus} onClick={() => setShowNew(v => !v)}>New inspection</Btn>}
+      </PageHeader>
+      <div role="tablist" style={{ display: 'flex', gap: 22, borderBottom: '1px solid var(--border)', marginBottom: 16 }}>
+        {[['list', 'Inspections'], ['checklists', 'Checklists']].map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} style={{ background: 'none', border: 'none', borderBottom: `2px solid ${tab === k ? '#C5A572' : 'transparent'}`, padding: '8px 0', marginBottom: -1, fontSize: 13.5, fontWeight: tab === k ? 600 : 500, color: tab === k ? 'var(--text)' : 'var(--text3)', cursor: 'pointer' }}>{l}</button>
+        ))}
       </div>
 
       {tab === 'list' && <>
         {showNew && <NewInspection stores={stores} templates={active} profile={profile} onClose={() => setShowNew(false)}/>}
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
-          <div style={{ ...card, marginBottom: 0, flex: '1 1 150px', padding: 12 }}><div style={{ fontSize: 22, fontWeight: 700 }}>{rows.length}</div><div style={{ fontSize: 12, color: 'var(--text3)' }}>Inspections</div></div>
-          <div style={{ ...card, marginBottom: 0, flex: '1 1 150px', padding: 12 }}><div style={{ fontSize: 22, fontWeight: 700 }}>{rows.filter(r => r.status === 'draft').length}</div><div style={{ fontSize: 12, color: 'var(--text3)' }}>In progress</div></div>
-          <div style={{ ...card, marginBottom: 0, flex: '1 1 150px', padding: 12 }}><div style={{ fontSize: 22, fontWeight: 700, color: avg == null ? 'var(--text3)' : avg >= 80 ? 'var(--green)' : 'var(--amber)' }}>{avg == null ? '—' : avg + '%'}</div><div style={{ fontSize: 12, color: 'var(--text3)' }}>Average score</div></div>
-          <div style={{ ...card, marginBottom: 0, flex: '1 1 150px', padding: 12 }}><div style={{ fontSize: 22, fontWeight: 700, color: 'var(--red)' }}>{done.reduce((a, r) => a + (r.fail_count || 0), 0)}</div><div style={{ fontSize: 12, color: 'var(--text3)' }}>Failed items</div></div>
-        </div>
+        <StatTiles items={[
+          { label: 'Inspections', value: rows.length, sub: `${monthCount} this month`, active: !statusF, onClick: () => setStatusF('') },
+          { label: 'In progress', value: rows.filter(r => r.status === 'draft').length, dot: '#C98A1B', active: statusF === 'draft', onClick: () => setStatusF(f => f === 'draft' ? '' : 'draft') },
+          { label: 'Average score', value: avg == null ? '—' : avg + '%', dot: avg == null ? '#9A9488' : avg >= 80 ? '#16805F' : '#C98A1B', sub: done.length ? `${done.length} finished` : 'no finished inspections' },
+          { label: 'Failed items', value: done.reduce((a, r) => a + (r.fail_count || 0), 0), dot: '#C2302F', sub: 'across finished inspections' },
+        ]}/>
+        {weakest.length > 0 && (
+          <div style={{ ...card, padding: '14px 16px' }}>
+            <div className="fx-cap" style={{ marginBottom: 10 }}>Lowest-scoring stores · latest inspection</div>
+            <div style={{ display: 'grid', gap: 8 }}>
+              {weakest.map(r => (
+                <div key={r.store_id} onClick={() => navigate(`/inspections/${r.id}`)} style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 220px) 1fr 52px', gap: 12, alignItems: 'center', cursor: 'pointer', fontSize: 13 }}>
+                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 500 }}>{r.stores?.name || 'Store'}</span>
+                  <div style={{ height: 6, background: 'var(--bg3)', borderRadius: 3, overflow: 'hidden' }}><div style={{ width: `${Number(r.score)}%`, height: '100%', background: Number(r.score) >= 80 ? '#0F5A43' : Number(r.score) >= 60 ? '#C98A1B' : '#C2302F', borderRadius: 3 }}/></div>
+                  <span style={{ textAlign: 'right', fontWeight: 600 }}>{Math.round(Number(r.score))}%</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
           <select aria-label="Filter store" value={storeF} onChange={e => setStoreF(e.target.value)} style={inp}>
             <option value="">All stores</option>{stores.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -195,11 +215,9 @@ export default function Inspections() {
               <div style={{ flex: 1, minWidth: 200 }}>
                 <div style={{ fontWeight: 600 }}>{r.stores?.name || 'Store'} <span style={{ color: 'var(--text3)', fontWeight: 400, fontSize: 12 }}>· {r.report_no}</span></div>
                 <div style={{ fontSize: 12, color: 'var(--text2)' }}>{r.template_name} · {r.inspector_name} · {fmtDateTime(r.started_at)}</div>
-                <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 2 }}>✓ {r.pass_count} · ✗ {r.fail_count} · N/A {r.na_count} · 📷 {r.photo_count}</div>
+                <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 2 }}>Pass {r.pass_count} · Fail {r.fail_count} · N/A {r.na_count} · {r.photo_count} photo{r.photo_count === 1 ? '' : 's'}</div>
               </div>
-              <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 6, background: r.status === 'completed' ? 'var(--green-bg, rgba(14,124,90,0.12))' : 'var(--amber-bg, rgba(154,91,0,0.12))', color: r.status === 'completed' ? 'var(--green)' : 'var(--amber)' }}>
-                {r.status === 'completed' ? 'Finished' : 'In progress'}
-              </span>
+              <Pill dot={r.status === 'completed' ? '#16805F' : '#C98A1B'}>{r.status === 'completed' ? 'Finished' : 'In progress'}</Pill>
             </div>
           ))}
       </>}
@@ -207,7 +225,7 @@ export default function Inspections() {
       {tab === 'checklists' && <>
         {editing ? <TemplateEditor tpl={editing.id ? editing : null} onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); load(true) }}/>
           : <>
-            {isStaff && <button onClick={() => setEditing({})} style={{ ...btn('var(--green)'), marginBottom: 12 }}>+ New checklist</button>}
+            {isStaff && <div style={{ marginBottom: 12 }}><Btn kind="primary" icon={ClipboardCheck} onClick={() => setEditing({})}>New checklist</Btn></div>}
             {templates.map(t => (
               <div key={t.id} style={{ ...card, opacity: t.is_active ? 1 : 0.6 }} data-template={t.name}>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>

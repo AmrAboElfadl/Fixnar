@@ -7,7 +7,7 @@ import { getSLADeadline } from '../lib/sla'
 import { useLive } from '../lib/useLive'
 import { ClipboardList, CalendarCheck, Truck, ChevronRight, CircleCheck, CircleAlert, Building2 } from 'lucide-react'
 
-const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
+const P_COLORS = { P1:'#C2302F', P2:'#C98A1B', P3:'#6B8573', P4:'#16805F' }
 const SLA_HOURS = { P1:4, P2:8, P3:12, P4:63 }  // working hours
 // SLA counts working hours only (09:00–18:00, Mon–Sat, Sunday off) — same rule as the server
 function slaBreached(wo) {
@@ -210,7 +210,7 @@ function WOItem({ wo, onClick, showBreached=true }) {
       </div>
       <span style={{background:sc.bg,color:sc.text,borderRadius:20,padding:'3px 10px',fontSize:11,fontWeight:600,flexShrink:0}}>{wo.status?.replace('_',' ')}</span>
       {showBreached && breach && (
-        <span style={{background:'#E24B4A',color:'white',borderRadius:7,padding:'2px 9px',fontSize:11,fontWeight:600,flexShrink:0}}>Breached</span>
+        <span style={{background:'#C2302F',color:'white',borderRadius:7,padding:'2px 9px',fontSize:11,fontWeight:600,flexShrink:0}}>Breached</span>
       )}
     </div>
   )
@@ -484,7 +484,7 @@ export default function Dashboard() {
           {/* By priority */}
           <div style={{marginBottom:24}}>
             <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:12}}>By priority</div>
-            <CSSBarChart data={byPriorityFiltered(filteredWos)} dataKey="count" labelKey="label" color={['#E24B4A','#EF9F27','#6B8573','#16805F']}/>
+            <CSSBarChart data={byPriorityFiltered(filteredWos)} dataKey="count" labelKey="label" color={['#C2302F','#C98A1B','#6B8573','#16805F']}/>
           </div>
           {/* By status */}
           <div style={{marginBottom:24}}>
@@ -523,8 +523,8 @@ export default function Dashboard() {
                     <span style={{fontSize:26,fontWeight:700,color:P_COLORS[p]}}>{pWos.length}</span>
                   </div>
                   <div style={{fontSize:12,color:P_COLORS[p],opacity:0.85}}>SLA: {SLA_HOURS[p]}h limit</div>
-                  <div style={{fontSize:12,color:pb>0?'#E24B4A':P_COLORS[p],marginTop:4,fontWeight:pb>0?600:400}}>
-                    {pb>0?`⚠ ${pb} breached`:'✓ All on track'}
+                  <div style={{fontSize:12,color:pb>0?'#C2302F':P_COLORS[p],marginTop:4,fontWeight:pb>0?600:400}}>
+                    {pb>0?`${pb} breached`:'✓ All on track'}
                   </div>
                 </div>
               )
@@ -533,14 +533,14 @@ export default function Dashboard() {
           <div style={{marginBottom:20}}>
             <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:12}}>Open by branch</div>
             {groupBy(open,w=>w.stores?.name?.split('-').pop().trim(),'label').slice(0,8).map((s,i)=>(
-              <HBar key={i} label={s.label} value={s.count} max={Math.max(...groupBy(open,w=>w.stores?.name?.split('-').pop().trim(),'label').map(x=>x.count),1)} total={open.length} color="#EF9F27"/>
+              <HBar key={i} label={s.label} value={s.count} max={Math.max(...groupBy(open,w=>w.stores?.name?.split('-').pop().trim(),'label').map(x=>x.count),1)} total={open.length} color="#C98A1B"/>
             ))}
           </div>
           <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:10}}>Open work orders</div>
           {open.map(wo=>(
             <WOItem key={wo.id} wo={wo} onClick={()=>{setModal(null);navigate(`/work-orders/${wo.id}`)}}/>
           ))}
-          {open.length===0&&<div style={{textAlign:'center',color:'var(--text3)',padding:30}}>No open work orders 🎉</div>}
+          {open.length===0&&<div style={{textAlign:'center',color:'var(--text3)',padding:30}}>No open work orders </div>}
         </Modal>
       )}
 
@@ -548,7 +548,7 @@ export default function Dashboard() {
       {modal==='progress' && (
         <Modal title="In Progress" subtitle={`${inProgress.length} work orders currently being worked on`} onClose={()=>setModal(null)}>
           <div style={{marginBottom:20}}>
-            <CSSBarChart data={byPriorityFiltered(inProgress)} dataKey="count" labelKey="label" color={['#E24B4A','#EF9F27','#6B8573','#16805F']} maxH={140}/>
+            <CSSBarChart data={byPriorityFiltered(inProgress)} dataKey="count" labelKey="label" color={['#C2302F','#C98A1B','#6B8573','#16805F']} maxH={140}/>
           </div>
           {inProgress.length===0
             ?<div style={{textAlign:'center',color:'var(--text3)',padding:40}}>No work orders in progress right now</div>
@@ -584,7 +584,7 @@ export default function Dashboard() {
           {['active','inactive','faulty','under_maintenance'].map(s=>{
             const cnt=assets.filter(a=>a.status===s).length
             return cnt>0?(
-              <HBar key={s} label={s.replace('_',' ')} value={cnt} max={assets.length} total={assets.length} color={s==='active'?'#16805F':s==='faulty'?'#E24B4A':'#EF9F27'}/>
+              <HBar key={s} label={s.replace('_',' ')} value={cnt} max={assets.length} total={assets.length} color={s==='active'?'#16805F':s==='faulty'?'#C2302F':'#C98A1B'}/>
             ):null
           })}
           <div style={{marginTop:20,fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:10}}>Assets by branch (top 8)</div>
@@ -598,7 +598,7 @@ export default function Dashboard() {
       {modal==='ppm' && (
         <Modal title="PPM Schedule" subtitle={`${ppmTasks.length} total tasks · ${ppmDue.length} due this week`} onClose={()=>setModal(null)}>
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:12,marginBottom:24}}>
-            {[['Due this week',ppmDue.length,'#EF9F27'],['Overdue',ppmOverdue.length,'#E24B4A'],['Completed',ppmTasks.filter(t=>t.status==='done').length,'#16805F']].map(([l,v,c])=>(
+            {[['Due this week',ppmDue.length,'#C98A1B'],['Overdue',ppmOverdue.length,'#C2302F'],['Completed',ppmTasks.filter(t=>t.status==='done').length,'#16805F']].map(([l,v,c])=>(
               <div key={l} style={{textAlign:'center',padding:16,background:c+'18',border:`1px solid ${c}44`,borderRadius:12}}>
                 <div style={{fontSize:28,fontWeight:700,color:c}}>{v}</div>
                 <div style={{fontSize:12,color:'var(--text3)',marginTop:4}}>{l}</div>
@@ -612,12 +612,12 @@ export default function Dashboard() {
               {ppmDue.map(t=>{
                 const over=new Date(t.due_date)<new Date()
                 return (
-                  <div key={t.id} style={{display:'flex',alignItems:'center',gap:10,padding:'11px 14px',background:over?'#FBE9E7':'var(--bg)',border:`1px solid ${over?'#E24B4A44':'var(--border)'}`,borderRadius:9,marginBottom:6}}>
+                  <div key={t.id} style={{display:'flex',alignItems:'center',gap:10,padding:'11px 14px',background:over?'#FBEAE8':'var(--bg)',border:`1px solid ${over?'#C2302F44':'var(--border)'}`,borderRadius:9,marginBottom:6}}>
                     <div style={{flex:1}}>
                       <div style={{fontWeight:500,fontSize:13}}>{t.title}</div>
                       <div style={{fontSize:11,color:'var(--text3)'}}>{t.stores?.name?.split('-').pop().trim()||'—'} · Due: {new Date(t.due_date).toLocaleDateString()}</div>
                     </div>
-                    {over&&<span style={{background:'#E24B4A',color:'white',borderRadius:7,padding:'2px 9px',fontSize:11,fontWeight:600}}>Overdue</span>}
+                    {over&&<span style={{background:'#C2302F',color:'white',borderRadius:7,padding:'2px 9px',fontSize:11,fontWeight:600}}>Overdue</span>}
                   </div>
                 )
               })}
@@ -643,7 +643,7 @@ export default function Dashboard() {
           </div>
           <div style={{marginBottom:24}}>
             <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:12}}>Closed by priority</div>
-            <CSSBarChart data={byPriorityFiltered(allClosed)} dataKey="count" labelKey="label" color={['#E24B4A','#EF9F27','#6B8573','#16805F']}/>
+            <CSSBarChart data={byPriorityFiltered(allClosed)} dataKey="count" labelKey="label" color={['#C2302F','#C98A1B','#6B8573','#16805F']}/>
           </div>
           <div style={{marginBottom:20}}>
             <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:12}}>Closed by branch</div>

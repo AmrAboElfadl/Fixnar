@@ -74,7 +74,7 @@ export default function PublicAssetScan({ id, signedIn }) {
 
   return wrap(<>
     <div style={{ ...card, marginBottom:12 }}>
-      <div style={{ fontSize:11, fontWeight:700, color:'var(--green)', letterSpacing:'.05em' }}>📱 SCANNED ASSET · {asset.asset_code}</div>
+      <div style={{ fontSize:11, fontWeight:700, color:'var(--green)', letterSpacing:'.05em' }}>SCANNED ASSET · {asset.asset_code}</div>
       {photoUrl && <img src={photoUrl} alt={asset.name} style={{ width:'100%', maxHeight:280, objectFit:'cover', borderRadius:10, margin:'10px 0 6px', display:'block' }}/>}
       <h2 style={{ margin:'4px 0 2px', fontSize:20 }}>{asset.name}</h2>
       <div style={{ fontSize:13, color:'var(--text2)' }}>{asset.store_name}{asset.location ? ` · ${asset.location.trim()}` : ''}</div>
@@ -89,7 +89,7 @@ export default function PublicAssetScan({ id, signedIn }) {
 
     <button onClick={signedIn ? () => navigate('/') : signIn}
       style={{ ...btn('var(--red)'), width:'100%', padding:14, fontSize:16, marginBottom:12 }}>
-      ⚠️ {signedIn ? 'Back to ' + BRAND.name : 'Sign in to report a fault'}
+      {signedIn ? 'Back to ' + BRAND.name : 'Sign in to report a fault'}
     </button>
 
     <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(130px, 1fr))', gap:10, marginBottom:12 }}>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase, fetchAllRows } from '../../lib/supabase'
 import { hasErr, money, num2, today, fmtDate, daysBetween, round2, monthStart, yearStart, quarterRange, loadAccounts, downloadCsv } from '../../lib/finance'
 import { INP, BTN, PRIMARY, CARD, TD, NUM, TH, Field, Modal, Msg, Empty, Table, Toolbar, Stat } from './ui'
+import { Lock } from 'lucide-react'
 
 const TYPE_LABEL = { asset: 'Assets', liability: 'Liabilities', equity: 'Equity', income: 'Income', expense: 'Expenses' }
 
@@ -49,7 +50,7 @@ export function ProfitLoss() {
     <div>
       <Toolbar><PeriodPicker from={from} to={to} setFrom={setFrom} setTo={setTo}/><div style={{ flex: 1 }}/>
         <button onClick={() => downloadCsv(`profit-loss-${from}-${to}.csv`, [...income, ...cogs, ...opex].map(r => ({ code: r.code, account: r.name, type: r.type, amount: r.v })))} style={BTN}>⬇ Excel</button>
-        <button onClick={() => window.print()} style={BTN}>🖨 Print</button></Toolbar>
+        <button onClick={() => window.print()} style={BTN}>Print</button></Toolbar>
       {err && <Msg msg={{ text: err }}/>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10, marginBottom: 12 }}>
         <Stat label="Revenue" value={money(I)} color="var(--green)"/><Stat label="Gross profit" value={money(GP)} sub={I ? `${Math.round(GP / I * 100)}% margin` : ''}/>
@@ -81,7 +82,7 @@ export function BalanceSheet() {
   return (
     <div>
       <Toolbar><span style={{ fontSize: 13 }}>As of</span><PeriodPicker to={to} setTo={setTo} single/><div style={{ flex: 1 }}/>
-        <button onClick={() => window.print()} style={BTN}>🖨 Print</button></Toolbar>
+        <button onClick={() => window.print()} style={BTN}>Print</button></Toolbar>
       {err && <Msg msg={{ text: err }}/>}
       <div style={{ ...CARD, maxWidth: 720 }}>
         <div style={{ padding: '12px 14px', fontWeight: 800 }}>Balance sheet · as of {fmtDate(to)}</div>
@@ -91,7 +92,7 @@ export function BalanceSheet() {
           <Section title="Equity" rows={[...E, { code: '', name: 'Profit to date (not yet closed)', v: earnings }]} total={TE}/>
           <tr><td style={{ ...TD, fontWeight: 800 }}>Liabilities + equity</td><td style={{ ...NUM, fontWeight: 800, fontSize: 15 }}>{num2(TL + TE)}</td></tr>
         </tbody></table>
-        <div style={{ padding: 12, fontSize: 12, color: Math.abs(diff) < 0.01 ? 'var(--green)' : 'var(--red)' }}>{Math.abs(diff) < 0.01 ? '✓ Balanced' : `⚠ Out of balance by ${num2(diff)}`}</div>
+        <div style={{ padding: 12, fontSize: 12, color: Math.abs(diff) < 0.01 ? 'var(--green)' : 'var(--red)' }}>{Math.abs(diff) < 0.01 ? '✓ Balanced' : `Out of balance by ${num2(diff)}`}</div>
       </div>
     </div>
   )
@@ -115,7 +116,7 @@ export function TrialBalance() {
             <td style={NUM}>{nat(r) * r.closing > 0 ? num2(nat(r) * r.closing) : ''}</td><td style={NUM}>{nat(r) * r.closing < 0 ? num2(-nat(r) * r.closing) : ''}</td></tr>
         ))}
       </Table>
-      <div style={{ fontSize: 12, marginTop: 8, color: Math.abs(dr - cr) < 0.01 ? 'var(--green)' : 'var(--red)' }}>{Math.abs(dr - cr) < 0.01 ? '✓ Debits equal credits' : `⚠ Difference ${num2(dr - cr)}`}</div>
+      <div style={{ fontSize: 12, marginTop: 8, color: Math.abs(dr - cr) < 0.01 ? 'var(--green)' : 'var(--red)' }}>{Math.abs(dr - cr) < 0.01 ? '✓ Debits equal credits' : `Difference ${num2(dr - cr)}`}</div>
     </div>
   )
 }
@@ -154,7 +155,7 @@ export function VatReturn() {
   const row = (n, l, net, vat, hint) => <tr><td style={{ ...TD, width: 40, color: 'var(--text3)' }}>{n}</td><td style={TD}>{l}{hint && <div style={{ fontSize: 11, color: 'var(--text3)' }}>{hint}</div>}</td><td style={NUM}>{net == null ? '' : num2(net)}</td><td style={NUM}>{vat == null ? '' : num2(vat)}</td></tr>
   return (
     <div>
-      <Toolbar><PeriodPicker from={from} to={to} setFrom={setFrom} setTo={setTo}/><div style={{ flex: 1 }}/><button onClick={() => window.print()} style={BTN}>🖨 Print</button></Toolbar>
+      <Toolbar><PeriodPicker from={from} to={to} setFrom={setFrom} setTo={setTo}/><div style={{ flex: 1 }}/><button onClick={() => window.print()} style={BTN}>Print</button></Toolbar>
       <div style={{ ...CARD, maxWidth: 820 }}>
         <div style={{ padding: '12px 14px', fontWeight: 800 }}>VAT return summary (VAT 201) · {fmtDate(from)} – {fmtDate(to)}</div>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -163,7 +164,7 @@ export function VatReturn() {
             {['Abu Dhabi', 'Dubai', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah'].map((em, i) => row(`1${'abcdefg'[i]}`, `Standard rated supplies in ${em}`, round2(d.box.std[em]?.net || 0), round2(d.box.std[em]?.vat || 0)))}
             {row(4, 'Zero rated supplies', round2(d.box.zero), null)}
             {row(8, 'Totals (sales)', round2(outNet + d.box.zero), outVat)}
-            {row(9, 'Standard rated expenses', round2(d.expNet), round2(d.expVat), d.noTrnVat ? `⚠ ${num2(d.noTrnVat)} VAT is on bills without a vendor TRN — check it is recoverable` : null)}
+            {row(9, 'Standard rated expenses', round2(d.expNet), round2(d.expVat), d.noTrnVat ? `${num2(d.noTrnVat)} VAT is on bills without a vendor TRN — check it is recoverable` : null)}
             {row(11, 'Totals (expenses)', round2(d.expNet), round2(d.expVat))}
             <tr><td style={TD}>12–14</td><td style={{ ...TD, fontWeight: 800 }}>{due >= 0 ? 'Net VAT payable to FTA' : 'Net VAT refundable'}</td><td style={TD}/><td style={{ ...NUM, fontWeight: 900, fontSize: 15, color: due >= 0 ? 'var(--red)' : 'var(--green)' }}>{num2(Math.abs(due))}</td></tr>
           </tbody>
@@ -205,7 +206,7 @@ export function Ageing({ kind }) {
           <tr key={n}><td style={TD}>{n}</td>{a.map((v, i) => <td key={i} style={{ ...NUM, color: i >= 3 && v ? 'var(--red)' : v ? undefined : 'var(--text3)' }}>{v ? num2(v) : '—'}</td>)}<td style={{ ...NUM, fontWeight: 700 }}>{num2(a.reduce((s, v) => s + v, 0))}</td></tr>
         ))}
       </Table>
-      {rows.length === 0 && <Empty>Nothing outstanding. 🎉</Empty>}
+      {rows.length === 0 && <Empty>Nothing outstanding. </Empty>}
     </div>
   )
 }
@@ -343,7 +344,7 @@ export function Journal() {
         </div>
       ))}
       {list.length === 0 && <Empty>No entries in this period.</Empty>}
-      {form && <JournalForm accounts={accounts} preset={form.lines ? form : null} onClose={() => setForm(null)} onSaved={() => { setForm(null); load(); setMsg({ type: 'ok', text: '✅ Entry posted.' }) }}/>}
+      {form && <JournalForm accounts={accounts} preset={form.lines ? form : null} onClose={() => setForm(null)} onSaved={() => { setForm(null); load(); setMsg({ type: 'ok', text: 'Entry posted.' }) }}/>}
     </div>
   )
 }
@@ -366,7 +367,7 @@ export function ChartOfAccounts() {
   }
   return (
     <div>
-      <Toolbar><span style={{ fontSize: 13, color: 'var(--text3)' }}>Accounts marked 🔒 are used by automatic posting and can be renamed but not removed.</span><div style={{ flex: 1 }}/>
+      <Toolbar><span style={{ fontSize: 13, color: 'var(--text3)' }}>Accounts with a lock icon are used by automatic posting and can be renamed but not removed.</span><div style={{ flex: 1 }}/>
         <button onClick={() => setForm({ code: '', name: '', type: 'expense', subtype: '', is_active: true })} style={PRIMARY}>+ New account</button></Toolbar>
       <Msg msg={msg}/>
       {Object.entries(TYPE_LABEL).map(([type, label]) => (
@@ -375,7 +376,7 @@ export function ChartOfAccounts() {
           <Table head={['Code', 'Account', 'Kind', { label: 'Balance', right: true }]}>
             {accounts.filter(a => a.type === type).map(a => (
               <tr key={a.id} onClick={() => setForm({ ...a })} style={{ cursor: 'pointer', opacity: a.is_active ? 1 : 0.5 }}>
-                <td style={{ ...TD, fontFamily: 'monospace', width: 70 }}>{a.code}</td><td style={TD}>{a.system_key ? '🔒 ' : ''}{a.name}{!a.is_active && ' (inactive)'}</td>
+                <td style={{ ...TD, fontFamily: 'monospace', width: 70 }}>{a.code}</td><td style={TD}>{a.system_key && <Lock size={13} strokeWidth={1.75} style={{ marginRight:5, verticalAlign:'-2px', color:'var(--gold-text)' }}/>}{a.name}{!a.is_active && ' (inactive)'}</td>
                 <td style={{ ...TD, color: 'var(--text3)' }}>{a.subtype === 'cogs' ? 'cost of sales' : a.subtype || ''}</td><td style={NUM}>{num2(bal[a.id] || 0)}</td>
               </tr>
             ))}
@@ -436,7 +437,7 @@ export function BankRec() {
       if (hasErr(error)) { setBusy(false); return setMsg({ text: error.message }) }
     }
     await supabase.from('fin_reconciliations').insert({ account_id: acct, statement_date: date, statement_balance: +stmt })
-    setBusy(false); setMsg({ type: 'ok', text: `✅ Reconciled ${ids.length} transactions to ${fmtDate(date)}.` }); setStmt(''); load()
+    setBusy(false); setMsg({ type: 'ok', text: `Reconciled ${ids.length} transactions to ${fmtDate(date)}.` }); setStmt(''); load()
   }
   async function undo(r) {
     if (!window.confirm(`Undo the reconciliation of ${fmtDate(r.statement_date)}? Its transactions become un-cleared again.`)) return

@@ -16,7 +16,7 @@ export const KIND_LABEL = {
   keyword: 'Warning signs in notes', ppm_overdue: 'PPM overdue',
 }
 export const SEVERITY = {
-  critical: { label: 'Critical', color: 'var(--red)',   bg: 'var(--red-bg)',   icon: '🔴' },
-  warn:     { label: 'Warning',  color: 'var(--amber)', bg: 'var(--amber-bg)', icon: '🟠' },
-  watch:    { label: 'Watch',    color: 'var(--blue)',  bg: 'var(--blue-bg)',  icon: '🟡' },
+  critical: { label: 'Critical', color: 'var(--red)',   bg: 'var(--red-bg)',   icon: '' },
+  warn:     { label: 'Warning',  color: 'var(--amber)', bg: 'var(--amber-bg)', icon: '' },
+  watch:    { label: 'Watch',    color: 'var(--blue)',  bg: 'var(--blue-bg)',  icon: '' },
 }

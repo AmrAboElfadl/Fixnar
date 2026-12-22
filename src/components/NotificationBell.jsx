@@ -122,7 +122,7 @@ export default function NotificationBell() {
             </div>
             {perm === 'default' && (
               <button onClick={enableBrowserAlerts} style={{ margin:'8px 12px 0', background:'var(--green-bg)', color:'var(--green)', border:'1px solid var(--green)', borderRadius:8, padding:'7px', fontSize:12, cursor:'pointer' }}>
-                🔔 Turn on pop-up alerts on this device
+                Turn on pop-up alerts on this device
               </button>
             )}
             <div style={{ overflowY:'auto', flex:1 }}>

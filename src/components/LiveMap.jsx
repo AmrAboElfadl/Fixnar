@@ -248,9 +248,9 @@ export default function LiveMap() {
       {/* Top bar */}
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:10,marginBottom:12}}>
         <div style={{display:'flex',gap:18,alignItems:'center',flexWrap:'wrap'}}>
-          <span style={{fontSize:13,color:'var(--text3)'}}>🏪 <b style={{color:'var(--text)'}}>{BRANCHES.length}</b> branches</span>
-          <span style={{fontSize:13,color:'var(--text3)'}}>👷 <b style={{color:'var(--text)'}}>{activeTechs.length}</b>/{techs.length} online</span>
-          <span style={{fontSize:13,color:'var(--text3)'}}>🔧 <b style={{color:'var(--text)'}}>{wos.length}</b> open jobs</span>
+          <span style={{fontSize:13,color:'var(--text3)'}}><b style={{color:'var(--text)'}}>{BRANCHES.length}</b> branches</span>
+          <span style={{fontSize:13,color:'var(--text3)'}}><b style={{color:'var(--text)'}}>{activeTechs.length}</b>/{techs.length} online</span>
+          <span style={{fontSize:13,color:'var(--text3)'}}><b style={{color:'var(--text)'}}>{wos.length}</b> open jobs</span>
           {lastUpdate && <span style={{fontSize:11,color:'var(--text3)'}}>· {lastUpdate.toLocaleTimeString()}</span>}
         </div>
         <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
@@ -259,21 +259,21 @@ export default function LiveMap() {
           <button onClick={() => { setCenter({lat:24.48,lng:54.37}); setZoom(12) }}
             style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 10px',fontSize:12,cursor:'pointer',color:'var(--text)'}}>Abu Dhabi</button>
           <button onClick={() => { setCenter({lat:25.05,lng:55.25}); setZoom(9) }}
-            style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 10px',fontSize:12,cursor:'pointer',color:'var(--text)'}}>🇦🇪 All UAE</button>
+            style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 10px',fontSize:12,cursor:'pointer',color:'var(--text)'}}>All UAE</button>
           <button onClick={loadData}
             style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 10px',fontSize:12,cursor:'pointer',color:'var(--text)'}}>↻</button>
           {!isAdmin && (
             <button onClick={tracking ? stopTracking : startTracking} style={{
-              background:tracking?'#E24B4A':'#16805F',color:'#fff',
+              background:tracking?'#C2302F':'#16805F',color:'#fff',
               border:'none',borderRadius:8,padding:'6px 14px',fontSize:12,cursor:'pointer',fontWeight:600,
             }}>
-              {tracking ? '⏹ Stop' : '📍 Share Location'}
+              {tracking ? '⏹ Stop' : 'Share Location'}
             </button>
           )}
         </div>
       </div>
 
-      {gpsError && <div style={{background:'#FBE9E7',color:'#BF360C',borderRadius:8,padding:'8px 12px',marginBottom:10,fontSize:12}}>⚠️ {gpsError}</div>}
+      {gpsError && <div style={{background:'#FBEAE8',color:'#B42E2D',borderRadius:8,padding:'8px 12px',marginBottom:10,fontSize:12}}>{gpsError}</div>}
 
       {/* Map container */}
       <div
@@ -305,18 +305,18 @@ export default function LiveMap() {
             const {x, y} = toXY(b.lat, b.lng)
             if (x < -50 || x > W+50 || y < -50 || y > H+50) return null
             const hasWO = false
-            const color = hasWO ? '#E24B4A' : '#16805F'
+            const color = hasWO ? '#C2302F' : '#16805F'
             return (
               <g key={b.id} style={{pointerEvents:'all',cursor:'pointer'}}
                 onClick={e => { e.stopPropagation(); zoomTo(b.lat, b.lng, Math.max(zoom, 13)) }}
-                onMouseEnter={e => setTooltip({x:e.clientX, y:e.clientY, text:`🏪 ${b.name}`})}
+                onMouseEnter={e => setTooltip({x:e.clientX, y:e.clientY, text:`${b.name}`})}
                 onMouseLeave={() => setTooltip(null)}
               >
                 <circle cx={x} cy={y} r={markerR+4} fill={color} opacity="0.2"/>
                 <circle cx={x} cy={y} r={markerR} fill={color} stroke="#fff" strokeWidth="2.5"/>
                 <text x={x} y={y+1} textAnchor="middle" dominantBaseline="middle"
                   fontSize={markerR*0.9} fill="#fff" fontWeight="700" fontFamily="system-ui"
-                  style={{pointerEvents:'none'}}>🏪</text>
+                  style={{pointerEvents:'none'}}></text>
                 {zoom >= 10 && (
                   <text x={x} y={y - markerR - 5} textAnchor="middle"
                     fontSize="11" fill="#fff" fontWeight="700" fontFamily="system-ui"
@@ -355,7 +355,7 @@ export default function LiveMap() {
                   style={{pointerEvents:'none'}}>{init}</text>
                 {myWOs.length > 0 && (
                   <g>
-                    <circle cx={x+markerR} cy={y-markerR} r={7} fill="#E24B4A" stroke="#fff" strokeWidth="1.5"/>
+                    <circle cx={x+markerR} cy={y-markerR} r={7} fill="#C2302F" stroke="#fff" strokeWidth="1.5"/>
                     <text x={x+markerR} y={y-markerR+1} textAnchor="middle" dominantBaseline="middle"
                       fontSize="8" fill="#fff" fontWeight="700" style={{pointerEvents:'none'}}>{myWOs.length}</text>
                   </g>
@@ -422,8 +422,8 @@ export default function LiveMap() {
                 <div>
                   <div style={{fontSize:13,fontWeight:600,color:'var(--text)'}}>{tech.full_name.split(' ')[0]}</div>
                   <div style={{fontSize:11,color:recent?'#A9844F':'var(--text3)'}}>
-                    {recent ? `🟢 ${age<1?'just now':`${Math.floor(age)}m ago`}${woCnt?` · ${woCnt} job${woCnt>1?'s':''}`:''}`
-                      : loc ? `⚫ ${Math.floor(age)}m ago` : '⚫ not sharing'}
+                    {recent ? `${age<1?'just now':`${Math.floor(age)}m ago`}${woCnt?` · ${woCnt} job${woCnt>1?'s':''}`:''}`
+                      : loc ? `${Math.floor(age)}m ago` : 'not sharing'}
                   </div>
                 </div>
               </div>
@@ -433,7 +433,7 @@ export default function LiveMap() {
       )}
 
       <p style={{color:'var(--text3)',fontSize:11,marginTop:10}}>
-        🏪 Branch pins · 🟣 Technician live location · Click any pin to zoom · Scroll to zoom · Drag to pan · Auto-refreshes every 30s
+        Branch pins · Technician live location · Click any pin to zoom · Scroll to zoom · Drag to pan · Auto-refreshes every 30s
       </p>
     </div>
   )

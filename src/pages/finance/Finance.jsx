@@ -8,9 +8,9 @@ import { BillsList, BillEditor } from './Purchases'
 import { Reports, Journal, ChartOfAccounts, BankRec } from './Accounting'
 
 const TABS = [
-  ['overview', '📊 Overview'], ['quotes', '📝 Quotations'], ['invoices', '🧾 Invoices'], ['payments', '💵 Payments in'],
-  ['bills', '📥 Bills & expenses'], ['clients', '🏢 Clients'], ['reports', '📈 Reports'], ['journal', '📒 Journal'],
-  ['accounts', '🗂 Chart of accounts'], ['bank', '🏦 Bank reconciliation'], ['settings', '⚙️ Settings'],
+  ['overview', 'Overview'], ['quotes', 'Quotations'], ['invoices', 'Invoices'], ['payments', 'Payments in'],
+  ['bills', 'Bills & expenses'], ['clients', 'Clients'], ['reports', 'Reports'], ['journal', 'Journal'],
+  ['accounts', 'Chart of accounts'], ['bank', 'Bank reconciliation'], ['settings', 'Settings'],
 ]
 
 // ── Overview dashboard ──────────────────────────────────────────────────────
@@ -45,7 +45,7 @@ function Overview() {
     <div>
       {setupMissing && (
         <div style={{ ...CARD, padding: 12, marginBottom: 12, borderColor: 'var(--amber)', background: 'var(--amber-bg)', fontSize: 13 }}>
-          ⚠️ Finish your company details (name, TRN, address, bank IBAN) before issuing invoices — they are printed on every tax invoice.
+          Finish your company details (name, TRN, address, bank IBAN) before issuing invoices — they are printed on every tax invoice.
           <button onClick={() => navigate('/finance/settings')} style={{ ...BTN, marginLeft: 10, padding: '4px 10px' }}>Open settings</button>
         </div>
       )}
@@ -61,8 +61,8 @@ function Overview() {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
         <button onClick={() => navigate('/finance/quotes/new')} style={PRIMARY}>+ Quotation</button>
         <button onClick={() => navigate('/finance/invoices/new')} style={PRIMARY}>+ Tax invoice</button>
-        <button onClick={() => navigate('/finance/payments')} style={BTN}>💵 Receive payment</button>
-        <button onClick={() => navigate('/finance/bills/new')} style={BTN}>📥 Add bill / expense</button>
+        <button onClick={() => navigate('/finance/payments')} style={BTN}>Receive payment</button>
+        <button onClick={() => navigate('/finance/bills/new')} style={BTN}>Add bill / expense</button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 12 }}>
         <div>
@@ -109,7 +109,7 @@ function FinSettings() {
     row.lock_date = row.lock_date || null
     const { error } = await supabase.from('fin_settings').update({ ...row, updated_at: new Date().toISOString() }).eq('id', 1)
     setBusy(false)
-    setMsg(hasErr(error) ? { text: error.message } : { type: 'ok', text: '✅ Settings saved.' })
+    setMsg(hasErr(error) ? { text: error.message } : { type: 'ok', text: 'Settings saved.' })
   }
   async function upload(e) {
     const file = e.target.files?.[0]; e.target.value = ''
@@ -179,7 +179,7 @@ export default function Finance() {
   return (
     <div style={{ color: 'var(--text)' }}>
       <div className="fx-no-print" style={{ marginBottom: 12 }}>
-        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>Finance</h2>
+        <h2 style={{ margin: 0, fontSize: 34, fontWeight: 600 }}>Finance</h2>
         <p style={{ margin: '4px 0 10px', fontSize: 13, color: 'var(--text3)' }}>Quotations, UAE tax invoices, payments, bills and your accounts. Only admins can see this.</p>
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', borderBottom: '1px solid var(--border)', paddingBottom: 8 }}>
           {TABS.map(([k, l]) => (

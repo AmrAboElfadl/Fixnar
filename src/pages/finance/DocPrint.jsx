@@ -53,7 +53,7 @@ export default function DocPrint() {
         @media print { .fin-print-wrap { background: #fff !important; padding: 0 !important; } .fin-sheet { box-shadow: none !important; margin: 0 !important; width: auto !important; padding: 0 !important; } .fin-noprint { display: none !important; } body::after { display: none !important; } }
       `}</style>
       <div className="fin-noprint" style={{ textAlign: 'center', marginBottom: 12 }}>
-        <button onClick={() => window.print()} style={{ background: BRAND.color, color: '#fff', border: 'none', borderRadius: 8, padding: '9px 18px', fontWeight: 600, cursor: 'pointer' }}>🖨 Print / Save as PDF</button>
+        <button onClick={() => window.print()} style={{ background: BRAND.color, color: '#fff', border: 'none', borderRadius: 8, padding: '9px 18px', fontWeight: 600, cursor: 'pointer' }}>Print / Save as PDF</button>
         <button onClick={() => window.close()} style={{ marginLeft: 8, background: '#fff', border: '1px solid #ccc', borderRadius: 8, padding: '9px 14px', cursor: 'pointer' }}>Close</button>
       </div>
       <div className="fin-sheet" translate="no" dir="ltr" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto', background: '#fff', padding: '14mm', boxSizing: 'border-box', boxShadow: '0 2px 12px rgba(0,0,0,.15)', position: 'relative' }}>

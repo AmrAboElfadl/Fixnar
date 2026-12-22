@@ -96,7 +96,7 @@ export default function Inventory() {
                             : await supabase.from('parts').insert(row)
     setSaving(false)
     if (hasErr(res.error)) return flash(res.error.message, 'error')
-    setPartForm(null); flash('✅ Saved'); load()
+    setPartForm(null); flash('Saved'); load()
   }
 
   async function saveMove() {
@@ -121,7 +121,7 @@ export default function Inventory() {
     const { error } = await supabase.from('stock_movements').insert(rowsToInsert)
     setSaving(false)
     if (hasErr(error)) return flash(error.message, 'error')
-    setMoveForm(null); flash('✅ Stock updated'); load()
+    setMoveForm(null); flash('Stock updated'); load()
   }
 
   const card = { background:'var(--surface)', border:'1px solid var(--border)', borderRadius:12 }
@@ -133,7 +133,7 @@ export default function Inventory() {
     <div style={{ color:'var(--text)' }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:12, marginBottom:18 }}>
         <div>
-          <h2 style={{ margin:0, fontSize:22, fontWeight:700 }}>Spare Parts</h2>
+          <h2 style={{ margin:0, fontSize:34, fontWeight:600 }}>Spare Parts</h2>
           <p style={{ margin:'4px 0 0', fontSize:13, color:'var(--text3)' }}>Stock in the central store and at each branch. Parts used on a job are taken from stock automatically.</p>
         </div>
         {canEdit && <button onClick={() => setPartForm({ ...EMPTY_PART })} style={primary}>+ New part</button>}

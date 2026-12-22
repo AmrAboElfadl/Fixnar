@@ -16,7 +16,7 @@ export default function ChangePassword({ onClose }) {
     const { error } = await supabase.auth.updateUser({ password: pw })
     setBusy(false)
     if (error && Object.keys(error).length) return setMsg({ text: error.message || 'Could not change the password.' })
-    setMsg({ type: 'ok', text: '✅ Password changed. Use the new one next time you sign in.' }); setPw(''); setPw2('')
+    setMsg({ type: 'ok', text: 'Password changed. Use the new one next time you sign in.' }); setPw(''); setPw2('')
   }
   return createPortal(
     <div onClick={e => { if (e.target === e.currentTarget && !busy) onClose() }}

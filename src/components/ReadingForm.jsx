@@ -21,7 +21,7 @@ export default function ReadingForm({ assetId, workOrderId, onSaved, compact }) 
     const { error } = await supabase.from('asset_readings').insert({ asset_id: assetId, metric, value: v, note: note.trim() || null, work_order_id: workOrderId || null })
     setSaving(false)
     if (error && Object.keys(error).length) return setMsg({ t: error.message, err:true })
-    setValue(''); setNote(''); setMsg({ t:'✅ Reading saved' }); onSaved && onSaved()
+    setValue(''); setNote(''); setMsg({ t:'Reading saved' }); onSaved && onSaved()
     setTimeout(() => setMsg(null), 3000)
   }
 

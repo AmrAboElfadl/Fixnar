@@ -39,7 +39,7 @@ export default function WorkOrderReport() {
   }, [id, profile?.role])
 
   if (!d) return <div style={{ padding:40, textAlign:'center', color:'#777' }}>Preparing report…</div>
-  if (!d.wo) return <div style={{ padding:40, textAlign:'center', color:'#E24B4A' }}>Work order not found.</div>
+  if (!d.wo) return <div style={{ padding:40, textAlign:'center', color:'#C2302F' }}>Work order not found.</div>
 
   const { wo, updates, checklist, quotes, parts, tech } = d
   const photos = updates.flatMap(u => Array.isArray(u.photos) ? u.photos : []).concat(Array.isArray(wo.photos) ? wo.photos : []).slice(0, 8)
@@ -57,7 +57,7 @@ export default function WorkOrderReport() {
       <style>{`@media print { .no-print { display:none !important } body { background:#fff } .sheet { box-shadow:none !important; margin:0 !important; width:auto !important } @page { size:A4; margin:12mm } }`}</style>
       <div className="no-print" style={{ maxWidth:794, margin:'0 auto 12px', display:'flex', gap:8, padding:'0 12px' }}>
         <button onClick={() => navigate(-1)} style={{ padding:'8px 14px', borderRadius:8, border:'1px solid #ccc', background:'#fff', cursor:'pointer' }}>← Back</button>
-        <button onClick={() => window.print()} style={{ padding:'8px 16px', borderRadius:8, border:'none', background:'var(--green)', color:'#fff', fontWeight:600, cursor:'pointer' }}>🖨 Print / Save as PDF</button>
+        <button onClick={() => window.print()} style={{ padding:'8px 16px', borderRadius:8, border:'none', background:'var(--green)', color:'#fff', fontWeight:600, cursor:'pointer' }}>Print / Save as PDF</button>
         <span style={{ fontSize:12, color:'#666', alignSelf:'center' }}>In the print window choose “Save as PDF”.</span>
       </div>
 
@@ -93,7 +93,7 @@ export default function WorkOrderReport() {
             <div style={row}><span>Arrived on site</span><span>{fmt(wo.arrived_at)}</span></div>
             <div style={row}><span>Completed</span><span>{fmt(wo.completed_at)}</span></div>
             <div style={row}><span>Response time</span><span>{dur(mins(wo.created_at, wo.arrived_at || wo.work_started_at))}</span></div>
-            <div style={row}><span>SLA</span><b style={{ color: slaMet == null ? '#111' : slaMet ? '#16805F' : '#E24B4A' }}>{slaMet == null ? '—' : slaMet ? 'Met' : 'Breached'}</b></div>
+            <div style={row}><span>SLA</span><b style={{ color: slaMet == null ? '#111' : slaMet ? '#16805F' : '#C2302F' }}>{slaMet == null ? '—' : slaMet ? 'Met' : 'Breached'}</b></div>
           </div>
         </div>
 
@@ -121,9 +121,9 @@ export default function WorkOrderReport() {
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'2px 16px' }}>
               {checklist.map(c => (
                 <div key={c.id} style={{ fontSize:12, display:'flex', gap:6 }}>
-                  <span style={{ width:14 }}>{c.is_done ? '☑' : '☐'}</span>
+                  <span style={{ width:14 }}>{c.is_done ? '' : ''}</span>
                   <span style={{ flex:1 }}>{c.label}</span>
-                  {c.result && <b style={{ color: c.result === 'issue' ? '#E24B4A' : '#555' }}>{c.result.toUpperCase()}</b>}
+                  {c.result && <b style={{ color: c.result === 'issue' ? '#C2302F' : '#555' }}>{c.result.toUpperCase()}</b>}
                 </div>
               ))}
             </div>

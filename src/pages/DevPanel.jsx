@@ -86,7 +86,7 @@ function StoresTab() {
       <div style={{display:'flex',gap:10,marginBottom:16,alignItems:'center',flexWrap:'wrap'}}>
         <Input placeholder="Search stores…" value={search} onChange={e=>setSearch(e.target.value)} style={{maxWidth:260}}/>
         <Btn onClick={() => setEditing({name:'',address:'',city:'',manager_name:'',phone:'',latitude:'',longitude:''})}>+ Add Store</Btn>
-        {msg && <span style={{fontSize:13,color:msg.startsWith('✅')?'#16805F':'#E24B4A'}}>{msg}</span>}
+        {msg && <span style={{fontSize:13,color:msg.startsWith('✅')?'#16805F':'#C2302F'}}>{msg}</span>}
       </div>
 
       {editing && (
@@ -117,7 +117,7 @@ function StoresTab() {
               </div>
             </div>
             <Btn small onClick={()=>setEditing({...s})} color='#6B8573'>Edit</Btn>
-            <Btn small onClick={()=>del(s.id,s.name)} color='#E24B4A'>Delete</Btn>
+            <Btn small onClick={()=>del(s.id,s.name)} color='#C2302F'>Delete</Btn>
           </div>
         ))}
       </div>
@@ -139,7 +139,7 @@ function UsersTab() {
   const [sqlBox, setSqlBox]  = useState('')
 
   const ROLES = ['admin','technician','operations','vendor']
-  const RC    = { admin:'#E24B4A', technician:'#A9844F', operations:'#EF9F27', vendor:'#6B8573', viewer:'#9e9e9e' }
+  const RC    = { admin:'#C2302F', technician:'#A9844F', operations:'#C98A1B', vendor:'#6B8573', viewer:'#9e9e9e' }
 
   useEffect(() => { load() }, [])
   async function load() {
@@ -177,7 +177,7 @@ function UsersTab() {
       <div style={{display:'flex',gap:10,marginBottom:16,alignItems:'center'}}>
         <div style={{fontWeight:600,fontSize:14}}>{users.length} users</div>
         <Btn onClick={()=>setShowNew(true)}>+ New User</Btn>
-        {msg && <span style={{fontSize:13,color:msg.startsWith('✅')?'#16805F':'#E24B4A'}}>{msg}</span>}
+        {msg && <span style={{fontSize:13,color:msg.startsWith('✅')?'#16805F':'#C2302F'}}>{msg}</span>}
       </div>
 
       {showNew && (
@@ -256,7 +256,7 @@ function UsersTab() {
             </div>
             <span style={{background:RC[u.role]+'22',color:RC[u.role],border:`1px solid ${RC[u.role]}`,borderRadius:20,padding:'2px 10px',fontSize:11,fontWeight:600,flexShrink:0}}>{u.role}</span>
             <Btn small onClick={()=>setEditing({...u})} color='#6B8573'>Edit</Btn>
-            <Btn small onClick={()=>del(u)} color='#E24B4A'>Delete</Btn>
+            <Btn small onClick={()=>del(u)} color='#C2302F'>Delete</Btn>
           </div>
         ))}
       </div>
@@ -297,8 +297,8 @@ function WorkOrdersTab() {
     load()
   }
 
-  const SC = { open:'#EF9F27', in_progress:'#16805F', completed:'#A9844F', closed:'#9e9e9e', on_hold:'#E24B4A', travelling:'#6B8573', arrived:'#5E6B4A' }
-  const PC = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
+  const SC = { open:'#C98A1B', in_progress:'#16805F', completed:'#A9844F', closed:'#9e9e9e', on_hold:'#C2302F', travelling:'#6B8573', arrived:'#5E6B4A' }
+  const PC = { P1:'#C2302F', P2:'#C98A1B', P3:'#6B8573', P4:'#16805F' }
   const STATUSES = ['open','travelling','arrived','in_progress','on_hold','completed','closed']
 
   const filtered = wos.filter(w =>
@@ -316,8 +316,8 @@ function WorkOrdersTab() {
           {STATUSES.map(s=><option key={s} value={s}>{s} ({wos.filter(w=>w.status===s).length})</option>)}
         </select>
         <Btn small onClick={load} color='#6B8573'>↻ Refresh</Btn>
-        <Btn small onClick={clearAll} color='#E24B4A'>🗑️ Clear All</Btn>
-        {msg && <span style={{fontSize:12,color:msg.startsWith('✅')?'#16805F':'#E24B4A'}}>{msg}</span>}
+        <Btn small onClick={clearAll} color='#C2302F'>🗑️ Clear All</Btn>
+        {msg && <span style={{fontSize:12,color:msg.startsWith('✅')?'#16805F':'#C2302F'}}>{msg}</span>}
       </div>
 
       <div style={{display:'grid',gap:5}}>
@@ -332,7 +332,7 @@ function WorkOrdersTab() {
               style={{padding:'4px 8px',borderRadius:7,border:`1px solid ${SC[wo.status]||'#ccc'}`,background:SC[wo.status]+'22',color:SC[wo.status]||'#999',fontSize:11,fontWeight:600,cursor:'pointer'}}>
               {STATUSES.map(s=><option key={s} value={s}>{s}</option>)}
             </select>
-            <Btn small onClick={()=>del(wo.id)} color='#E24B4A'>Delete</Btn>
+            <Btn small onClick={()=>del(wo.id)} color='#C2302F'>Delete</Btn>
           </div>
         ))}
         {filtered.length===0 && <div style={{color:'var(--text3)',fontSize:13,padding:20,textAlign:'center'}}>No work orders found</div>}
@@ -417,7 +417,7 @@ function DatabaseTab() {
         </a>
       </div>
 
-      {error && <div style={{background:'#FBE9E7',color:'#BF360C',borderRadius:8,padding:12,fontSize:12,marginBottom:12}}>{error}</div>}
+      {error && <div style={{background:'#FBEAE8',color:'#B42E2D',borderRadius:8,padding:12,fontSize:12,marginBottom:12}}>{error}</div>}
 
       {result && (
         result.length > 0 ? (
@@ -476,15 +476,15 @@ function SettingsTab() {
   const STAT_ITEMS = [
     ['Stores',        'stores',  '#16805F'],
     ['Users',         'users',   '#A9844F'],
-    ['Work Orders',   'wos',     '#EF9F27'],
+    ['Work Orders',   'wos',     '#C98A1B'],
     ['PPM Tasks',     'ppm',     '#6B8573'],
     ['Assets',        'assets',  '#9e9e9e'],
-    ['GPS Pings',     'locs',    '#E24B4A'],
+    ['GPS Pings',     'locs',    '#C2302F'],
   ]
 
   return (
     <div>
-      {msg && <div style={{padding:'10px 14px',borderRadius:8,marginBottom:14,fontSize:13,background:'#E8F5E9',color:'#1B5E20',border:'1px solid var(--green)'}}>{msg}</div>}
+      {msg && <div style={{padding:'10px 14px',borderRadius:8,marginBottom:14,fontSize:13,background:'#E8F0EB',color:'#0F5A43',border:'1px solid var(--green)'}}>{msg}</div>}
 
       <h3 style={{margin:'0 0 14px',fontSize:15}}>📊 Database Overview</h3>
       {loading ? <div style={{color:'var(--text3)'}}>Loading…</div> : (
@@ -513,20 +513,20 @@ function SettingsTab() {
         ))}
       </div>
 
-      <h3 style={{margin:'0 0 14px',fontSize:15,color:'#E24B4A'}}>⚠️ Danger Zone</h3>
-      <div style={{background:'var(--surface)',border:'1px solid #E24B4A44',borderRadius:12,padding:16}}>
+      <h3 style={{margin:'0 0 14px',fontSize:15,color:'#C2302F'}}>⚠️ Danger Zone</h3>
+      <div style={{background:'var(--surface)',border:'1px solid #C2302F44',borderRadius:12,padding:16}}>
         <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
-          <Btn color='#E24B4A' onClick={async()=>{
+          <Btn color='#C2302F' onClick={async()=>{
             if(!confirm('Clear ALL GPS location data?')) return
             await supabase.from('technician_locations').delete().neq('id','00000000-0000-0000-0000-000000000000')
             flash('✅ GPS data cleared'); loadStats()
           }}>Clear GPS Pings</Btn>
-          <Btn color='#E24B4A' onClick={async()=>{
+          <Btn color='#C2302F' onClick={async()=>{
             if(!confirm('Clear ALL completed/closed work orders?')) return
             await supabase.from('work_orders').delete().in('status',['completed','closed'])
             flash('✅ Archived WOs cleared'); loadStats()
           }}>Clear Archived WOs</Btn>
-          <Btn color='#E24B4A' onClick={async()=>{
+          <Btn color='#C2302F' onClick={async()=>{
             if(!confirm('Reset ALL store coordinates? They will need to be re-entered.')) return
             await supabase.from('stores').update({latitude:null,longitude:null}).neq('id','00000000-0000-0000-0000-000000000000')
             flash('✅ Coordinates reset')
@@ -589,10 +589,10 @@ export default function DevPanel() {
             type="password" placeholder="Password" value={pin}
             onChange={e=>{ setPin(e.target.value); setPinError(false) }}
             onKeyDown={e=>{ if(e.key==='Enter') verify() }}
-            style={{width:'100%',padding:'12px',borderRadius:10,border:`2px solid ${pinError?'#E24B4A':'var(--border)'}`,background:'var(--bg)',color:'var(--text)',fontSize:16,textAlign:'center',marginBottom:14,boxSizing:'border-box'}}
+            style={{width:'100%',padding:'12px',borderRadius:10,border:`2px solid ${pinError?'#C2302F':'var(--border)'}`,background:'var(--bg)',color:'var(--text)',fontSize:16,textAlign:'center',marginBottom:14,boxSizing:'border-box'}}
             autoFocus
           />
-          {pinError && <div style={{color:'#E24B4A',fontSize:12,marginBottom:10}}>Wrong password — try again</div>}
+          {pinError && <div style={{color:'#C2302F',fontSize:12,marginBottom:10}}>Wrong password — try again</div>}
           <Btn onClick={verify} style={{width:'100%',padding:'12px'}} disabled={!pin || checking}>
             {checking ? 'Checking…' : 'Unlock Panel'}
           </Btn>

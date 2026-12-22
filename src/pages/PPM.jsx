@@ -4,6 +4,8 @@ import { supabase, fetchAllRows } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { CATEGORIES } from '../lib/workOrderCategories'
 import { CHECKLIST_TEMPLATES, PPM_FREQUENCIES, frequencyLabel } from '../lib/checklists'
+import { PageHeader, Btn, StatTiles, Pill, Panel, TH } from '../components/lux'
+import { Plus, PlayCircle, CalendarClock } from 'lucide-react'
 
 const hasErr = (e) => e && Object.keys(e).length
 const today = () => new Date().toISOString().slice(0, 10)
@@ -20,12 +22,24 @@ function daysUntil(d) {
 }
 
 function dueBadge(plan) {
-  if (plan.is_active === false) return { label:'Paused', color:'var(--text3)', bg:'var(--bg3)' }
-  if (plan.status === 'in_progress') return { label:'Work order open', color:'var(--blue)', bg:'var(--blue-bg)' }
+  if (plan.is_active === false) return { label:'Paused', dot:'#9A9488' }
+  if (plan.status === 'in_progress') return { label:'Work order open', dot:'#7A8B6F' }
   const d = daysUntil(plan.due_date)
-  if (d < 0)  return { label:`${Math.abs(d)}d overdue`, color:'var(--red)', bg:'var(--red-bg)' }
-  if (d <= 7) return { label: d === 0 ? 'Due today' : `Due in ${d}d`, color:'var(--amber)', bg:'var(--amber-bg)' }
-  return { label:`Due in ${d}d`, color:'var(--green)', bg:'var(--green-bg)' }
+  if (d < 0)  return { label:`${Math.abs(d)}d overdue`, dot:'#C2302F' }
+  if (d <= 7) return { label: d === 0 ? 'Due today' : `Due in ${d}d`, dot:'#C98A1B' }
+  return { label:`Due in ${d}d`, dot:'#16805F' }
+}
+
+// Gold ring for "on schedule" share
+function ScheduleRing({ pct }) {
+  const r = 46, c = 2 * Math.PI * r
+  return (
+    <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label={`${pct}% on schedule`}>
+      <circle cx="60" cy="60" r={r} fill="none" stroke="var(--bg3)" strokeWidth="11"/>
+      <circle cx="60" cy="60" r={r} fill="none" stroke="#C5A572" strokeWidth="11" strokeLinecap="round" strokeDasharray={`${c * pct / 100} ${c}`} transform="rotate(-90 60 60)"/>
+      <text x="60" y="68" textAnchor="middle" fontSize="24" fontWeight="500" fill="var(--text)" style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>{pct}%</text>
+    </svg>
+  )
 }
 
 export default function PPM() {
@@ -97,7 +111,7 @@ export default function PPM() {
       : await supabase.from('ppm_tasks').insert({ ...row, status:'pending' })
     setSaving(false)
     if (hasErr(res.error)) return flash(res.error.message, 'error')
-    flash(form.id ? '✅ Plan updated' : '✅ PPM plan created')
+    flash(form.id ? 'Plan updated' : 'PPM plan created')
     setForm(null); fetchAll()
   }
 
@@ -119,7 +133,7 @@ export default function PPM() {
     const { data, error } = await supabase.rpc('run_ppm_generator')
     setSaving(false)
     if (hasErr(error)) return flash(error.message, 'error')
-    flash(data > 0 ? `✅ ${data} PPM work order${data > 1 ? 's' : ''} created` : 'Nothing due yet — no work orders needed')
+    flash(data > 0 ? `${data} PPM work order${data > 1 ? 's' : ''} created` : 'Nothing due yet — no work orders needed')
     fetchAll()
   }
 
@@ -137,29 +151,20 @@ export default function PPM() {
   const overdue  = active.filter(p => p.status !== 'in_progress' && daysUntil(p.due_date) < 0).length
   const dueWeek  = active.filter(p => daysUntil(p.due_date) <= 7 && daysUntil(p.due_date) >= 0).length
   const inProg   = active.filter(p => p.status === 'in_progress').length
+  const upcoming = active.filter(p => p.status !== 'in_progress' && daysUntil(p.due_date) >= 0 && daysUntil(p.due_date) <= 30).sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)))
 
-  const card = { background:'var(--surface)', border:'1px solid var(--border)', borderRadius:12 }
+  const card = { background:'var(--card-bg)', border:'1px solid var(--border)', borderRadius:14 }
   const inp  = { background:'var(--input-bg)', border:'1px solid var(--border)', borderRadius:8, padding:'9px 12px', color:'var(--text)', fontSize:13, width:'100%', boxSizing:'border-box', outline:'none' }
   const lbl  = { fontSize:11, fontWeight:600, color:'var(--text3)', marginBottom:5, display:'block' }
   const btn  = { background:'var(--surface)', border:'1px solid var(--border)', borderRadius:9, padding:'9px 16px', fontSize:13, cursor:'pointer', color:'var(--text)' }
-  const primary = { ...btn, background:'var(--green)', border:'none', color:'white', fontWeight:600 }
+  const primary = { ...btn, background:'var(--emerald, var(--green))', border:'none', color:'#F7F2E7', fontWeight:600 }
 
   return (
     <div style={{ color:'var(--text)' }}>
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:20, flexWrap:'wrap', gap:12 }}>
-        <div>
-          <h2 style={{ fontSize:22, fontWeight:700, margin:0 }}>PPM Plans</h2>
-          <p style={{ color:'var(--text3)', fontSize:13, margin:'4px 0 0' }}>
-            Planned preventive maintenance. Work orders are created automatically every morning before each due date.
-          </p>
-        </div>
-        {canEdit && (
-          <div style={{ display:'flex', gap:8 }}>
-            <button onClick={generateNow} disabled={saving} style={btn}>⚙️ Create due work orders now</button>
-            <button onClick={openNew} style={primary}>+ New PPM plan</button>
-          </div>
-        )}
-      </div>
+      <PageHeader title="PPM Plans" subtitle="Planned preventive maintenance. Work orders are created automatically every morning before each due date.">
+        {canEdit && <Btn icon={PlayCircle} onClick={generateNow} disabled={saving}>Create due work orders now</Btn>}
+        {canEdit && <Btn kind="primary" icon={Plus} onClick={openNew}>New PPM plan</Btn>}
+      </PageHeader>
 
       {msg && (
         <div style={{ padding:'10px 14px', borderRadius:10, marginBottom:14, fontSize:13,
@@ -167,15 +172,51 @@ export default function PPM() {
           color: msg.type === 'error' ? 'var(--red)' : 'var(--green)' }}>{msg.text}</div>
       )}
 
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(150px, 1fr))', gap:12, marginBottom:18 }}>
-        {[['Active plans', active.length, 'var(--text)', 'all'], ['Due in 7 days', dueWeek, 'var(--amber)', 'week'],
-          ['Overdue', overdue, 'var(--red)', 'overdue'], ['Work order open', inProg, 'var(--blue)', 'open']].map(([l, v, c, k]) => (
-          <button key={l} onClick={() => setFilterState(k)} style={{ ...card, padding:'14px 16px', textAlign:'left', cursor:'pointer', outline: filterState === k ? '2px solid var(--green)' : 'none' }}>
-            <div style={{ fontSize:12, color:'var(--text3)' }}>{l}</div>
-            <div style={{ fontSize:26, fontWeight:700, color:c, marginTop:4 }}>{v}</div>
-          </button>
-        ))}
-      </div>
+      <StatTiles items={[
+        { label:'Active plans',    value: active.length, active: filterState==='all',     onClick: () => setFilterState('all') },
+        { label:'Due in 7 days',   value: dueWeek,  dot:'#C98A1B', active: filterState==='week',    onClick: () => setFilterState(f => f==='week' ? 'all' : 'week') },
+        { label:'Overdue',         value: overdue,  dot:'#C2302F', active: filterState==='overdue', onClick: () => setFilterState(f => f==='overdue' ? 'all' : 'overdue') },
+        { label:'Work order open', value: inProg,   dot:'#7A8B6F', active: filterState==='open',    onClick: () => setFilterState(f => f==='open' ? 'all' : 'open') },
+        { label:'Paused',          value: plans.length - active.length, dot:'#9A9488', active: filterState==='paused', onClick: () => setFilterState(f => f==='paused' ? 'all' : 'paused') },
+      ]}/>
+
+      {active.length > 0 && (
+        <div style={{ display:'grid', gridTemplateColumns:'minmax(240px, 1fr) 3fr', gap:16, marginBottom:18 }} className="fx-ppm-top">
+          <Panel style={{ display:'flex', flexDirection:'column' }} bodyStyle={{ padding:20, display:'flex', flexDirection:'column', alignItems:'center', textAlign:'center' }}>
+            <div className="fx-cap" style={{ alignSelf:'flex-start' }}>On schedule</div>
+            <div style={{ margin:'14px 0 6px' }}><ScheduleRing pct={Math.round((active.length - overdue) / active.length * 100)}/></div>
+            <div style={{ fontSize:12.5, color:'var(--text3)' }}>{active.length - overdue} of {active.length} active plans are not overdue</div>
+          </Panel>
+          <Panel bodyStyle={{ padding:'18px 20px' }}>
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', marginBottom:10 }}>
+              <div className="fx-cap">Next 30 days</div>
+              <span style={{ fontSize:12, color:'var(--text3)' }}>{upcoming.length} service{upcoming.length === 1 ? '' : 's'} planned</span>
+            </div>
+            {upcoming.length === 0 ? (
+              <div style={{ display:'flex', alignItems:'center', gap:8, fontSize:13, color:'var(--text3)', padding:'10px 0' }}><CalendarClock size={16} strokeWidth={1.75}/>Nothing due in the next 30 days</div>
+            ) : (
+              <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(230px, 1fr))', gap:8 }}>
+                {upcoming.slice(0, 8).map(p => {
+                  const d = new Date(String(p.due_date).slice(0,10) + 'T00:00:00')
+                  return (
+                    <div key={p.id} onClick={() => canEdit && openEdit(p)} style={{ display:'flex', gap:12, alignItems:'center', padding:'9px 10px', border:'1px solid var(--border)', borderRadius:10, cursor: canEdit ? 'pointer' : 'default' }}>
+                      <div style={{ width:44, textAlign:'center', flexShrink:0, borderRight:'1px solid var(--border)', paddingRight:10 }}>
+                        <div style={{ fontSize:18, fontWeight:600, lineHeight:1 }}>{d.getDate()}</div>
+                        <div style={{ fontSize:10.5, color:'var(--gold-text)', fontWeight:600, textTransform:'uppercase', letterSpacing:'.08em', marginTop:3 }}>{d.toLocaleDateString('en-GB', { month:'short' })}</div>
+                      </div>
+                      <div style={{ minWidth:0 }}>
+                        <div style={{ fontSize:13, fontWeight:600, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{p.title}</div>
+                        <div style={{ fontSize:12, color:'var(--text3)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{p.stores?.name || '—'}</div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+            {upcoming.length > 8 && <div style={{ fontSize:12, color:'var(--text3)', marginTop:8 }}>+{upcoming.length - 8} more below</div>}
+          </Panel>
+        </div>
+      )}
 
       <div style={{ display:'flex', gap:10, marginBottom:14, flexWrap:'wrap' }}>
         <select value={filterStore} onChange={e => setFilterStore(e.target.value)} style={{ ...inp, width:'auto' }}>
@@ -203,8 +244,8 @@ export default function PPM() {
         <div style={{ ...card, overflowX:'auto' }}>
           <table style={{ width:'100%', borderCollapse:'collapse', fontSize:13 }}>
             <thead>
-              <tr style={{ borderBottom:'1px solid var(--border)', color:'var(--text3)', fontSize:11, textAlign:'left' }}>
-                {['Plan','Store','Frequency','Next due','Assigned','Checklist','Status',''].map(h => <th key={h} style={{ padding:'10px 12px', fontWeight:600 }}>{h}</th>)}
+              <tr>
+                {['Plan','Store','Frequency','Next due','Assigned','Checklist','Status',''].map(h => <th key={h} style={{ ...TH, padding:'11px 12px' }}>{h}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -214,7 +255,7 @@ export default function PPM() {
                   <tr key={p.id} style={{ borderBottom:'1px solid var(--border)', opacity: p.is_active === false ? 0.6 : 1 }}>
                     <td style={{ padding:'10px 12px' }}>
                       <div style={{ fontWeight:600 }}>{p.title}</div>
-                      <div style={{ fontSize:11, color:'var(--text3)' }}>{CATEGORIES[p.category]?.icon} {p.category}{p.assets?.name ? ` · ${p.assets.name}` : ''}</div>
+                      <div style={{ fontSize:11, color:'var(--text3)' }}>{p.category}{p.assets?.name ? ` · ${p.assets.name}` : ''}</div>
                     </td>
                     <td style={{ padding:'10px 12px' }}>{p.stores?.name || '—'}</td>
                     <td style={{ padding:'10px 12px' }}>{frequencyLabel(p)}</td>
@@ -222,7 +263,7 @@ export default function PPM() {
                     <td style={{ padding:'10px 12px' }}>{p.profiles?.full_name || p.vendor_name || <span style={{ color:'var(--text3)' }}>Unassigned</span>}</td>
                     <td style={{ padding:'10px 12px' }}>{Array.isArray(p.checklist) && p.checklist.length ? `${p.checklist.length} items` : '—'}</td>
                     <td style={{ padding:'10px 12px' }}>
-                      <span style={{ fontSize:11, fontWeight:600, color:b.color, background:b.bg, borderRadius:20, padding:'3px 10px', whiteSpace:'nowrap' }}>{b.label}</span>
+                      <Pill dot={b.dot}>{b.label}</Pill>
                     </td>
                     <td style={{ padding:'10px 12px', whiteSpace:'nowrap', textAlign:'right' }}>
                       {p.last_wo_id && <button onClick={() => navigate(`/work-orders/${p.last_wo_id}`)} style={{ ...btn, padding:'5px 10px', fontSize:12, marginRight:6 }}>Last WO</button>}
