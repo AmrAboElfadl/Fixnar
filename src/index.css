@@ -143,7 +143,7 @@
   box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #ffffff, 6px 6px 0 rgba(0,0,0,0.35);
 }
 [data-theme="retro"] .fx-main > *::before {
-  content: 'FIXNAR.EXE  —  Maintenance Management';
+  content: 'EPD.EXE  —  Maintenance Management';
   position: absolute; top: 4px; left: 4px; right: 4px; height: 24px;
   background: linear-gradient(90deg, #000080, #1084d0);
   color: #fff; font-family: 'VT323', monospace; font-size: 20px; line-height: 24px;
@@ -156,7 +156,7 @@
 }
 @media (max-width: 640px) {
   [data-theme="retro"] .fx-main > * { padding: 34px 10px 12px !important; min-height: calc(100vh - 96px); }
-  [data-theme="retro"] .fx-main > *::before { content: 'FIXNAR.EXE'; }
+  [data-theme="retro"] .fx-main > *::before { content: 'EPD.EXE'; }
 }
 
 /* headings: navy pixel font with a hot-pink 80s offset */

@@ -17,8 +17,8 @@ export const AR = {
   'Open menu': 'فتح القائمة', 'Notifications': 'الإشعارات', 'Mark all read': 'تحديد الكل كمقروء',
   "You're all caught up.": 'لا توجد إشعارات جديدة.', 'English': 'الإنجليزية',
   'Turn on pop-up alerts on this device': 'تفعيل التنبيهات على هذا الجهاز',
-  'A new version of Fixnar is available.': 'يتوفر إصدار جديد من Fixnar.', 'Reload': 'إعادة التحميل',
-  'Fixnar v1.0 · Facility Management Platform': 'Fixnar v1.0 · منصة إدارة المرافق',
+  'A new version of EPD is available.': 'يتوفر إصدار جديد من EPD.', 'Reload': 'إعادة التحميل',
+  'EPD v1.0 · Facility Management Platform': 'EPD v1.0 · منصة إدارة المرافق',
   'Maintenance Management System': 'نظام إدارة الصيانة', 'Full control panel': 'لوحة التحكم الكاملة',
   'Choose a company': 'اختر الشركة', 'Your account has access to more than one workspace.': 'حسابك لديه صلاحية على أكثر من مساحة عمل.',
 
@@ -370,7 +370,7 @@ export const AR = {
   'Moved to': 'نُقل إلى', 'Rescheduled': 'أُعيدت جدولته', 'Status': 'الحالة', 'Now:': 'الآن:', 'e.g. Kitchen exhaust repair': 'مثال: إصلاح شفاط المطبخ',
   'e.g. Almed Retail – JJ Chicken': 'مثال: Almed Retail – JJ Chicken', 'Copy SQL': 'نسخ SQL', 'SQL copied!': 'تم نسخ SQL!',
   'Run in Supabase SQL Editor:': 'شغّل في محرر SQL في Supabase:', '© OpenStreetMap contributors': '© مساهمو OpenStreetMap',
-  'portal · powered by Fixnar': 'بوابة · مدعومة من Fixnar',
+  'portal · powered by EPD': 'بوابة · مدعومة من EPD',
 
   // ── Fault names (work order categories)
   'Not Cooling': 'لا يبرد', 'Not Heating': 'لا يسخن', 'Water Leaking': 'تسريب مياه', 'Excessive Noise': 'ضوضاء عالية', 'Strange Noise': 'صوت غريب',
@@ -500,7 +500,7 @@ export const AR_PATTERNS = [
   ['Undo the reconciliation of {}? Its transactions become un-cleared again.', 'التراجع عن مطابقة {}؟ ستعود عملياتها غير مطابقة.'],
   ['Issue this {}? It gets the next number and is posted to the accounts. After that it can\'t be edited — mistakes are corrected with a credit note.', 'إصدار {}؟ سيأخذ الرقم التالي ويُرحّل للحسابات. بعدها لا يمكن تعديله — تُصحح الأخطاء بإشعار دائن.'],
   ['⚠ {} VAT is on bills without a vendor TRN — check it is recoverable', '⚠ {} ضريبة على فواتير بدون رقم ضريبي للمورد — تحقق من إمكانية استردادها'],
-  ['⚠ {} breached', '⚠ {} متجاوز'], ['{} ({}h SLA)', '{} (SLA {} ساعة)'], ['{} · Maintenance', '{} · الصيانة'], ['{} portal · powered by Fixnar', 'بوابة {} · مدعومة من Fixnar'],
+  ['⚠ {} breached', '⚠ {} متجاوز'], ['{} ({}h SLA)', '{} (SLA {} ساعة)'], ['{} · Maintenance', '{} · الصيانة'], ['{} portal · powered by EPD', 'بوابة {} · مدعومة من EPD'],
   ['Rescheduled → {}', 'أُعيدت الجدولة ← {}'], ['Moved to {}', 'نُقل إلى {}'], ['Status changed to {}', 'تم تغيير الحالة إلى {}'],
   ['{}/{} jobs · {}h', '{}/{} بلاغات · {} س'], ['Today · {}', 'اليوم · {}'], ['revenue {}', 'إيرادات {}'],
   ['Good morning, {}', 'صباح الخير، {}'], ['Good afternoon, {}', 'مساء الخير، {}'], ['Good evening, {}', 'مساء الخير، {}'],

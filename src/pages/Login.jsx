@@ -319,7 +319,7 @@ export default function Login() {
         </div>
 
         <p style={{ textAlign:'center', color:'#6b7280', fontSize:12, marginTop:24 }}>
-          {BRAND.isClient ? `${BRAND.name} portal · powered by Fixnar` : 'Fixnar v1.0 · Facility Management Platform'}
+          {BRAND.isClient ? `${BRAND.name} portal · powered by EPD` : 'EPD v1.0 · Facility Management Platform'}
         </p>
       </div>
     </div>

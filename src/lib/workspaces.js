@@ -6,7 +6,7 @@ const ALL_MODULES = null // null = every module
 export const WORKSPACES = [
   {
     id: 'fixnar',
-    name: 'Fixnar',
+    name: 'EPD',
     url: 'https://haielakcqbsvtpkcszud.supabase.co',
     key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhaWVsYWtjcWJzdnRwa2NzenVkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgzMTQyMDMsImV4cCI6MjA5Mzg5MDIwM30.3-6aSZsEpHLjCEtB1i-HE5F-il6P8A2audE4lnaG6QY',
     tag: 'Maintenance Management System',
