@@ -2,55 +2,63 @@
 
 /* ── LIGHT MODE (default) ── */
 :root, [data-theme="light"] {
-  --bg:        #f5f5f5;
-  --bg2:       #ffffff;
-  --bg3:       #f0f0f0;
-  --border:    #e0e0e0;
-  --border2:   #d0d0d0;
-  --text:      #111111;
-  --text2:     #444444;
-  --text3:     #6B6B6B;   /* was #777 (4.48:1) → 5.33:1 */
-  --sidebar-bg:#ffffff;
-  --card-bg:   #ffffff;
-  --surface:   #ffffff;
-  --input-bg:  #f8f8f8;
-  --hover-bg:  #f0f0f0;
-  --green:     #0E7C5A;   /* was #1D9E75 (3.39:1, white-on-green buttons failed AA) → 5.19:1 */
-  --green-bg:  #e8f7f2;
-  --blue:      #1F6AB8;   /* was #378ADD (3.59:1) → 5.51:1 */
-  --blue-bg:   #e8f1fb;
-  --amber:     #9A5B00;   /* was #EF9F27 (2.17:1) → 5.43:1 */
-  --amber-bg:  #fdf3e3;
-  --red:       #C2302F;   /* was #E24B4A (3.93:1) → 5.59:1 */
-  --red-bg:    #fdeaea;
-  --purple:    #7F77DD;
-  --shadow:    0 1px 3px rgba(0,0,0,0.08);
+  /* EPD luxury: warm ivory page, deep emerald, champagne gold. No blue. */
+  --bg:        #F6F4EE;
+  --bg2:       #FFFFFF;
+  --bg3:       #F1EDE4;
+  --border:    #E8E2D6;
+  --border2:   #D9D1C1;
+  --text:      #1A1A17;
+  --text2:     #4A463F;
+  --text3:     #6B655B;
+  --sidebar-bg:#FFFFFF;
+  --card-bg:   #FFFFFF;
+  --surface:   #FFFFFF;
+  --input-bg:  #FBFAF7;
+  --hover-bg:  #F4F0E7;
+  --green:     #0F5A43;   /* deep emerald: primary buttons, active states (AA on white) */
+  --green-bg:  #E8F0EB;
+  --blue:      #4F6B5B;   /* "info" is a sage green-grey in this theme, never blue */
+  --blue-bg:   #EDF2EE;
+  --amber:     #8F5A06;
+  --amber-bg:  #FBF2E2;
+  --red:       #B42E2D;
+  --red-bg:    #FBEAE8;
+  --purple:    #8C6A3F;
+  --gold:      #C5A572;
+  --gold-text: #8C6A3F;
+  --emerald:   #0B3B2E;
+  --shadow:    0 1px 2px rgba(26,26,23,0.04);
 }
 
 /* ── DARK MODE ── */
 [data-theme="dark"] {
-  --bg:        #0d1117;
-  --bg2:       #161b22;
-  --bg3:       #21262d;
-  --border:    #21262d;
-  --border2:   #30363d;
-  --text:      #e6edf3;
-  --text2:     #8b949e;
-  --text3:     #6b7280;
-  --sidebar-bg:#161b22;
-  --card-bg:   #161b22;
-  --surface:   #161b22;
-  --input-bg:  #0d1117;
-  --hover-bg:  #1c2128;
-  --green:     #1D9E75;
-  --green-bg:  #1d2f26;
-  --blue:      #378ADD;
-  --blue-bg:   #1a2b3c;
-  --amber:     #EF9F27;
-  --amber-bg:  #2d2208;
-  --red:       #f85149;
-  --red-bg:    #2d1b1b;
-  --purple:    #7F77DD;
+  /* EPD luxury night: emerald black, gold accents */
+  --bg:        #08130F;
+  --bg2:       #0E1E18;
+  --bg3:       #142820;
+  --border:    #1C3229;
+  --border2:   #274236;
+  --text:      #EEF2EE;
+  --text2:     #A9BDB3;
+  --text3:     #7E978B;
+  --sidebar-bg:#0E1E18;
+  --card-bg:   #0E1E18;
+  --surface:   #0E1E18;
+  --input-bg:  #0A1813;
+  --hover-bg:  #13261F;
+  --green:     #3FBF8F;
+  --green-bg:  #12302A;
+  --blue:      #8DB3A0;
+  --blue-bg:   #15291F;
+  --amber:     #E3A33C;
+  --amber-bg:  #2A2110;
+  --red:       #F0605E;
+  --red-bg:    #2D1717;
+  --purple:    #CDAE6D;
+  --gold:      #CDAE6D;
+  --gold-text: #CDAE6D;
+  --emerald:   #0B3B2E;
   --shadow:    none;
 }
 
@@ -247,7 +255,8 @@
 @media (prefers-reduced-motion: reduce) { [data-theme="retro"] body::after { display: none; } }
 
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
   background: var(--bg);
   color: var(--text);
   transition: background 0.2s, color 0.2s;
@@ -262,7 +271,7 @@ body {
 
 /* ── Mobile layout ── */
 @media (max-width: 640px) {
-  .fx-main { padding: 72px 12px 24px !important; }
+  .fx-main { padding: 80px 12px 24px !important; }
   .fx-hide-mobile { display: none !important; }
 }
 
@@ -285,3 +294,34 @@ body {
 
 /* EPD wordmark: drop "FACILITIES" in the top bar on phones */
 @media (max-width: 600px) { .fx-topbar .epd-sub { display: none !important; } }
+
+/* ── EPD luxury look (light + dark themes) ───────────────────────────── */
+:root { --serif: 'Cormorant Garamond', Georgia, serif; }
+[data-theme="light"] .fx-main h1, [data-theme="light"] .fx-main h2,
+[data-theme="dark"] .fx-main h1, [data-theme="dark"] .fx-main h2,
+:root:not([data-theme]) .fx-main h1, :root:not([data-theme]) .fx-main h2 {
+  font-family: var(--serif) !important; font-weight: 600 !important; letter-spacing: 0.005em;
+}
+.fx-serif { font-family: var(--serif); font-weight: 600; letter-spacing: 0.005em; }
+.fx-cap { text-transform: uppercase; letter-spacing: 0.13em; font-size: 10.5px; font-weight: 600; color: var(--text3); }
+
+/* Emerald sidebar: its own dark palette so every control inside it reads well */
+[data-theme="light"] .fx-sidebar, [data-theme="dark"] .fx-sidebar, :root:not([data-theme]) .fx-sidebar {
+  background: #0B3B2E !important; border-right-color: #0B3B2E !important;
+  --text: #F3EEE3; --text2: #C7D5CD; --text3: #8EAA9C;
+  --border: rgba(255,255,255,0.10); --border2: rgba(255,255,255,0.18);
+  --surface: transparent; --bg: #0B3B2E; --bg3: rgba(255,255,255,0.06);
+  --card-bg: #0F4535; --input-bg: #0F4535; --hover-bg: rgba(255,255,255,0.06);
+  --green: #CDAE6D; --green-bg: rgba(205,174,109,0.12);
+  color: var(--text);
+}
+[data-theme="dark"] .fx-sidebar { background: #0A2A21 !important; border-right-color: #0A2A21 !important; }
+.fx-sidebar .fx-nav a:hover:not(.active) { background: rgba(255,255,255,0.05) !important; color: #fff !important; }
+.fx-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); }
+
+/* Dashboard bento grid */
+.fx-bento { display: grid; grid-template-columns: 1.05fr 1fr 1fr 1.25fr; gap: 16px; }
+.fx-bento .fx-span-r2 { grid-row: span 2; }
+.fx-bento .fx-span-c2 { grid-column: span 2; }
+@media (max-width: 1200px) { .fx-bento { grid-template-columns: 1fr 1fr; } .fx-bento .fx-span-r2 { grid-row: auto; } }
+@media (max-width: 640px)  { .fx-bento { grid-template-columns: 1fr; } .fx-bento .fx-span-c2 { grid-column: auto; } }

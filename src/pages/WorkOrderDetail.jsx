@@ -10,7 +10,7 @@ import { CHECKLIST_TEMPLATES } from '../lib/checklists'
 import { useLive } from '../lib/useLive'
 
 const hasErr = (e) => e && Object.keys(e).length
-const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#378ADD', P4:'#1D9E75' }
+const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
 
 const STATUS_STEPS = [
   { key:'open',        label:'Open',        icon:'◯' },

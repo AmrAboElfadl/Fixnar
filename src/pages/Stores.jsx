@@ -56,7 +56,7 @@ const FIELDS = [
 
 const EMPTY = { name:'', address:'', city:'', manager_name:'', phone:'', email:'', latitude:'', longitude:'', opening_hours:'', notes:'' }
 
-const PRIORITY_COLOR = { P1:'#E24B4A', P2:'#EF9F27', P3:'#378ADD', P4:'#1D9E75' }
+const PRIORITY_COLOR = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
 const STATUS_COLOR = {
   open:        { bg:'#FBE9E7', text:'#BF360C', label:'Open' },
   in_progress: { bg:'#FFF3E0', text:'#E65100', label:'In Progress' },
@@ -450,7 +450,7 @@ export default function Stores() {
 
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12, marginTop:14 }}>
             <StatCard label="No. of Breakdowns" value={breakdownCount} accent="#E24B4A"/>
-            <StatCard label="Total Repair Cost" value={AED(totalRepairCost)} accent="#1D9E75"/>
+            <StatCard label="Total Repair Cost" value={AED(totalRepairCost)} accent="#16805F"/>
           </div>
 
           <button onClick={() => setQrAssets([selectedAsset])}
@@ -686,7 +686,7 @@ export default function Stores() {
         <div style={{ padding:'12px 16px', borderRadius:10, marginBottom:16, fontSize:13,
           background: msg.type==='error' ? '#FBE9E7' : '#E8F5E9',
           color: msg.type==='error' ? '#BF360C' : '#1B5E20',
-          border: `1px solid ${msg.type==='error'?'#E24B4A':'#1D9E75'}` }}>{msg.text}</div>
+          border: `1px solid ${msg.type==='error'?'#E24B4A':'#16805F'}` }}>{msg.text}</div>
       )}
 
       {view === 'grid' && (

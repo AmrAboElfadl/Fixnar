@@ -5,8 +5,9 @@ import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { getSLADeadline } from '../lib/sla'
 import { useLive } from '../lib/useLive'
+import { ClipboardList, CalendarCheck, Truck, ChevronRight, CircleCheck, CircleAlert, Building2 } from 'lucide-react'
 
-const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#378ADD', P4:'#1D9E75' }
+const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
 const SLA_HOURS = { P1:4, P2:8, P3:12, P4:63 }  // working hours
 // SLA counts working hours only (09:00–18:00, Mon–Sat, Sunday off) — same rule as the server
 function slaBreached(wo) {
@@ -17,17 +18,71 @@ function slaBreached(wo) {
 }
 
 const STATUS_CFG = {
-  open:        { bg:'#FFF3E0', text:'#E65100' },
-  travelling:  { bg:'#E3F2FD', text:'#1565C0' },
-  arrived:     { bg:'#E8EAF6', text:'#283593' },
-  in_progress: { bg:'#E8F5E9', text:'#1B5E20' },
-  on_hold:     { bg:'#FBE9E7', text:'#BF360C' },
-  completed:   { bg:'#F3E5F5', text:'#4A148C' },
-  closed:      { bg:'#ECEFF1', text:'#455A64' },
+  open:        { bg:'#FBF2E2', text:'#8F5A06' },
+  travelling:  { bg:'#EDF2EE', text:'#4F6B5B' },
+  arrived:     { bg:'#EDF2EE', text:'#4F6B5B' },
+  in_progress: { bg:'#E8F0EB', text:'#0F5A43' },
+  on_hold:     { bg:'#FBEAE8', text:'#B42E2D' },
+  completed:   { bg:'#E8F0EB', text:'#0F5A43' },
+  closed:      { bg:'#F1EDE4', text:'#6B655B' },
+}
+const STATUS_LABEL = { open:'Open', travelling:'En route', arrived:'Arrived', in_progress:'In progress', on_hold:'On hold', completed:'Completed', closed:'Closed' }
+const STATUS_DOT = { open:'#C98A1B', travelling:'#7A8B6F', arrived:'#7A8B6F', in_progress:'#16805F', on_hold:'#C2302F', completed:'#16805F', closed:'#9A9488' }
+const GOLD = '#C5A572'
+
+// Was this job answered within its SLA? (open jobs: not past due yet)
+function slaOnTime(wo, now = new Date()) {
+  if (!wo.created_at || !wo.priority) return null
+  const due = wo.sla_due_at ? new Date(wo.sla_due_at) : getSLADeadline(wo.priority, wo.created_at)
+  if (!due) return null
+  const done = ['closed','completed'].includes(wo.status)
+  const end = done ? new Date(wo.completed_at || wo.closed_at || wo.updated_at || now) : now
+  return end <= due
+}
+
+// ── Luxury dashboard building blocks (module level so inputs keep focus) ─────
+function Card({ children, style, onClick, className }) {
+  return (
+    <div className={className} onClick={onClick} style={{ background:'var(--card-bg)', border:'1px solid var(--border)', borderRadius:14, padding:22, cursor: onClick ? 'pointer' : 'default', transition:'box-shadow 0.15s, transform 0.15s', ...style }}
+      onMouseEnter={onClick ? e => { e.currentTarget.style.boxShadow='0 8px 24px rgba(26,26,23,0.06)'; e.currentTarget.style.transform='translateY(-1px)' } : undefined}
+      onMouseLeave={onClick ? e => { e.currentTarget.style.boxShadow='none'; e.currentTarget.style.transform='none' } : undefined}>
+      {children}
+    </div>
+  )
+}
+
+function Ring({ pct }) {
+  const r = 52, c = 2 * Math.PI * r
+  return (
+    <svg width="148" height="148" viewBox="0 0 140 140" role="img" aria-label={`${pct}% on time`}>
+      <circle cx="70" cy="70" r={r} fill="none" stroke="var(--bg3)" strokeWidth="12"/>
+      <circle cx="70" cy="70" r={r} fill="none" stroke={GOLD} strokeWidth="12" strokeLinecap="round"
+        strokeDasharray={`${c * pct / 100} ${c}`} transform="rotate(-90 70 70)"/>
+      <text x="70" y="79" textAnchor="middle" fontSize="28" fontWeight="500" fill="var(--text)" style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>{pct}%</text>
+    </svg>
+  )
+}
+
+function MonthBars({ months }) {
+  const max = Math.max(1, ...months.map(m => m.count))
+  return (
+    <div style={{ display:'flex', alignItems:'flex-end', gap:10, height:150, marginTop:14 }}>
+      {months.map((m, i) => {
+        const last = i === months.length - 1
+        return (
+          <div key={m.key} title={`${m.label}: ${m.count}`} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:6, height:'100%', justifyContent:'flex-end' }}>
+            <div style={{ fontSize:11, color: last ? 'var(--gold-text)' : 'var(--text3)', fontWeight:600 }}>{m.count || ''}</div>
+            <div style={{ width:'100%', maxWidth:28, height: Math.max(4, m.count / max * 105), background: last ? GOLD : 'var(--bg3)', borderRadius:5 }}/>
+            <div style={{ fontSize:10.5, color:'var(--text3)' }}>{m.label}</div>
+          </div>
+        )
+      })}
+    </div>
+  )
 }
 
 // ── CSS Bar chart (no dependency) ────────────────────────────────────────────
-function CSSBarChart({ data, dataKey, labelKey, color='#378ADD', maxH=160 }) {
+function CSSBarChart({ data, dataKey, labelKey, color='#6B8573', maxH=160 }) {
   if (!data?.length) return <div style={{color:'var(--text3)',fontSize:13,textAlign:'center',padding:20}}>No data</div>
   const max = Math.max(...data.map(d=>d[dataKey]), 1)
   return (
@@ -53,7 +108,7 @@ function CSSBarChart({ data, dataKey, labelKey, color='#378ADD', maxH=160 }) {
 }
 
 // ── Horizontal bar ────────────────────────────────────────────────────────────
-function HBar({ label, value, max, color='#378ADD', total }) {
+function HBar({ label, value, max, color='#6B8573', total }) {
   const pct = max > 0 ? (value/max)*100 : 0
   const pctOfTotal = total > 0 ? ((value/total)*100).toFixed(0) : 0
   return (
@@ -172,6 +227,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true)
   const [modal,   setModal]   = useState(null)
   const [woFilter,setWoFilter]= useState('all')
+  const [storeCount,setStoreCount]= useState(null)
 
   useEffect(() => { load() }, [])
 
@@ -189,6 +245,9 @@ export default function Dashboard() {
 
       const ppmRes = await supabase.from('ppm_tasks').select('id,title,due_date,status,store_id,stores(name)').order('due_date')
       setPpmTasks(ppmRes.data || [])
+
+      const stRes = await supabase.from('stores').select('id', { count:'exact', head:true })
+      if (typeof stRes.count === 'number') setStoreCount(stRes.count)
 
     } catch(e) {
       // partial data already set above
@@ -234,6 +293,31 @@ export default function Dashboard() {
     return avgH < 24 ? avgH.toFixed(1)+'h' : (avgH/24).toFixed(1)+'d'
   }
 
+  // SLA compliance: jobs created this month (falls back to all jobs when the month is empty)
+  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+  const thisMonth  = wos.filter(w => w.created_at && new Date(w.created_at) >= monthStart)
+  const slaScope   = thisMonth.length ? 'this month' : 'all time'
+  const slaJobs    = (thisMonth.length ? thisMonth : wos).filter(w => slaOnTime(w) !== null)
+  const slaOk      = slaJobs.filter(w => slaOnTime(w)).length
+  const slaPct     = slaJobs.length ? Math.round(slaOk / slaJobs.length * 100) : 100
+
+  // Work orders created per month, last 12 months
+  const months = Array.from({ length:12 }, (_, i) => {
+    const d = new Date(new Date().getFullYear(), new Date().getMonth() - 11 + i, 1)
+    const e = new Date(d.getFullYear(), d.getMonth() + 1, 1)
+    return { key: d.toISOString().slice(0,7), label: d.toLocaleDateString('en-GB',{month:'short'}),
+      count: wos.filter(w => w.created_at && new Date(w.created_at) >= d && new Date(w.created_at) < e).length }
+  })
+
+  // Branches with open jobs past their SLA
+  const attention = Object.values(breached.reduce((acc, w) => {
+    const k = w.store_id || 'none'
+    const a = acc[k] || (acc[k] = { id: w.store_id, name: w.stores?.name?.split('-').pop().trim() || 'Unknown store', count: 0, top: 'P4' })
+    a.count++
+    if ((w.priority || 'P4') < a.top) a.top = w.priority
+    return acc
+  }, {})).sort((a, b) => b.count - a.count || a.top.localeCompare(b.top))
+
   const hour = new Date().getHours()
   const greeting = hour<12?'Good morning':hour<17?'Good afternoon':'Good evening'
 
@@ -247,79 +331,130 @@ export default function Dashboard() {
     <div style={{color:'var(--text)'}}>
 
       {/* Header */}
-      <div style={{marginBottom:28}}>
-        <h2 style={{margin:0,fontSize:24,fontWeight:700}}>{greeting}, {profile?.full_name?.split(' ')[0]} 👋</h2>
-        <p style={{margin:'6px 0 0',color:'var(--text3)',fontSize:14}}>Here's what's happening with your facilities today</p>
+      <div style={{display:'flex',alignItems:'flex-end',justifyContent:'space-between',gap:16,flexWrap:'wrap',marginBottom:24}}>
+        <div>
+          <h1 style={{margin:0,fontSize:40,lineHeight:1.05}}>Dashboard</h1>
+          <p style={{margin:'8px 0 0',color:'var(--text3)',fontSize:14}}>
+            {greeting}, {profile?.full_name?.split(' ')[0] || 'there'} · {new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}{storeCount ? ` · ${storeCount} sites` : ''}
+          </p>
+        </div>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          {[['/work-orders','Work orders',ClipboardList],['/ppm','PPM schedule',CalendarCheck],['/schedule','Dispatch board',Truck]].filter(([to]) => hasModule(to==='/work-orders'?'work-orders':to.slice(1))).map(([to,label,I]) => (
+            <button key={to} onClick={()=>navigate(to)} style={{height:38,display:'flex',alignItems:'center',gap:7,padding:'0 14px',background:'var(--card-bg)',border:'1px solid var(--border)',borderRadius:9,cursor:'pointer',color:'var(--text)',fontSize:13.5,fontWeight:500}}>
+              <I size={16} strokeWidth={1.75} color="var(--gold-text)"/>{label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Stat cards */}
-      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(210px,1fr))',gap:14,marginBottom:28}}>
-        <StatCard label="Total Work Orders" value={wos.length} icon="📋"
-          sub={`Avg resolution: ${avgRes()}`}
-          onClick={()=>setModal('total')}/>
-        <StatCard label="Open" value={open.length} icon="🔓"
-          color="#E65100" bg="#FFF3E0" border="#EF9F2766"
-          sub={`${breached.filter(w=>['open','travelling','arrived'].includes(w.status)).length} SLA breached`}
-          onClick={()=>setModal('open')}/>
-        <StatCard label="In Progress" value={inProgress.length} icon="⚙️"
-          color="#1565C0" bg="#E3F2FD" border="#378ADD66"
-          sub="Currently being worked"
-          onClick={()=>setModal('progress')}/>
-        {hasModule('assets') && <StatCard label="Assets" value={assets.length} icon="🔧"
-          color="#1B5E20" bg="#E8F5E9" border="#1D9E7566"
-          sub={`${catData.length} categories`}
-          onClick={()=>setModal('assets')}/>}
-        <StatCard label="PPM Due (7 days)" value={ppmDue.length} icon="📅"
-          color="#BF360C" bg="#FBE9E7" border="#E24B4A66"
-          sub={ppmOverdue.length>0?`⚠️ ${ppmOverdue.length} overdue`:'All on schedule'}
-          onClick={()=>setModal('ppm')}/>
-        <StatCard label="Closed Today" value={closedToday.length} icon="✅"
-          color="#4A148C" bg="#F3E5F5" border="#9C27B066"
-          sub={`${allClosed.length} total closed`}
-          onClick={()=>setModal('closed')}/>
-      </div>
+      {/* Smart cards */}
+      <div className="fx-bento" style={{marginBottom:16}}>
+        <Card className="fx-span-r2" onClick={()=>setModal('total')} style={{display:'flex',flexDirection:'column',alignItems:'center',textAlign:'center'}}>
+          <div className="fx-cap" style={{alignSelf:'flex-start'}}>SLA compliance · {slaScope}</div>
+          <div style={{margin:'20px 0 8px'}}><Ring pct={slaPct}/></div>
+          <div style={{fontSize:13,color:'var(--text3)'}}>{slaOk} of {slaJobs.length} jobs answered on time</div>
+          <div style={{display:'flex',gap:22,marginTop:20,fontSize:12.5}}>
+            <span><b style={{display:'block',fontSize:20,fontWeight:500,color:'var(--text)'}}>{slaOk}</b><span style={{color:'var(--green)'}}>On time</span></span>
+            <span><b style={{display:'block',fontSize:20,fontWeight:500,color:'var(--text)'}}>{slaJobs.length - slaOk}</b><span style={{color:'var(--red)'}}>Breached</span></span>
+            <span><b style={{display:'block',fontSize:20,fontWeight:500,color:'var(--text)'}}>{avgRes()}</b><span style={{color:'var(--text3)'}}>Avg close</span></span>
+          </div>
+        </Card>
 
-      {/* Quick actions */}
-      <div style={{display:'flex',gap:10,marginBottom:28,flexWrap:'wrap'}}>
-        <button onClick={()=>navigate('/work-orders')} style={{background:'var(--green)',color:'white',border:'none',borderRadius:10,padding:'10px 22px',fontSize:14,cursor:'pointer',fontWeight:600}}>+ New Work Order</button>
-        <button onClick={()=>navigate('/ppm')} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:10,padding:'10px 20px',fontSize:14,cursor:'pointer',color:'var(--text)'}}>+ Schedule PPM</button>
-        <button onClick={()=>navigate('/schedule')} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:10,padding:'10px 20px',fontSize:14,cursor:'pointer',color:'var(--text)'}}>🗺️ Dispatch Board</button>
-        <button onClick={()=>navigate('/analytics')} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:10,padding:'10px 20px',fontSize:14,cursor:'pointer',color:'var(--text)'}}>📊 Full Analytics</button>
+        <Card onClick={()=>setModal('open')}>
+          <div className="fx-cap">Open work orders</div>
+          <div style={{fontSize:40,fontWeight:500,margin:'8px 0 4px',letterSpacing:'-0.01em'}}>{open.length + inProgress.length}</div>
+          {['P1','P2','P3','P4'].map(p => {
+            const n = [...open, ...inProgress].filter(w=>w.priority===p).length
+            const tot = Math.max(1, open.length + inProgress.length)
+            return (
+              <div key={p} style={{display:'flex',alignItems:'center',gap:10,marginTop:8}}>
+                <span style={{width:22,fontSize:12,fontWeight:600,color:'var(--text2)'}}>{p}</span>
+                <div style={{flex:1,height:7,background:'var(--bg3)',borderRadius:4}}><div style={{width:`${n/tot*100}%`,height:'100%',background:P_COLORS[p],borderRadius:4}}/></div>
+                <span style={{width:16,fontSize:12,color:'var(--text3)',textAlign:'right'}}>{n}</span>
+              </div>
+            )
+          })}
+          <div style={{fontSize:12,color:'var(--text3)',marginTop:12}}>{inProgress.length} in progress · {closedToday.length} closed today</div>
+        </Card>
+
+        <Card onClick={()=>setModal(hasModule('assets') ? 'assets' : 'ppm')}>
+          {hasModule('assets') && <>
+            <div className="fx-cap">Assets</div>
+            <div style={{fontSize:40,fontWeight:500,margin:'8px 0 2px',letterSpacing:'-0.01em'}}>{assets.length.toLocaleString('en-US')}</div>
+            <div style={{fontSize:12.5,color:'var(--text3)'}}>{catData.length} categories{storeCount ? ` · ${storeCount} stores` : ''}</div>
+          </>}
+          <div className="fx-cap" style={{marginTop: hasModule('assets') ? 22 : 0}}>PPM due · 7 days</div>
+          <div style={{display:'flex',alignItems:'baseline',gap:8,marginTop:6}}>
+            <span style={{fontSize:28,fontWeight:500}}>{ppmDue.length}</span>
+            <span style={{fontSize:12.5,fontWeight:500,color: ppmOverdue.length ? 'var(--red)' : 'var(--green)'}}>{ppmOverdue.length ? `${ppmOverdue.length} overdue` : 'All on schedule'}</span>
+          </div>
+        </Card>
+
+        <Card className="fx-span-r2">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}>
+            <div className="fx-cap">Branches needing attention</div>
+            {hasModule('schedule') && <button onClick={()=>navigate('/schedule')} style={{background:'none',border:'none',color:'var(--gold-text)',fontSize:12.5,fontWeight:600,cursor:'pointer'}}>View map</button>}
+          </div>
+          <div style={{marginTop:10}}>
+            {attention.length === 0 && (
+              <div style={{display:'flex',alignItems:'center',gap:8,padding:'18px 0',color:'var(--green)',fontSize:13.5,fontWeight:500}}><CircleCheck size={17} strokeWidth={1.75}/>Every branch is on track</div>
+            )}
+            {attention.slice(0,6).map(b => (
+              <div key={b.id} onClick={()=>navigate(b.id ? `/work-orders?store=${b.id}` : '/work-orders')} style={{display:'flex',alignItems:'center',gap:12,padding:'11px 0',borderTop:'1px solid var(--border)',cursor:'pointer'}}>
+                <div style={{width:32,height:32,borderRadius:8,background:'var(--bg3)',color:'var(--gold-text)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Building2 size={16} strokeWidth={1.75}/></div>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{fontWeight:600,fontSize:13.5,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{b.name}</div>
+                  <div style={{fontSize:12,color:'var(--red)'}}>{b.count} breached · {b.top}</div>
+                </div>
+                <ChevronRight size={16} color="var(--text3)"/>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="fx-span-c2">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}>
+            <div className="fx-cap">Work orders per month</div>
+            <span style={{fontSize:12,color:'var(--text3)'}}>Last 12 months</span>
+          </div>
+          <MonthBars months={months}/>
+        </Card>
       </div>
 
       {/* Recent WOs table */}
-      <div style={{background:'var(--surface)',borderRadius:14,border:'1px solid var(--border)',overflow:'hidden'}}>
-        <div style={{padding:'16px 20px',borderBottom:'1px solid var(--border)',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-          <h3 style={{margin:0,fontSize:16,fontWeight:600}}>Recent Work Orders</h3>
-          <button onClick={()=>navigate('/work-orders')} style={{background:'none',border:'none',color:'var(--green)',fontSize:13,cursor:'pointer',fontWeight:600}}>View all →</button>
+      <div style={{background:'var(--card-bg)',borderRadius:14,border:'1px solid var(--border)',overflow:'hidden'}}>
+        <div style={{padding:'16px 20px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+          <h2 style={{margin:0,fontSize:22}}>Recent work orders</h2>
+          <button onClick={()=>navigate('/work-orders')} style={{background:'none',border:'none',color:'var(--gold-text)',fontSize:13,cursor:'pointer',fontWeight:600,display:'flex',alignItems:'center',gap:4}}>View all <ChevronRight size={15}/></button>
         </div>
         <div style={{overflowX:'auto'}}>
-          <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
+          <table style={{width:'100%',borderCollapse:'collapse',fontSize:13.5}}>
             <thead>
               <tr style={{background:'var(--bg)'}}>
-                {['Priority','Title','Store','Status','SLA'].map(h=>(
-                  <th key={h} style={{padding:'10px 16px',textAlign:'left',color:'var(--text3)',fontWeight:600,fontSize:11,letterSpacing:'0.05em',borderBottom:'1px solid var(--border)'}}>{h}</th>
+                {['Report no.','Priority','Title','Store','Status','SLA'].map(h=>(
+                  <th key={h} className="fx-cap" style={{padding:'11px 18px',textAlign:'left',borderTop:'1px solid var(--border)',borderBottom:'1px solid var(--border)',whiteSpace:'nowrap'}}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {wos.slice(0,10).map(wo => {
+              {wos.slice(0,8).map(wo => {
                 const breach = slaBreached(wo)
-                const sc = STATUS_CFG[wo.status]||{bg:'var(--surface)',text:'var(--text3)'}
                 return (
                   <tr key={wo.id} onClick={()=>navigate(`/work-orders/${wo.id}`)} style={{borderBottom:'1px solid var(--border)',cursor:'pointer'}}
-                    onMouseEnter={e=>e.currentTarget.style.background='var(--bg)'}
+                    onMouseEnter={e=>e.currentTarget.style.background='var(--hover-bg)'}
                     onMouseLeave={e=>e.currentTarget.style.background='transparent'}
                   >
-                    <td style={{padding:'12px 16px'}}><span style={{background:P_COLORS[wo.priority]+'22',color:P_COLORS[wo.priority],border:`1px solid ${P_COLORS[wo.priority]}`,borderRadius:20,padding:'2px 10px',fontSize:11,fontWeight:700}}>{wo.priority}</span></td>
-                    <td style={{padding:'12px 16px',color:'var(--text)',fontWeight:500,maxWidth:280,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{wo.title}</td>
-                    <td style={{padding:'12px 16px',color:'var(--text2)',fontSize:12}}>{wo.stores?.name?.split('-').pop().trim()||'—'}</td>
-                    <td style={{padding:'12px 16px'}}><span style={{background:sc.bg,color:sc.text,borderRadius:20,padding:'3px 10px',fontSize:11,fontWeight:600}}>{wo.status?.replace('_',' ')}</span></td>
-                    <td style={{padding:'12px 16px'}}>
-                      {breach
-                        ? <span style={{background:'#E24B4A',color:'white',borderRadius:8,padding:'3px 10px',fontSize:11,fontWeight:600}}>⚠ Breached</span>
-                        : <span style={{background:'#E8F5E9',color:'#1B5E20',borderRadius:8,padding:'3px 10px',fontSize:11}}>✓ On track</span>
-                      }
+                    <td style={{padding:'12px 18px',color:'var(--text3)',whiteSpace:'nowrap',fontVariantNumeric:'tabular-nums'}}>{wo.report_no || `#${String(wo.id).slice(0,6).toUpperCase()}`}</td>
+                    <td style={{padding:'12px 18px'}}><span style={{display:'inline-flex',alignItems:'center',gap:6,border:'1px solid var(--border)',borderRadius:6,padding:'2px 8px',fontSize:12,fontWeight:600,color:'var(--text2)'}}><i style={{width:6,height:6,borderRadius:'50%',background:P_COLORS[wo.priority]||'#999'}}/>{wo.priority}</span></td>
+                    <td style={{padding:'12px 18px',color:'var(--text)',fontWeight:500,maxWidth:340,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{wo.title}</td>
+                    <td style={{padding:'12px 18px',color:'var(--text2)',whiteSpace:'nowrap'}}>{wo.stores?.name?.split('-').pop().trim()||'—'}</td>
+                    <td style={{padding:'12px 18px'}}><span style={{display:'inline-flex',alignItems:'center',gap:6,border:'1px solid var(--border)',borderRadius:6,padding:'2px 8px',fontSize:12,fontWeight:600,color:'var(--text2)',whiteSpace:'nowrap'}}><i style={{width:6,height:6,borderRadius:'50%',background:STATUS_DOT[wo.status]||'#999'}}/>{STATUS_LABEL[wo.status] || wo.status}</span></td>
+                    <td style={{padding:'12px 18px',whiteSpace:'nowrap'}}>
+                      {['closed','completed'].includes(wo.status)
+                        ? <span style={{display:'inline-flex',alignItems:'center',gap:5,color:'var(--text3)',fontSize:12.5,fontWeight:600}}><CircleCheck size={14} strokeWidth={1.75}/>Done</span>
+                        : breach
+                        ? <span style={{display:'inline-flex',alignItems:'center',gap:5,color:'var(--red)',fontSize:12.5,fontWeight:600}}><CircleAlert size={14} strokeWidth={1.75}/>Breached</span>
+                        : <span style={{display:'inline-flex',alignItems:'center',gap:5,color:'var(--green)',fontSize:12.5,fontWeight:600}}><CircleCheck size={14} strokeWidth={1.75}/>On track</span>}
                     </td>
                   </tr>
                 )
@@ -349,20 +484,20 @@ export default function Dashboard() {
           {/* By priority */}
           <div style={{marginBottom:24}}>
             <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:12}}>By priority</div>
-            <CSSBarChart data={byPriorityFiltered(filteredWos)} dataKey="count" labelKey="label" color={['#E24B4A','#EF9F27','#378ADD','#1D9E75']}/>
+            <CSSBarChart data={byPriorityFiltered(filteredWos)} dataKey="count" labelKey="label" color={['#E24B4A','#EF9F27','#6B8573','#16805F']}/>
           </div>
           {/* By status */}
           <div style={{marginBottom:24}}>
             <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:12}}>By status</div>
             {statusData.map(s=>(
-              <HBar key={s.label} label={s.label} value={s.count} max={Math.max(...statusData.map(x=>x.count),1)} total={wos.length} color="#7F77DD"/>
+              <HBar key={s.label} label={s.label} value={s.count} max={Math.max(...statusData.map(x=>x.count),1)} total={wos.length} color="#A9844F"/>
             ))}
           </div>
           {/* By store */}
           <div style={{marginBottom:20}}>
             <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:12}}>By branch (top 8)</div>
             {storeData.map((s,i)=>(
-              <HBar key={i} label={s.label} value={s.count} max={Math.max(...storeData.map(x=>x.count),1)} total={filteredWos.length} color="#378ADD"/>
+              <HBar key={i} label={s.label} value={s.count} max={Math.max(...storeData.map(x=>x.count),1)} total={filteredWos.length} color="#6B8573"/>
             ))}
           </div>
           {/* List */}
@@ -413,19 +548,19 @@ export default function Dashboard() {
       {modal==='progress' && (
         <Modal title="In Progress" subtitle={`${inProgress.length} work orders currently being worked on`} onClose={()=>setModal(null)}>
           <div style={{marginBottom:20}}>
-            <CSSBarChart data={byPriorityFiltered(inProgress)} dataKey="count" labelKey="label" color={['#E24B4A','#EF9F27','#378ADD','#1D9E75']} maxH={140}/>
+            <CSSBarChart data={byPriorityFiltered(inProgress)} dataKey="count" labelKey="label" color={['#E24B4A','#EF9F27','#6B8573','#16805F']} maxH={140}/>
           </div>
           {inProgress.length===0
             ?<div style={{textAlign:'center',color:'var(--text3)',padding:40}}>No work orders in progress right now</div>
             :inProgress.map(wo=>(
               <div key={wo.id} onClick={()=>{setModal(null);navigate(`/work-orders/${wo.id}`)}}
-                style={{display:'flex',alignItems:'center',gap:10,padding:'12px 16px',background:'#E3F2FD',border:'1px solid #378ADD44',borderRadius:10,marginBottom:8,cursor:'pointer'}}>
+                style={{display:'flex',alignItems:'center',gap:10,padding:'12px 16px',background:'#EEF3EF',border:'1px solid #6B857344',borderRadius:10,marginBottom:8,cursor:'pointer'}}>
                 <span style={{background:P_COLORS[wo.priority]+'22',color:P_COLORS[wo.priority],border:`1px solid ${P_COLORS[wo.priority]}`,borderRadius:20,padding:'2px 9px',fontSize:11,fontWeight:700}}>{wo.priority}</span>
                 <div style={{flex:1}}>
                   <div style={{fontWeight:500,fontSize:13}}>{wo.title}</div>
-                  <div style={{fontSize:11,color:'#1565C0'}}>{wo.stores?.name?.split('-').pop().trim()}</div>
+                  <div style={{fontSize:11,color:'#4A6656'}}>{wo.stores?.name?.split('-').pop().trim()}</div>
                 </div>
-                <span style={{fontSize:12,color:'#1565C0',fontWeight:500}}>Open →</span>
+                <span style={{fontSize:12,color:'#4A6656',fontWeight:500}}>Open →</span>
               </div>
             ))
           }
@@ -437,24 +572,24 @@ export default function Dashboard() {
         <Modal title="Assets" subtitle={`${assets.length} registered assets across ${catData.length} categories`} onClose={()=>setModal(null)}>
           <div style={{marginBottom:20}}>
             <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:12}}>By category</div>
-            <CSSBarChart data={catData} dataKey="count" labelKey="label" color="#1D9E75"/>
+            <CSSBarChart data={catData} dataKey="count" labelKey="label" color="#16805F"/>
           </div>
           <div style={{marginBottom:20}}>
             <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:12}}>Breakdown</div>
             {catData.map((c,i)=>(
-              <HBar key={i} label={c.label} value={c.count} max={Math.max(...catData.map(x=>x.count),1)} total={assets.length} color="#1D9E75"/>
+              <HBar key={i} label={c.label} value={c.count} max={Math.max(...catData.map(x=>x.count),1)} total={assets.length} color="#16805F"/>
             ))}
           </div>
           <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:10}}>Asset status</div>
           {['active','inactive','faulty','under_maintenance'].map(s=>{
             const cnt=assets.filter(a=>a.status===s).length
             return cnt>0?(
-              <HBar key={s} label={s.replace('_',' ')} value={cnt} max={assets.length} total={assets.length} color={s==='active'?'#1D9E75':s==='faulty'?'#E24B4A':'#EF9F27'}/>
+              <HBar key={s} label={s.replace('_',' ')} value={cnt} max={assets.length} total={assets.length} color={s==='active'?'#16805F':s==='faulty'?'#E24B4A':'#EF9F27'}/>
             ):null
           })}
           <div style={{marginTop:20,fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:10}}>Assets by branch (top 8)</div>
           {groupBy(assets,a=>a.stores?.name?.split('-').pop().trim()||'Unknown','label').slice(0,8).map((s,i)=>(
-            <HBar key={i} label={s.label} value={s.count} max={Math.max(...groupBy(assets,a=>a.stores?.name?.split('-').pop().trim()||'Unknown','label').map(x=>x.count),1)} total={assets.length} color="#7F77DD"/>
+            <HBar key={i} label={s.label} value={s.count} max={Math.max(...groupBy(assets,a=>a.stores?.name?.split('-').pop().trim()||'Unknown','label').map(x=>x.count),1)} total={assets.length} color="#A9844F"/>
           ))}
         </Modal>
       )}
@@ -463,7 +598,7 @@ export default function Dashboard() {
       {modal==='ppm' && (
         <Modal title="PPM Schedule" subtitle={`${ppmTasks.length} total tasks · ${ppmDue.length} due this week`} onClose={()=>setModal(null)}>
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:12,marginBottom:24}}>
-            {[['Due this week',ppmDue.length,'#EF9F27'],['Overdue',ppmOverdue.length,'#E24B4A'],['Completed',ppmTasks.filter(t=>t.status==='done').length,'#1D9E75']].map(([l,v,c])=>(
+            {[['Due this week',ppmDue.length,'#EF9F27'],['Overdue',ppmOverdue.length,'#E24B4A'],['Completed',ppmTasks.filter(t=>t.status==='done').length,'#16805F']].map(([l,v,c])=>(
               <div key={l} style={{textAlign:'center',padding:16,background:c+'18',border:`1px solid ${c}44`,borderRadius:12}}>
                 <div style={{fontSize:28,fontWeight:700,color:c}}>{v}</div>
                 <div style={{fontSize:12,color:'var(--text3)',marginTop:4}}>{l}</div>
@@ -496,9 +631,9 @@ export default function Dashboard() {
         <Modal title="Closed Work Orders" subtitle={`${allClosed.length} total · ${closedToday.length} today`} onClose={()=>setModal(null)}>
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:12,marginBottom:24}}>
             {[
-              ['Today',closedToday.length,'#1D9E75'],
-              ['This week',allClosed.filter(w=>new Date(w.updated_at)>new Date(Date.now()-7*86400000)).length,'#378ADD'],
-              ['All time',allClosed.length,'#7F77DD'],
+              ['Today',closedToday.length,'#16805F'],
+              ['This week',allClosed.filter(w=>new Date(w.updated_at)>new Date(Date.now()-7*86400000)).length,'#6B8573'],
+              ['All time',allClosed.length,'#A9844F'],
             ].map(([l,v,c])=>(
               <div key={l} style={{textAlign:'center',padding:16,background:c+'18',border:`1px solid ${c}44`,borderRadius:12}}>
                 <div style={{fontSize:28,fontWeight:700,color:c}}>{v}</div>
@@ -508,12 +643,12 @@ export default function Dashboard() {
           </div>
           <div style={{marginBottom:24}}>
             <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:12}}>Closed by priority</div>
-            <CSSBarChart data={byPriorityFiltered(allClosed)} dataKey="count" labelKey="label" color={['#E24B4A','#EF9F27','#378ADD','#1D9E75']}/>
+            <CSSBarChart data={byPriorityFiltered(allClosed)} dataKey="count" labelKey="label" color={['#E24B4A','#EF9F27','#6B8573','#16805F']}/>
           </div>
           <div style={{marginBottom:20}}>
             <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:12}}>Closed by branch</div>
             {groupBy(allClosed,w=>w.stores?.name?.split('-').pop().trim(),'label').slice(0,8).map((s,i)=>(
-              <HBar key={i} label={s.label} value={s.count} max={Math.max(...groupBy(allClosed,w=>w.stores?.name?.split('-').pop().trim(),'label').map(x=>x.count),1)} total={allClosed.length} color="#1D9E75"/>
+              <HBar key={i} label={s.label} value={s.count} max={Math.max(...groupBy(allClosed,w=>w.stores?.name?.split('-').pop().trim(),'label').map(x=>x.count),1)} total={allClosed.length} color="#16805F"/>
             ))}
           </div>
           <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:10}}>Recently closed</div>

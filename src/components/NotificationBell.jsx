@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { Bell } from 'lucide-react'
 
 const hasErr = (e) => e && Object.keys(e).length
 
@@ -102,8 +103,8 @@ export default function NotificationBell() {
   return (
     <div style={{ position:'relative' }}>
       <button onClick={() => setOpen(o => !o)} title="Notifications"
-        style={{ position:'relative', background:'var(--bg3)', border:'1px solid var(--border)', borderRadius:8, padding:'6px 11px', cursor:'pointer', color:'var(--text2)', fontSize:15, lineHeight:1 }}>
-        🔔
+        style={{ position:'relative', width:38, height:38, display:'flex', alignItems:'center', justifyContent:'center', background:'var(--surface)', border:'1px solid var(--border)', borderRadius:9, cursor:'pointer', color:'var(--text2)', lineHeight:1 }}>
+        <Bell size={17} strokeWidth={1.75}/>
         {unread > 0 && (
           <span style={{ position:'absolute', top:-6, right:-6, minWidth:18, height:18, borderRadius:9, background:'var(--red)', color:'white', fontSize:10, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 4px' }}>
             {unread > 99 ? '99+' : unread}

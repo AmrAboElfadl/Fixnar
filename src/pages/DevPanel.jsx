@@ -86,7 +86,7 @@ function StoresTab() {
       <div style={{display:'flex',gap:10,marginBottom:16,alignItems:'center',flexWrap:'wrap'}}>
         <Input placeholder="Search stores…" value={search} onChange={e=>setSearch(e.target.value)} style={{maxWidth:260}}/>
         <Btn onClick={() => setEditing({name:'',address:'',city:'',manager_name:'',phone:'',latitude:'',longitude:''})}>+ Add Store</Btn>
-        {msg && <span style={{fontSize:13,color:msg.startsWith('✅')?'#1D9E75':'#E24B4A'}}>{msg}</span>}
+        {msg && <span style={{fontSize:13,color:msg.startsWith('✅')?'#16805F':'#E24B4A'}}>{msg}</span>}
       </div>
 
       {editing && (
@@ -116,7 +116,7 @@ function StoresTab() {
                 {[s.city, s.manager_name && `👤 ${s.manager_name}`, s.phone && `📞 ${s.phone}`, s.latitude && `📍 ${parseFloat(s.latitude).toFixed(4)}, ${parseFloat(s.longitude).toFixed(4)}`].filter(Boolean).join(' · ')}
               </div>
             </div>
-            <Btn small onClick={()=>setEditing({...s})} color='#378ADD'>Edit</Btn>
+            <Btn small onClick={()=>setEditing({...s})} color='#6B8573'>Edit</Btn>
             <Btn small onClick={()=>del(s.id,s.name)} color='#E24B4A'>Delete</Btn>
           </div>
         ))}
@@ -139,7 +139,7 @@ function UsersTab() {
   const [sqlBox, setSqlBox]  = useState('')
 
   const ROLES = ['admin','technician','operations','vendor']
-  const RC    = { admin:'#E24B4A', technician:'#7F77DD', operations:'#EF9F27', vendor:'#378ADD', viewer:'#9e9e9e' }
+  const RC    = { admin:'#E24B4A', technician:'#A9844F', operations:'#EF9F27', vendor:'#6B8573', viewer:'#9e9e9e' }
 
   useEffect(() => { load() }, [])
   async function load() {
@@ -177,7 +177,7 @@ function UsersTab() {
       <div style={{display:'flex',gap:10,marginBottom:16,alignItems:'center'}}>
         <div style={{fontWeight:600,fontSize:14}}>{users.length} users</div>
         <Btn onClick={()=>setShowNew(true)}>+ New User</Btn>
-        {msg && <span style={{fontSize:13,color:msg.startsWith('✅')?'#1D9E75':'#E24B4A'}}>{msg}</span>}
+        {msg && <span style={{fontSize:13,color:msg.startsWith('✅')?'#16805F':'#E24B4A'}}>{msg}</span>}
       </div>
 
       {showNew && (
@@ -255,7 +255,7 @@ function UsersTab() {
               <div style={{fontSize:11,color:'var(--text3)'}}>{u.email}{u.phone&&` · 📞 ${u.phone}`}</div>
             </div>
             <span style={{background:RC[u.role]+'22',color:RC[u.role],border:`1px solid ${RC[u.role]}`,borderRadius:20,padding:'2px 10px',fontSize:11,fontWeight:600,flexShrink:0}}>{u.role}</span>
-            <Btn small onClick={()=>setEditing({...u})} color='#378ADD'>Edit</Btn>
+            <Btn small onClick={()=>setEditing({...u})} color='#6B8573'>Edit</Btn>
             <Btn small onClick={()=>del(u)} color='#E24B4A'>Delete</Btn>
           </div>
         ))}
@@ -297,8 +297,8 @@ function WorkOrdersTab() {
     load()
   }
 
-  const SC = { open:'#EF9F27', in_progress:'#1D9E75', completed:'#7F77DD', closed:'#9e9e9e', on_hold:'#E24B4A', travelling:'#378ADD', arrived:'#283593' }
-  const PC = { P1:'#E24B4A', P2:'#EF9F27', P3:'#378ADD', P4:'#1D9E75' }
+  const SC = { open:'#EF9F27', in_progress:'#16805F', completed:'#A9844F', closed:'#9e9e9e', on_hold:'#E24B4A', travelling:'#6B8573', arrived:'#5E6B4A' }
+  const PC = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
   const STATUSES = ['open','travelling','arrived','in_progress','on_hold','completed','closed']
 
   const filtered = wos.filter(w =>
@@ -315,9 +315,9 @@ function WorkOrdersTab() {
           <option value="all">All ({wos.length})</option>
           {STATUSES.map(s=><option key={s} value={s}>{s} ({wos.filter(w=>w.status===s).length})</option>)}
         </select>
-        <Btn small onClick={load} color='#378ADD'>↻ Refresh</Btn>
+        <Btn small onClick={load} color='#6B8573'>↻ Refresh</Btn>
         <Btn small onClick={clearAll} color='#E24B4A'>🗑️ Clear All</Btn>
-        {msg && <span style={{fontSize:12,color:msg.startsWith('✅')?'#1D9E75':'#E24B4A'}}>{msg}</span>}
+        {msg && <span style={{fontSize:12,color:msg.startsWith('✅')?'#16805F':'#E24B4A'}}>{msg}</span>}
       </div>
 
       <div style={{display:'grid',gap:5}}>
@@ -474,10 +474,10 @@ function SettingsTab() {
   }
 
   const STAT_ITEMS = [
-    ['Stores',        'stores',  '#1D9E75'],
-    ['Users',         'users',   '#7F77DD'],
+    ['Stores',        'stores',  '#16805F'],
+    ['Users',         'users',   '#A9844F'],
     ['Work Orders',   'wos',     '#EF9F27'],
-    ['PPM Tasks',     'ppm',     '#378ADD'],
+    ['PPM Tasks',     'ppm',     '#6B8573'],
     ['Assets',        'assets',  '#9e9e9e'],
     ['GPS Pings',     'locs',    '#E24B4A'],
   ]
@@ -501,10 +501,10 @@ function SettingsTab() {
       <h3 style={{margin:'0 0 14px',fontSize:15}}>🔗 Quick Links</h3>
       <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:28}}>
         {[
-          ['🟢 Supabase Dashboard', 'https://supabase.com/dashboard',        '#1D9E75'],
+          ['🟢 Supabase Dashboard', 'https://supabase.com/dashboard',        '#16805F'],
           ['⚫ GitHub Repository',   'https://github.com/AmrAboElfadl/Fixnar','#24292e'],
           ['🔺 Vercel Dashboard',   'https://vercel.com/dashboard',           '#000'],
-          ['🌐 Live Site',           'https://fixnar.vercel.app',              '#7F77DD'],
+          ['🌐 Live Site',           'https://fixnar.vercel.app',              '#A9844F'],
         ].map(([label,url,bg])=>(
           <a key={label} href={url} target="_blank" rel="noreferrer"
             style={{background:bg,color:'white',borderRadius:10,padding:'14px 16px',textDecoration:'none',fontWeight:600,fontSize:13,display:'block'}}>
@@ -607,7 +607,7 @@ export default function DevPanel() {
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:24,flexWrap:'wrap',gap:12}}>
         <div>
           <h1 style={{margin:0,fontSize:24,fontWeight:700}}>
-            <span style={{background:'linear-gradient(135deg,#7F77DD,#1D9E75)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent'}}>
+            <span style={{background:'linear-gradient(135deg,#A9844F,#16805F)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent'}}>
               ⚡ Developer Panel
             </span>
           </h1>

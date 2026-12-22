@@ -140,7 +140,7 @@ export default function Login() {
   }
 
   const s = {
-    wrap:  { minHeight:'100vh', background:'#0d1117', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:"'DM Sans', sans-serif" },
+    wrap:  { minHeight:'100vh', background:'#0d1117', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:"'Inter Variable', 'Inter', sans-serif" },
     box:   { background:'#161b22', border:'1px solid #30363d', borderRadius:16, padding:32 },
     err:   { background:'#2d1b1b', border:'1px solid #f85149', borderRadius:8, padding:'10px 14px', marginBottom:16, color:'#f85149', fontSize:13, lineHeight:1.5 },
     ok:    { background:'#1d2f26', border:'1px solid var(--green)', borderRadius:8, padding:'14px 16px', marginBottom:16, color:'var(--green)', fontSize:13, lineHeight:1.6 },
@@ -170,7 +170,6 @@ export default function Login() {
 
   return (
     <div style={s.wrap}>
-      <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
       <div style={{ width:'100%', maxWidth:400, padding:'0 24px' }}>
 
         {/* Logo */}
@@ -250,7 +249,7 @@ export default function Login() {
                     </div>
                   )}
                   <button type="submit" disabled={resetLoading || lockoutRemaining > 0}
-                    style={{ ...s.btn, background: resetLoading || lockoutRemaining > 0 ? '#155740':'#1D9E75', cursor: resetLoading || lockoutRemaining > 0 ? 'not-allowed':'pointer', marginBottom:16 }}>
+                    style={{ ...s.btn, background: resetLoading || lockoutRemaining > 0 ? '#0E4A38':'#16805F', cursor: resetLoading || lockoutRemaining > 0 ? 'not-allowed':'pointer', marginBottom:16 }}>
                     {resetLoading ? 'Sending...' : lockoutRemaining > 0 ? `Locked — wait ${lockoutRemaining} min` : 'Send reset link'}
                   </button>
                   <div style={{ textAlign:'center' }}>
@@ -308,7 +307,7 @@ export default function Login() {
                 </div>
 
                 <button type="submit" disabled={loading}
-                  style={{ ...s.btn, background: loading ? '#155740':'#1D9E75', cursor: loading ? 'not-allowed':'pointer' }}>
+                  style={{ ...s.btn, background: loading ? '#0E4A38':'#16805F', cursor: loading ? 'not-allowed':'pointer' }}>
                   {loading ? 'Signing in...' : 'Sign in'}
                 </button>
               </form>

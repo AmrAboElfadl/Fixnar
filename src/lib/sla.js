@@ -11,8 +11,8 @@ export const OFF_DAYS = [0]
 export const SLA_CONFIG = {
   P1: { hours: 4,                    label: 'P1 — Critical',  color: '#E24B4A' },
   P2: { hours: 8,                    label: 'P2 — High',      color: '#EF9F27' },
-  P3: { hours: 12,                   label: 'P3 — Medium',    color: '#378ADD' },
-  P4: { hours: 7 * WORK_HOURS_PER_DAY, label: 'P4 — Low',    color: '#1D9E75' },
+  P3: { hours: 12,                   label: 'P3 — Medium',    color: '#6B8573' },
+  P4: { hours: 7 * WORK_HOURS_PER_DAY, label: 'P4 — Low',    color: '#16805F' },
 }
 
 // All working-hours maths runs on Dubai wall-clock time, whatever time zone the

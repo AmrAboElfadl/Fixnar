@@ -37,13 +37,13 @@ function ProtectedRoute({ children, roles }) {
   const location = useLocation()
   if (loading || (user && !profile && !profileError)) return (
     <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', alignItems:'center', justifyContent:'center' }}>
-      <div style={{ color:'var(--green)', fontSize:14, fontFamily:"'DM Sans', sans-serif" }}>Loading {BRAND.name}...</div>
+      <div style={{ color:'var(--green)', fontSize:14, fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>Loading {BRAND.name}...</div>
     </div>
   )
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }}/>
   if (!hasModule(moduleOfPath(location.pathname))) return <Navigate to="/" replace/>
   if (!profile) return (
-    <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', alignItems:'center', justifyContent:'center', padding:20, fontFamily:"'DM Sans', sans-serif" }}>
+    <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', alignItems:'center', justifyContent:'center', padding:20, fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
       <div style={{ background:'var(--surface)', border:'1px solid var(--border)', borderRadius:14, padding:28, maxWidth:420, textAlign:'center', color:'var(--text)' }}>
         <div style={{ fontSize:40, marginBottom:10 }}>🔒</div>
         <h3 style={{ margin:'0 0 8px' }}>No access yet</h3>
@@ -72,8 +72,7 @@ function AppLayout({ children }) {
 
   return (
     <div className="fx-shell" style={{ display:'flex', minHeight:'100vh', background:'var(--bg)', position:'relative' }}>
-      <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
-      <TopBar onMenuToggle={() => setOpen(o => !o)} pinned={pinned} onPin={togglePin}/>
+      <TopBar onMenuToggle={() => setOpen(o => !o)} pinned={pinned} sidebarW={sidebarW}/>
 
       {/* Overlay when sidebar open but not pinned */}
       {open && !pinned && (
@@ -86,7 +85,7 @@ function AppLayout({ children }) {
         position:'fixed', top:0,
         left: sidebarVisible ? 0 : -sidebarW,
         width: sidebarW, height:'100vh',
-        zIndex:200, transition:'left 0.25s ease',
+        zIndex: pinned ? 200 : 450, transition:'left 0.25s ease',
         boxShadow: !pinned && open ? '4px 0 20px rgba(0,0,0,0.15)' : 'none',
       }}>
         <Sidebar open={sidebarVisible} onClose={() => setOpen(false)} pinned={pinned} onPin={togglePin}/>
@@ -96,7 +95,7 @@ function AppLayout({ children }) {
         flex:1,
         marginLeft: pinned ? sidebarW : 0,
         padding:'32px 32px',
-        paddingTop:'80px',
+        paddingTop:'92px',
         minWidth:0,
         overflowX:'auto',
         color:'var(--text)',
@@ -133,7 +132,7 @@ function AssetScanRoute({ page }) {
   const id = decodeURIComponent(pathname.split('/')[2] || '')
   if (loading || (user && !profile && !profileError)) return (
     <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', alignItems:'center', justifyContent:'center' }}>
-      <div style={{ color:'var(--green)', fontSize:14, fontFamily:"'DM Sans', sans-serif" }}>Loading {BRAND.name}...</div>
+      <div style={{ color:'var(--green)', fontSize:14, fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>Loading {BRAND.name}...</div>
     </div>
   )
   if (user && profile && INTERNAL.includes(profile.role) && hasModule('assets')) return page(<AssetScan/>, INTERNAL)
