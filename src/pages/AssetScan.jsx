@@ -55,7 +55,7 @@ export default function AssetScan() {
   return (
     <div style={{ maxWidth:640, margin:'0 auto', color:'var(--text)' }}>
       <div style={{ ...card, marginBottom:12 }}>
-        <div style={{ fontSize:11, fontWeight:700, color:'var(--green)', letterSpacing:'.05em' }}>📱 SCANNED ASSET</div>
+        <div style={{ fontSize:11, fontWeight:700, color:'var(--green)', letterSpacing:'.05em' }}>SCANNED ASSET</div>
         {photoUrl && <img src={photoUrl} alt={asset.name} style={{ width:'100%', maxHeight:280, objectFit:'cover', borderRadius:10, margin:'10px 0 6px', display:'block' }}/>}
         <h2 style={{ margin:'4px 0 2px', fontSize:20 }}>{asset.name}</h2>
         <div style={{ fontSize:13, color:'var(--text2)' }}>{asset.stores?.name}{asset.location ? ` · ${asset.location}` : ''}</div>
@@ -71,7 +71,7 @@ export default function AssetScan() {
       {canReport && (
         <button onClick={() => navigate(`/work-orders?new=1&asset_id=${asset.id}&store_id=${asset.store_id}`)}
           style={{ width:'100%', padding:'14px', background:'var(--red)', color:'white', border:'none', borderRadius:12, fontSize:16, fontWeight:700, cursor:'pointer', marginBottom:12 }}>
-          ⚠️ Report a fault on this machine
+          Report a fault on this machine
         </button>
       )}
 

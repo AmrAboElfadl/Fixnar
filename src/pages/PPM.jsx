@@ -97,7 +97,7 @@ export default function PPM() {
       : await supabase.from('ppm_tasks').insert({ ...row, status:'pending' })
     setSaving(false)
     if (hasErr(res.error)) return flash(res.error.message, 'error')
-    flash(form.id ? '✅ Plan updated' : '✅ PPM plan created')
+    flash(form.id ? 'Plan updated' : 'PPM plan created')
     setForm(null); fetchAll()
   }
 
@@ -119,7 +119,7 @@ export default function PPM() {
     const { data, error } = await supabase.rpc('run_ppm_generator')
     setSaving(false)
     if (hasErr(error)) return flash(error.message, 'error')
-    flash(data > 0 ? `✅ ${data} PPM work order${data > 1 ? 's' : ''} created` : 'Nothing due yet — no work orders needed')
+    flash(data > 0 ? `${data} PPM work order${data > 1 ? 's' : ''} created` : 'Nothing due yet — no work orders needed')
     fetchAll()
   }
 
@@ -148,14 +148,14 @@ export default function PPM() {
     <div style={{ color:'var(--text)' }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:20, flexWrap:'wrap', gap:12 }}>
         <div>
-          <h2 style={{ fontSize:22, fontWeight:700, margin:0 }}>PPM Plans</h2>
+          <h2 style={{ fontSize:34, fontWeight:600, margin:0 }}>PPM Plans</h2>
           <p style={{ color:'var(--text3)', fontSize:13, margin:'4px 0 0' }}>
             Planned preventive maintenance. Work orders are created automatically every morning before each due date.
           </p>
         </div>
         {canEdit && (
           <div style={{ display:'flex', gap:8 }}>
-            <button onClick={generateNow} disabled={saving} style={btn}>⚙️ Create due work orders now</button>
+            <button onClick={generateNow} disabled={saving} style={btn}>Create due work orders now</button>
             <button onClick={openNew} style={primary}>+ New PPM plan</button>
           </div>
         )}

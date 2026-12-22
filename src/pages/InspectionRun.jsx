@@ -60,7 +60,7 @@ function ItemRow({ it, si, ii, editable, onPatch, onPhotos, onRemovePhoto, urls,
             placeholder="Reading e.g. 4 °C" style={{ ...inp, flex: '1 1 110px' }}/>
           {editable && (
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--blue-bg)', border: '1px solid var(--blue)', borderRadius: 8, padding: '8px 12px', cursor: 'pointer', color: 'var(--blue)', fontSize: 13, whiteSpace: 'nowrap' }}>
-              {uploading ? 'Uploading…' : '📷 Photo'}
+              {uploading ? 'Uploading…' : 'Photo'}
               <input type="file" accept="image/*" capture="environment" multiple aria-label="Take photo" disabled={uploading}
                 onChange={e => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) onPhotos(f) }} style={{ display: 'none' }}/>
             </label>
@@ -270,7 +270,7 @@ export default function InspectionRun() {
           <div style={{ fontSize: 11, color: 'var(--text3)' }}>{t.grade ? 'Grade ' + t.grade : 'Score'}</div>
         </div>
         <div style={{ fontSize: 12, color: 'var(--text2)', minWidth: 120 }}>
-          <div>✓ {t.pass} passed · ✗ {t.fail} failed</div><div>N/A {t.na} · 📷 {t.photos}</div>
+          <div>✓ {t.pass} passed · ✗ {t.fail} failed</div><div>N/A {t.na} · {t.photos}</div>
           {insp.status === 'draft' && <div style={{ color: 'var(--text3)' }}>{answered} / {t.total} answered {saveState && `· ${saveState}`}</div>}
         </div>
       </div>
@@ -339,7 +339,7 @@ export default function InspectionRun() {
         <div style={card} data-actions>
           <div style={{ fontWeight: 700, marginBottom: 4 }}>Failed items ({fails.length})</div>
           <div style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 8 }}>Create a work order only for the items that need one.</div>
-          {!fails.length && <div style={{ color: 'var(--text3)', fontSize: 13 }}>Nothing failed. 👍</div>}
+          {!fails.length && <div style={{ color: 'var(--text3)', fontSize: 13 }}>Nothing failed. </div>}
           {fails.map(({ s, it, si, ii }) => {
             const ref = itemRef(id, si, ii), wo = links[ref]
             return (

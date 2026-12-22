@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { Pencil } from 'lucide-react'
 
 // Documents & files for one store: photos, PDFs, drawings, licences, contracts — any file type.
 // Files go to the private "attachments" bucket under store/<store_id>/…; links are signed (10 min).
@@ -12,7 +13,7 @@ const daysTo = (d) => Math.round((new Date(d + 'T00:00:00') - new Date(today() +
 const fmtSize = (b) => !b ? '' : b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`
 const fmtDate = (d) => d ? new Date(d.length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : ''
 const isImage = (m, n) => (m || '').startsWith('image/') || /\.(jpe?g|png|gif|webp|heic)$/i.test(n || '')
-const icon = (m, n) => isImage(m, n) ? '🖼' : /pdf/i.test(m || n) ? '📕' : /sheet|excel|csv|xls/i.test(m || n) ? '📗' : /word|doc/i.test(m || n) ? '📘' : /dwg|dxf|cad/i.test(n || '') ? '📐' : /zip|rar|7z/i.test(n || '') ? '🗜' : /video|mp4|mov/i.test(m || n) ? '🎬' : '📄'
+const icon = (m, n) => isImage(m, n) ? '' : /pdf/i.test(m || n) ? '' : /sheet|excel|csv|xls/i.test(m || n) ? '' : /word|doc/i.test(m || n) ? '' : /dwg|dxf|cad/i.test(n || '') ? '' : /zip|rar|7z/i.test(n || '') ? '' : /video|mp4|mov/i.test(m || n) ? '' : ''
 
 const INP = { background: 'var(--input-bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 13, width: '100%', boxSizing: 'border-box' }
 const BTN = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 12px', fontSize: 13, cursor: 'pointer', color: 'var(--text)' }
@@ -64,7 +65,7 @@ function DocRow({ d, canManage, onOpen, onDelete, onSave }) {
         <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
           <button onClick={() => onOpen(d)} title="Open" style={{ ...BTN, padding: '5px 8px' }}>↗</button>
           <button onClick={() => onOpen(d, true)} title="Download" style={{ ...BTN, padding: '5px 8px' }}>⬇</button>
-          {canManage && <button onClick={() => setEdit(true)} title="Edit" style={{ ...BTN, padding: '5px 8px' }}>✏️</button>}
+          {canManage && <button onClick={() => setEdit(true)} title="Edit" style={{ ...BTN, padding: '5px 8px' }}><Pencil size={16} strokeWidth={1.75}/></button>}
           {canManage && <button onClick={() => onDelete(d)} title="Delete" style={{ ...BTN, padding: '5px 8px', color: 'var(--red)' }}>✕</button>}
         </div>
       )}
@@ -122,7 +123,7 @@ export default function StoreDocuments({ store, canManage, onCount }) {
       ok++
     }
     setBusy('')
-    if (ok) { setMsg({ type: 'ok', text: `✅ ${ok} file${ok > 1 ? 's' : ''} uploaded.` }); setUpNotes(''); setUpExpiry('') }
+    if (ok) { setMsg({ type: 'ok', text: `${ok} file${ok > 1 ? 's' : ''} uploaded.` }); setUpNotes(''); setUpExpiry('') }
     load()
   }
 
@@ -159,8 +160,8 @@ export default function StoreDocuments({ store, canManage, onCount }) {
           <input value={upNotes} onChange={e => setUpNotes(e.target.value)} placeholder="Note (optional)" style={{ ...INP, gridColumn: '1 / -1' }}/>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button onClick={() => fileRef.current?.click()} disabled={!!busy} style={PRIMARY}>📎 Choose files</button>
-          <button onClick={() => camRef.current?.click()} disabled={!!busy} style={BTN}>📷 Take photo</button>
+          <button onClick={() => fileRef.current?.click()} disabled={!!busy} style={PRIMARY}>Choose files</button>
+          <button onClick={() => camRef.current?.click()} disabled={!!busy} style={BTN}>Take photo</button>
           <input ref={fileRef} type="file" multiple onChange={upload} style={{ display: 'none' }} data-testid="doc-files"/>
           <input ref={camRef} type="file" accept="image/*" capture="environment" onChange={upload} style={{ display: 'none' }}/>
           {busy && <span style={{ fontSize: 12, color: 'var(--blue)' }}>{busy}</span>}
@@ -171,7 +172,7 @@ export default function StoreDocuments({ store, canManage, onCount }) {
       {msg && <div style={{ padding: '8px 12px', borderRadius: 10, marginBottom: 10, fontSize: 13, background: msg.type === 'ok' ? 'var(--green-bg)' : 'var(--red-bg)', color: msg.type === 'ok' ? 'var(--green)' : 'var(--red)' }}>{msg.text}</div>}
 
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
-        {[['all', `All (${docs.length})`], ...(expiring ? [['expiring', `⚠️ Expiring / expired (${expiring})`]] : []), ...cats.map(c => [c, `${c} (${docs.filter(d => d.category === c).length})`])].map(([k, l]) => (
+        {[['all', `All (${docs.length})`], ...(expiring ? [['expiring', `Expiring / expired (${expiring})`]] : []), ...cats.map(c => [c, `${c} (${docs.filter(d => d.category === c).length})`])].map(([k, l]) => (
           <button key={k} onClick={() => setCat(k)} style={{ ...BTN, padding: '4px 10px', fontSize: 12, ...(cat === k ? { background: 'var(--green)', color: 'white', borderColor: 'var(--green)' } : {}) }}>{l}</button>
         ))}
       </div>

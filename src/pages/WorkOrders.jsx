@@ -4,71 +4,73 @@ import { useAuth } from '../context/AuthContext'
 import SLABadge from '../components/SLABadge'
 import { useLive } from '../lib/useLive'
 import { useSearchParams, useNavigate } from 'react-router-dom'
+import { PageHeader, Btn, StatTiles, Pill, P_DOT, TH } from '../components/lux'
+import { Download, Plus, Search, SlidersHorizontal, X, ClipboardList } from 'lucide-react'
 
 const STATUSES = ['open','travelling','arrived','in_progress','on_hold','completed','closed']
-const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
+const P_COLORS = { P1:'#C2302F', P2:'#C98A1B', P3:'#6B8573', P4:'#16805F' }
 const STATUS_LABELS = {
   open:'Open', travelling:'On the Way', arrived:'Arrived',
   in_progress:'In Progress', on_hold:'On Hold', completed:'Completed', closed:'Closed'
 }
 const PRIORITY_COLORS = {
-  P1:{ bg:'#fdeaea', text:'#E24B4A' },
-  P2:{ bg:'#FFF3E0', text:'#EF9F27' },
+  P1:{ bg:'#FBEAE8', text:'#C2302F' },
+  P2:{ bg:'#FBF2E2', text:'#C98A1B' },
   P3:{ bg:'#EEF3EF', text:'#6B8573' },
-  P4:{ bg:'#E8F5E9', text:'#16805F' },
+  P4:{ bg:'#E8F0EB', text:'#16805F' },
 }
 
 // ── CATEGORIES (embedded) ──
 const CATEGORIES = {
-  'HVAC': { icon:'❄️', subcategories: {
+  'HVAC': { icon:'', subcategories: {
     'Air Conditioning': { faults:[{name:'Not Cooling',priority:'P2'},{name:'Water Leaking',priority:'P2'},{name:'Strange Noise',priority:'P3'},{name:'Unit Not Starting',priority:'P1'},{name:'Filter Clogged',priority:'P3'},{name:'Remote Not Working',priority:'P4'}]},
     'Exhaust System':   { faults:[{name:'Fan Not Working',priority:'P1'},{name:'Excessive Noise',priority:'P2'},{name:'Weak Airflow',priority:'P2'},{name:'Motor Fault',priority:'P1'},{name:'Belt Broken',priority:'P2'}]},
     'Ventilation':      { faults:[{name:'Duct Blocked',priority:'P2'},{name:'Damper Stuck',priority:'P3'},{name:'Grille Damaged',priority:'P4'}]},
   }},
-  'Plumbing': { icon:'🔧', subcategories: {
+  'Plumbing': { icon:'', subcategories: {
     'Drainage':     { faults:[{name:'Drain Blocked',priority:'P1'},{name:'Slow Drainage',priority:'P2'},{name:'Bad Odor',priority:'P2'},{name:'Grease Trap Full',priority:'P1'},{name:'Overflow',priority:'P1'}]},
     'Water Supply': { faults:[{name:'No Water',priority:'P1'},{name:'Low Pressure',priority:'P2'},{name:'Pipe Leaking',priority:'P1'},{name:'Tap Dripping',priority:'P4'}]},
     'Grease Trap':  { faults:[{name:'Needs Cleaning',priority:'P2'},{name:'Overflow',priority:'P1'},{name:'Bad Odor',priority:'P2'}]},
   }},
-  'Electrical': { icon:'⚡', subcategories: {
+  'Electrical': { icon:'', subcategories: {
     'Lighting':   { faults:[{name:'Light Not Working',priority:'P3'},{name:'Flickering',priority:'P3'},{name:'Bulb Replacement',priority:'P4'},{name:'Emergency Light Fault',priority:'P1'}]},
     'Power':      { faults:[{name:'No Power',priority:'P1'},{name:'Tripping Breaker',priority:'P1'},{name:'Socket Not Working',priority:'P3'},{name:'Voltage Fluctuation',priority:'P2'}]},
     'Generator':  { faults:[{name:'Not Starting',priority:'P1'},{name:'Low Fuel',priority:'P2'},{name:'Overheating',priority:'P1'},{name:'Service Due',priority:'P3'}]},
   }},
-  'Kitchen Equipment': { icon:'🍳', subcategories: {
+  'Kitchen Equipment': { icon:'', subcategories: {
     'Cooking Equipment': { faults:[{name:'Not Heating',priority:'P1'},{name:'Gas Leak',priority:'P1'},{name:'Temperature Issue',priority:'P2'},{name:'Ignition Fault',priority:'P2'}]},
     'Refrigeration':     { faults:[{name:'Not Cooling',priority:'P1'},{name:'Temperature High',priority:'P1'},{name:'Door Seal Broken',priority:'P3'},{name:'Ice Build Up',priority:'P2'},{name:'Compressor Noise',priority:'P2'}]},
     'Dishwasher':        { faults:[{name:'Not Starting',priority:'P2'},{name:'Not Draining',priority:'P2'},{name:'Water Leaking',priority:'P1'},{name:'Poor Cleaning',priority:'P3'}]},
   }},
-  'Fire & Safety': { icon:'🔥', subcategories: {
+  'Fire & Safety': { icon:'', subcategories: {
     'Fire Suppression': { faults:[{name:'System Fault',priority:'P1'},{name:'Nozzle Blocked',priority:'P1'},{name:'Pressure Low',priority:'P1'},{name:'Service Due',priority:'P2'}]},
     'Fire Alarm':       { faults:[{name:'False Alarm',priority:'P2'},{name:'Detector Fault',priority:'P1'},{name:'Panel Error',priority:'P1'},{name:'Battery Low',priority:'P2'}]},
     'Emergency Exit':   { faults:[{name:'Door Blocked',priority:'P1'},{name:'Sign Not Lit',priority:'P2'},{name:'Lock Fault',priority:'P1'}]},
   }},
-  'Civil & Structure': { icon:'🏗️', subcategories: {
+  'Civil & Structure': { icon:'', subcategories: {
     'Flooring':        { faults:[{name:'Tile Broken',priority:'P3'},{name:'Floor Slippery',priority:'P2'},{name:'Water Seepage',priority:'P2'}]},
     'Walls & Ceiling': { faults:[{name:'Paint Peeling',priority:'P4'},{name:'Crack in Wall',priority:'P3'},{name:'Ceiling Damaged',priority:'P2'},{name:'Water Stain',priority:'P3'}]},
     'Doors & Windows': { faults:[{name:'Door Not Closing',priority:'P3'},{name:'Lock Broken',priority:'P2'},{name:'Glass Cracked',priority:'P3'},{name:'Hinge Broken',priority:'P3'}]},
   }},
-  'Pest Control': { icon:'🐛', subcategories: {
+  'Pest Control': { icon:'', subcategories: {
     'Infestation': { faults:[{name:'Cockroach Sighting',priority:'P1'},{name:'Rodent Activity',priority:'P1'},{name:'Fly Infestation',priority:'P2'},{name:'Ant Infestation',priority:'P3'}]},
     'Preventive':  { faults:[{name:'Scheduled Treatment',priority:'P3'},{name:'Bait Station Check',priority:'P4'}]},
   }},
-  'LPG & Gas': { icon:'⛽', subcategories: {
+  'LPG & Gas': { icon:'', subcategories: {
     'Gas System': { faults:[{name:'Gas Leak',priority:'P1'},{name:'Low Pressure',priority:'P1'},{name:'Valve Fault',priority:'P1'},{name:'Meter Issue',priority:'P2'},{name:'Service Due',priority:'P3'}]},
   }},
 }
 
 // Category icon map for display
 const CAT_ICONS = {
-  'HVAC':'❄️','Plumbing':'🔧','Electrical':'⚡','Kitchen Equipment':'🍳',
-  'Fire & Safety':'🔥','Civil & Structure':'🏗️','Pest Control':'🐛','LPG & Gas':'⛽',
-  'Exhaust-System':'💨','Refrigeration':'🧊','Equipment':'⚙️','Fixture':'🪑',
-  'Fire-Safety':'🔥','General-Building':'🏢','Pest-Control':'🐛','default':'🔩',
+  'HVAC':'','Plumbing':'','Electrical':'','Kitchen Equipment':'',
+  'Fire & Safety':'','Civil & Structure':'','Pest Control':'','LPG & Gas':'',
+  'Exhaust-System':'','Refrigeration':'','Equipment':'','Fixture':'',
+  'Fire-Safety':'','General-Building':'','Pest-Control':'','default':'',
 }
 
 function getCatIcon(cat) {
-  if (!cat) return '🔩'
+  if (!cat) return ''
   return CAT_ICONS[cat] || CAT_ICONS['default']
 }
 
@@ -427,69 +429,42 @@ export default function WorkOrders() {
     <div style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
 
       {/* ── HEADER ── */}
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:20 }}>
-        <div>
-          <h1 style={{ color:'var(--text)', fontSize:22, fontWeight:600, margin:0 }}>{isVendor ? 'My Jobs' : 'Work Orders'}</h1>
-          <p style={{ color:'var(--text3)', fontSize:13, margin:'4px 0 0' }}>
-            {filtered.length} of {wos.length} shown {activeFilters > 0 && `· ${activeFilters} filter${activeFilters>1?'s':''} active`}
-          </p>
-        </div>
-        <div style={{ display:'flex', gap:8 }}>
-          <button onClick={() => exportToExcel(filtered)}
-            style={{ background:'var(--green-bg)', color:'var(--green)', border:'1px solid var(--green)', borderRadius:8, padding:'9px 16px', fontSize:13, fontWeight:500, cursor:'pointer', display:'flex', alignItems:'center', gap:6 }}>
-            📥 Export Excel
-          </button>
-          {!isVendor && (
-          <button onClick={() => setShowForm(true)}
-            style={{ background:'var(--green)', color:'white', border:'none', borderRadius:8, padding:'9px 18px', fontSize:13, fontWeight:500, cursor:'pointer' }}>
-            + New Work Order
-          </button>
-          )}
-        </div>
-      </div>
+      <PageHeader title={isVendor ? 'My Jobs' : 'Work Orders'}
+        subtitle={<>{filtered.length} of {wos.length} shown{activeFilters > 0 && ` · ${activeFilters} filter${activeFilters>1?'s':''} active`}</>}>
+        <Btn icon={Download} onClick={() => exportToExcel(filtered)}>Export Excel</Btn>
+        {!isVendor && <Btn kind="primary" icon={Plus} onClick={() => setShowForm(true)}>New work order</Btn>}
+      </PageHeader>
 
       {/* ── SUMMARY CARDS ── */}
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(100px, 1fr))', gap:8, marginBottom:20 }}>
-        {[
-          { label:'Total',       value: counts.total,      color:'var(--text)',  bg:'var(--card-bg)',  filter:'all',         filterKey:'status' },
-          { label:'Open',        value: counts.open,       color:'var(--amber)', bg:'var(--amber-bg)', filter:'open',        filterKey:'status' },
-          { label:'In Progress', value: counts.inProgress, color:'var(--blue)',  bg:'var(--blue-bg)',  filter:'in_progress', filterKey:'status' },
-          { label:'On Hold',     value: counts.onHold,     color:'#E24B4A',      bg:'#fdeaea',         filter:'on_hold',     filterKey:'status' },
-          { label:'Completed',   value: counts.completed,  color:'var(--green)', bg:'var(--green-bg)', filter:'completed',   filterKey:'status' },
-          { label:'Assigned',    value: counts.assigned,   color:'#A9844F',      bg:'#F7F1E6',         filter:null,          filterKey:null },
-          { label:'Unassigned',  value: wos.length - counts.assigned, color:'var(--text3)', bg:'var(--bg3)', filter:'unassigned', filterKey:'tech' },
-        ].map(c => (
-          <div key={c.label}
-            onClick={() => {
-              if (!c.filterKey) return
-              if (c.filterKey === 'status') setFilterStatus(f => f === c.filter ? 'all' : c.filter)
-              if (c.filterKey === 'tech') setFilterTech(f => f === c.filter ? 'all' : c.filter)
-            }}
-            style={{ background: c.bg, border:`1px solid ${c.color}33`, borderRadius:10, padding:'12px 10px', cursor: c.filterKey ? 'pointer' : 'default', transition:'transform 0.1s', textAlign:'center' }}
-            onMouseEnter={e => { if(c.filterKey) e.currentTarget.style.transform='translateY(-2px)' }}
-            onMouseLeave={e => e.currentTarget.style.transform='none'}>
-            <div style={{ color: c.color, fontSize:22, fontWeight:700 }}>{c.value}</div>
-            <div style={{ color: c.color, fontSize:11, fontWeight:500, opacity:0.8 }}>{c.label}</div>
-          </div>
-        ))}
-      </div>
+      <StatTiles min={120} items={[
+        { label:'Total',       value: counts.total,      active: filterStatus==='all' && filterTech==='all', onClick: () => { setFilterStatus('all'); setFilterTech('all') } },
+        { label:'Open',        value: counts.open,       dot:'#C98A1B', active: filterStatus==='open',        onClick: () => setFilterStatus(f => f === 'open' ? 'all' : 'open') },
+        { label:'In progress', value: counts.inProgress, dot:'#16805F', active: filterStatus==='in_progress', onClick: () => setFilterStatus(f => f === 'in_progress' ? 'all' : 'in_progress') },
+        { label:'On hold',     value: counts.onHold,     dot:'#C2302F', active: filterStatus==='on_hold',     onClick: () => setFilterStatus(f => f === 'on_hold' ? 'all' : 'on_hold') },
+        { label:'Completed',   value: counts.completed,  dot:'#9A9488', active: filterStatus==='completed',   onClick: () => setFilterStatus(f => f === 'completed' ? 'all' : 'completed') },
+        { label:'Assigned',    value: counts.assigned,   dot:'#C5A572' },
+        { label:'Unassigned',  value: wos.length - counts.assigned, active: filterTech==='unassigned', onClick: () => setFilterTech(f => f === 'unassigned' ? 'all' : 'unassigned') },
+      ]}/>
 
       {/* ── FILTER BAR ── */}
       <div style={{ background:'var(--card-bg)', border:'1px solid var(--border)', borderRadius:12, padding:16, marginBottom:16 }}>
         <div style={{ display:'flex', gap:10, alignItems:'center', flexWrap:'wrap' }}>
-          <input value={search} onChange={e => setSearch(e.target.value)}
-            placeholder="🔍 Search title, store, vendor..."
-            style={{ ...inp, width:240 }}/>
+          <div style={{ position:'relative', width:280, maxWidth:'100%' }}>
+            <Search size={16} strokeWidth={1.75} color="var(--text3)" style={{ position:'absolute', left:11, top:'50%', transform:'translateY(-50%)' }}/>
+            <input value={search} onChange={e => setSearch(e.target.value)}
+              placeholder="Search title, store, vendor…"
+              style={{ ...inp, width:'100%', paddingLeft:34 }}/>
+          </div>
 
           <button onClick={() => setShowFilters(f => !f)}
             style={{ background: activeFilters > 0 ? 'var(--green-bg)' : 'var(--bg3)', color: activeFilters > 0 ? 'var(--green)' : 'var(--text2)', border:`1px solid ${activeFilters > 0 ? 'var(--green)' : 'var(--border)'}`, borderRadius:8, padding:'8px 14px', fontSize:13, cursor:'pointer', display:'flex', alignItems:'center', gap:6 }}>
-            ⚙️ Filters {activeFilters > 0 && <span style={{ background:'var(--green)', color:'white', borderRadius:10, padding:'1px 6px', fontSize:11 }}>{activeFilters}</span>}
+            <SlidersHorizontal size={15} strokeWidth={1.75}/> Filters {activeFilters > 0 && <span style={{ background:'var(--green)', color:'white', borderRadius:10, padding:'1px 6px', fontSize:11 }}>{activeFilters}</span>}
           </button>
 
           {activeFilters > 0 && (
             <button onClick={() => { setFilterStatus('all'); setFilterPriority('all'); setFilterTech('all'); setFilterStore('all'); setFilterVendor('all'); setFilterCategory('all'); setFilterDateFrom(''); setFilterDateTo('') }}
-              style={{ background:'transparent', color:'#E24B4A', border:'1px solid #E24B4A', borderRadius:8, padding:'8px 12px', fontSize:12, cursor:'pointer' }}>
-              ✕ Clear all
+              style={{ background:'transparent', color:'var(--red)', border:'1px solid var(--red)', borderRadius:8, padding:'8px 12px', fontSize:12, cursor:'pointer', display:'flex', alignItems:'center', gap:5 }}>
+              <X size={14}/> Clear all
             </button>
           )}
 
@@ -523,7 +498,7 @@ export default function WorkOrders() {
               <select value={filterCategory} onChange={e => setFilterCategory(e.target.value)} style={sel}>
                 <option value="all">All categories</option>
                 {uniqueCategories.map(c => (
-                  <option key={c} value={c}>{getCatIcon(c)} {c}</option>
+                  <option key={c} value={c}>{c}</option>
                 ))}
               </select>
             </div>
@@ -571,7 +546,7 @@ export default function WorkOrders() {
 
           {draftOffer && (
             <div style={{ background:'var(--amber-bg)', border:'1px solid var(--amber)', borderRadius:8, padding:'8px 14px', marginBottom:14, fontSize:12, color:'var(--amber)', display:'flex', gap:10, alignItems:'center', flexWrap:'wrap' }}>
-              <span>📝 You have an unsent work order from {new Date(draftOffer.at).toLocaleString()}.</span>
+              <span>You have an unsent work order from {new Date(draftOffer.at).toLocaleString()}.</span>
               <button onClick={() => { setForm({ ...EMPTY, ...draftOffer.form }); setDraftOffer(null) }} style={{ background:'var(--amber)', color:'white', border:'none', borderRadius:6, padding:'4px 12px', fontSize:12, cursor:'pointer' }}>Restore</button>
               <button onClick={clearDraft} style={{ background:'transparent', color:'var(--amber)', border:'1px solid var(--amber)', borderRadius:6, padding:'4px 12px', fontSize:12, cursor:'pointer' }}>Discard</button>
             </div>
@@ -582,7 +557,7 @@ export default function WorkOrders() {
               <label style={{ color:'var(--text3)', fontSize:12, display:'block', marginBottom:5 }}>1. Category *</label>
               <select style={sel} value={form.category} onChange={e => handleCategoryChange(e.target.value)}>
                 <option value="">Select category</option>
-                {Object.entries(CATEGORIES).map(([cat,val]) => <option key={cat} value={cat}>{val.icon} {cat}</option>)}
+                {Object.entries(CATEGORIES).map(([cat,val]) => <option key={cat} value={cat}>{cat}</option>)}
               </select>
             </div>
             <div>
@@ -608,10 +583,10 @@ export default function WorkOrders() {
                 <button key={p} onClick={() => { if (canSetPriority || p === suggestedPriority) setForm({...form, priority:p}) }}
                   disabled={!canSetPriority && p !== suggestedPriority} title={!canSetPriority && p !== suggestedPriority ? 'Only an admin can change the priority' : ''}
                   style={{ background: form.priority===p ? PRIORITY_COLORS[p].bg : 'transparent', color: form.priority===p ? PRIORITY_COLORS[p].text : 'var(--text3)', border:`1px solid ${form.priority===p ? PRIORITY_COLORS[p].text : 'var(--border)'}`, borderRadius:6, padding:'4px 14px', fontSize:12, fontWeight:600, cursor:'pointer', outline: suggestedPriority===p&&form.priority!==p ? `2px dashed ${PRIORITY_COLORS[p].text}` : 'none' }}>
-                  {p} {suggestedPriority===p?'⭐':''}
+                  {p}{suggestedPriority===p?' · suggested':''}
                 </button>
               ))}
-              <span style={{ color:'var(--text3)', fontSize:11 }}>{canSetPriority ? '⭐ auto-suggested' : '⭐ set from the fault — only an admin can change it'}</span>
+              <span style={{ color:'var(--text3)', fontSize:11 }}>{canSetPriority ? 'Suggested from the fault' : 'Set from the fault — only an admin can change it'}</span>
             </div>
           )}
 
@@ -658,7 +633,7 @@ export default function WorkOrders() {
 
           {duplicates.length > 0 && (
             <div style={{ background:'var(--amber-bg)', border:'1px solid var(--amber)', borderRadius:8, padding:'8px 14px', marginBottom:14, fontSize:12, color:'var(--amber)' }}>
-              ⚠ {duplicates.length === 1 ? 'A similar job is' : `${duplicates.length} similar jobs are`} already open for this store:
+              {duplicates.length === 1 ? 'A similar job is' : `${duplicates.length} similar jobs are`} already open for this store:
               {duplicates.slice(0, 3).map(w => (
                 <div key={w.id}><a href={`/work-orders/${w.id}`} onClick={e => { e.preventDefault(); navigate(`/work-orders/${w.id}`) }} style={{ color:'var(--amber)' }}>{w.title}</a> · {STATUS_LABELS[w.status] || w.status}</div>
               ))}
@@ -674,7 +649,7 @@ export default function WorkOrders() {
           <div style={{ display:'flex', gap:10 }}>
             <button onClick={handleSave} disabled={saving||!canSave}
               style={{ background:saving||!canSave?'#ccc':'#16805F', color:saving||!canSave?'#999':'white', border:'none', borderRadius:8, padding:'10px 20px', fontSize:13, fontWeight:500, cursor:saving||!canSave?'not-allowed':'pointer' }}>
-              {saving ? 'Creating...' : '✓ Create & Go to Dispatch Board'}
+              {saving ? 'Creating…' : 'Create & go to dispatch board'}
             </button>
             <button onClick={() => { setShowForm(false); setForm(EMPTY) }}
               style={{ background:'transparent', color:'var(--text2)', border:'1px solid var(--border)', borderRadius:8, padding:'10px 16px', fontSize:13, cursor:'pointer' }}>
@@ -685,20 +660,20 @@ export default function WorkOrders() {
       )}
 
       {/* ── TABLE ── */}
-      <div style={{ background:'var(--card-bg)', border:'1px solid var(--border)', borderRadius:12, overflowX:'auto' }}>
+      <div style={{ background:'var(--card-bg)', border:'1px solid var(--border)', borderRadius:14, overflowX:'auto' }}>
         {loading ? (
           <div style={{ padding:48, textAlign:'center', color:'var(--text3)' }}>Loading work orders...</div>
         ) : filtered.length === 0 ? (
           <div style={{ padding:48, textAlign:'center', color:'var(--text3)' }}>
-            <div style={{ fontSize:32, marginBottom:8 }}>📋</div>
+            <ClipboardList size={30} strokeWidth={1.5} color="var(--gold-text)" style={{ marginBottom:8 }}/>
             No work orders match your filters
           </div>
         ) : (
           <table style={{ width:'100%', borderCollapse:'collapse' }}>
             <thead>
-              <tr style={{ borderBottom:'1px solid var(--border)', background:'var(--bg3)' }}>
+              <tr>
                 {['#','Priority','Category','Title / Description','Store','Vendor / Tech','Assigned To','Status','Scheduled','Created','SLA'].map(h => (
-                  <th key={h} style={{ padding:'10px 14px', color:'var(--text3)', fontSize:12, fontWeight:500, textAlign:'left', whiteSpace:'nowrap' }}>{h}</th>
+                  <th key={h} style={{ ...TH, padding:'11px 14px' }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -715,22 +690,20 @@ export default function WorkOrders() {
 
                   {/* Priority */}
                   <td style={{ padding:'11px 14px' }}>
-                    <span style={{ background:PRIORITY_COLORS[wo.priority]?.bg, color:PRIORITY_COLORS[wo.priority]?.text, fontSize:11, padding:'3px 9px', borderRadius:6, fontWeight:700 }}>{wo.priority}</span>
+                    <Pill dot={P_DOT[wo.priority]}>{wo.priority}</Pill>
                   </td>
 
                   {/* Category ← NEW */}
                   <td style={{ padding:'11px 14px', whiteSpace:'nowrap' }}>
                     {wo.category ? (
-                      <span style={{ background:'var(--bg3)', color:'var(--text2)', fontSize:11, padding:'3px 8px', borderRadius:6, display:'inline-flex', alignItems:'center', gap:4 }}>
-                        {getCatIcon(wo.category)} {wo.category}
-                      </span>
+                      <span style={{ color:'var(--text2)', fontSize:12 }}>{wo.category}</span>
                     ) : <span style={{ color:'var(--text3)', fontSize:11 }}>—</span>}
                   </td>
 
                   {/* Title */}
                   <td style={{ padding:'11px 14px', color:'var(--text)', fontSize:13, maxWidth:260 }}>
                     <div style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{wo.title}</div>
-                    {wo.assets?.name && <div style={{ color:'var(--text3)', fontSize:11, marginTop:2 }}>🔧 {wo.assets.name}</div>}
+                    {wo.assets?.name && <div style={{ color:'var(--text3)', fontSize:11, marginTop:2 }}>{wo.assets.name}</div>}
                     {wo.source_ref && <div style={{ color:'var(--text3)', fontSize:10, marginTop:1, opacity:0.6 }}>{wo.source_ref}</div>}
                   </td>
 
@@ -740,9 +713,7 @@ export default function WorkOrders() {
                   {/* Vendor / Tech ← NEW */}
                   <td style={{ padding:'11px 14px', fontSize:12 }}>
                     {wo.vendor_name ? (
-                      <span style={{ background:'var(--amber-bg)', color:'var(--amber)', padding:'2px 8px', borderRadius:6, fontSize:11, fontWeight:500, whiteSpace:'nowrap' }}>
-                        🔨 {wo.vendor_name}
-                      </span>
+                      <span style={{ color:'var(--text2)', fontSize:12, fontWeight:500, whiteSpace:'nowrap' }}>{wo.vendor_name}</span>
                     ) : (
                       <span style={{ color:'var(--text3)', fontSize:11 }}>—</span>
                     )}
@@ -751,7 +722,7 @@ export default function WorkOrders() {
                   {/* Assigned To */}
                   <td style={{ padding:'11px 14px', fontSize:12 }}>
                     {wo.tech_name ? (
-                      <span style={{ background:'#F7F1E6', color:'#A9844F', padding:'2px 8px', borderRadius:6, fontSize:11, fontWeight:500 }}>{wo.tech_name}</span>
+                      <span style={{ color:'var(--text)', fontSize:12.5, fontWeight:500, whiteSpace:'nowrap' }}>{wo.tech_name}</span>
                     ) : (
                       <span style={{ color:'var(--text3)', fontSize:11 }}>Unassigned</span>
                     )}
@@ -795,8 +766,8 @@ export default function WorkOrders() {
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:12, color:'var(--text3)', fontSize:12 }}>
           <span>Showing {filtered.length} of {wos.length} work orders</span>
           <button onClick={() => exportToExcel(filtered)}
-            style={{ background:'transparent', color:'var(--green)', border:'none', fontSize:12, cursor:'pointer', textDecoration:'underline' }}>
-            📥 Export {filtered.length} rows to Excel
+            style={{ background:'transparent', color:'var(--green)', border:'none', fontSize:12, cursor:'pointer', textDecoration:'underline', fontWeight:600 }}>
+            Export {filtered.length} rows to Excel
           </button>
         </div>
       )}

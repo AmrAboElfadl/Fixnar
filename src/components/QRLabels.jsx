@@ -51,7 +51,7 @@ export default function QRLabels({ assets, storeName, onClose }) {
             <div style={{ fontSize:12, color:'var(--text3)' }}>Print on sticker paper (3 per row on A4) and stick on each machine. Barcode = handheld scanner. QR = any phone camera: opens the asset's live details, no sign-in needed, and always shows the latest data (no reprint).</div>
           </div>
           <div style={{ display:'flex', gap:8 }}>
-            <button onClick={() => window.print()} style={{ background:'var(--green)', color:'white', border:'none', borderRadius:8, padding:'8px 16px', fontWeight:600, cursor:'pointer' }}>🖨 Print</button>
+            <button onClick={() => window.print()} style={{ background:'var(--green)', color:'white', border:'none', borderRadius:8, padding:'8px 16px', fontWeight:600, cursor:'pointer' }}>Print</button>
             <button onClick={onClose} style={{ background:'var(--surface)', border:'1px solid var(--border)', borderRadius:8, padding:'8px 14px', cursor:'pointer', color:'var(--text)' }}>Close</button>
           </div>
         </div>

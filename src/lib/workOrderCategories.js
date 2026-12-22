@@ -3,7 +3,7 @@
 
 export const CATEGORIES = {
   'HVAC': {
-    icon: '❄️',
+    icon: '',
     subcategories: {
       'Air Conditioning': {
         faults: [
@@ -34,7 +34,7 @@ export const CATEGORIES = {
     }
   },
   'Plumbing': {
-    icon: '🔧',
+    icon: '',
     subcategories: {
       'Drainage': {
         faults: [
@@ -63,7 +63,7 @@ export const CATEGORIES = {
     }
   },
   'Electrical': {
-    icon: '⚡',
+    icon: '',
     subcategories: {
       'Lighting': {
         faults: [
@@ -92,7 +92,7 @@ export const CATEGORIES = {
     }
   },
   'Kitchen Equipment': {
-    icon: '🍳',
+    icon: '',
     subcategories: {
       'Cooking Equipment': {
         faults: [
@@ -122,7 +122,7 @@ export const CATEGORIES = {
     }
   },
   'Fire & Safety': {
-    icon: '🔥',
+    icon: '',
     subcategories: {
       'Fire Suppression': {
         faults: [
@@ -150,7 +150,7 @@ export const CATEGORIES = {
     }
   },
   'Civil & Structure': {
-    icon: '🏗️',
+    icon: '',
     subcategories: {
       'Flooring': {
         faults: [
@@ -178,7 +178,7 @@ export const CATEGORIES = {
     }
   },
   'Pest Control': {
-    icon: '🐛',
+    icon: '',
     subcategories: {
       'Infestation': {
         faults: [
@@ -197,7 +197,7 @@ export const CATEGORIES = {
     }
   },
   'LPG & Gas': {
-    icon: '⛽',
+    icon: '',
     subcategories: {
       'Gas System': {
         faults: [
@@ -214,7 +214,7 @@ export const CATEGORIES = {
 
 export const PRIORITY_COLORS = {
   P1: { bg:'#2d1b1b', text:'#f85149', label:'P1 — Critical (4h SLA)' },
-  P2: { bg:'#2d2208', text:'#EF9F27', label:'P2 — High (8h SLA)' },
+  P2: { bg:'#2d2208', text:'#C98A1B', label:'P2 — High (8h SLA)' },
   P3: { bg:'#1E2A24', text:'#6B8573', label:'P3 — Medium (12h SLA)' },
   P4: { bg:'#1d2f26', text:'#16805F', label:'P4 — Low (7 days SLA)' },
 }

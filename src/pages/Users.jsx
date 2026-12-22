@@ -1,12 +1,13 @@
 import { useEffect, useState, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { TriangleAlert } from 'lucide-react'
 
 const ROLES = ['admin', 'operations', 'technician', 'vendor']
 const ROLE_COLORS = {
-  admin:      { bg:'#E24B4A22', text:'#E24B4A', border:'#E24B4A' },
+  admin:      { bg:'#C2302F22', text:'#C2302F', border:'#C2302F' },
   technician: { bg:'#A9844F22', text:'#A9844F', border:'#A9844F' },
-  operations: { bg:'#EF9F2722', text:'#EF9F27', border:'#EF9F27' },
+  operations: { bg:'#C98A1B22', text:'#C98A1B', border:'#C98A1B' },
   vendor:     { bg:'#6B857322', text:'#6B8573', border:'#6B8573' },
   viewer:     { bg:'#9e9e9e22', text:'#9e9e9e', border:'#9e9e9e' },
 }
@@ -69,7 +70,7 @@ function StorePicker({ stores, selected, onChange }) {
             </div>
             {/* Select all */}
             <button onClick={toggleAll} style={{ padding:'8px 12px', textAlign:'left', background:'none', border:'none', borderBottom:'1px solid var(--border)', cursor:'pointer', fontSize:12, color:'var(--green)', fontWeight:600 }}>
-              {selected.length === stores.length ? '☑ Deselect all' : '☐ Select all stores'}
+              {selected.length === stores.length ? 'Deselect all' : 'Select all stores'}
             </button>
             {/* Store list */}
             <div style={{ overflowY:'auto', flex:1 }}>
@@ -173,14 +174,14 @@ export default function Users() {
   // ── Inline store change ───────────────────────────────────────────────────
   async function changeStores(userId, storeIds) {
     const err = await saveUserStores(userId, storeIds)
-    if (err) return flash('❌ ' + err, 'error')
+    if (err) return flash('' + err, 'error')
     setUserStores(prev => ({ ...prev, [userId]: storeIds }))
   }
 
   // ── Inline role change ────────────────────────────────────────────────────
   async function changeRole(userId, role) {
     const { error } = await supabase.from('profiles').update({ role }).eq('id', userId)
-    if (errMsg(error)) flash('❌ ' + errMsg(error), 'error')
+    if (errMsg(error)) flash('' + errMsg(error), 'error')
     loadAll()
   }
 
@@ -188,7 +189,7 @@ export default function Users() {
   async function busy(fn) {
     setSaving(true)
     try { await fn() }
-    catch (e) { flash('❌ ' + (e?.message || 'Something went wrong — please try again'), 'error') }
+    catch (e) { flash('' + (e?.message || 'Something went wrong — please try again'), 'error') }
     finally { setSaving(false) }
   }
 
@@ -204,16 +205,16 @@ export default function Users() {
         p_email: email, p_password: form.password, p_name: form.name.trim(),
         p_role: form.role, p_store_id: form.role === 'vendor' ? null : (inviteStores[0] || null),
       })
-      if (errMsg(error)) return flash('❌ ' + errMsg(error), 'error')
+      if (errMsg(error)) return flash('' + errMsg(error), 'error')
       if (newId && form.role === 'vendor') {
         const r = await supabase.rpc('link_vendor_user', { p_user: newId, p_vendor: form.vendor_id })
-        if (errMsg(r.error)) flash('⚠️ User created, but linking to the vendor failed: ' + errMsg(r.error), 'error')
+        if (errMsg(r.error)) flash('User created, but linking to the vendor failed: ' + errMsg(r.error), 'error')
       }
       if (newId && inviteStores.length > 0 && form.role !== 'vendor') {
         const e2 = await saveUserStores(newId, inviteStores)
-        if (e2) flash('⚠️ User created, but store access failed: ' + e2, 'error')
+        if (e2) flash('User created, but store access failed: ' + e2, 'error')
       }
-      flash(`✅ ${form.name} created! Login: ${email} / ${form.password}`)
+      flash(`${form.name} created! Login: ${email} / ${form.password}`)
       setShowInvite(false)
       setForm({ email:'', name:'', role:'technician', password:'EPD2024!', vendor_id:'' })
       setInviteStores([])
@@ -232,8 +233,8 @@ export default function Users() {
         const r = await supabase.rpc('link_vendor_user', { p_user: editUser.id, p_vendor: editUser.vendor_id || null })
         err = errMsg(r.error)
       }
-      if (err) flash('❌ ' + err, 'error')
-      else { flash('✅ User updated'); setShowEdit(false); setEditUser(null) }
+      if (err) flash('' + err, 'error')
+      else { flash('User updated'); setShowEdit(false); setEditUser(null) }
       loadAll()
     })
   }
@@ -242,8 +243,8 @@ export default function Users() {
   function deleteUser(user) {
     return busy(async () => {
       const { error } = await supabase.rpc('delete_user_account', { p_user: user.id })
-      if (errMsg(error)) flash('❌ ' + errMsg(error), 'error')
-      else flash(`✅ ${user.full_name} removed`)
+      if (errMsg(error)) flash('' + errMsg(error), 'error')
+      else flash(`${user.full_name} removed`)
       setConfirmDel(null)
       loadAll()
     })
@@ -268,7 +269,7 @@ export default function Users() {
       {/* Header */}
       <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:24, flexWrap:'wrap', gap:12 }}>
         <div>
-          <h2 style={{ margin:0, fontSize:22, fontWeight:700 }}>Users & Access</h2>
+          <h2 style={{ margin:0, fontSize:34, fontWeight:600 }}>Users & Access</h2>
           <p style={{ margin:'4px 0 0', color:'var(--text3)', fontSize:13 }}>
             Manage team roles and restaurant access · {users.length} users
           </p>
@@ -282,9 +283,9 @@ export default function Users() {
       {/* Flash */}
       {msg.text && (
         <div style={{ padding:'12px 16px', borderRadius:10, marginBottom:16, fontSize:13,
-          background: msg.type==='error'?'#FBE9E7':msg.type==='warn'?'#FFF8E1':'#E8F5E9',
-          color: msg.type==='error'?'#BF360C':msg.type==='warn'?'#7B5800':'#1B5E20',
-          border:`1px solid ${msg.type==='error'?'#E24B4A':msg.type==='warn'?'#EF9F27':'#16805F'}` }}>
+          background: msg.type==='error'?'#FBEAE8':msg.type==='warn'?'#FFF8E1':'#E8F0EB',
+          color: msg.type==='error'?'#B42E2D':msg.type==='warn'?'#7B5800':'#0F5A43',
+          border:`1px solid ${msg.type==='error'?'#C2302F':msg.type==='warn'?'#C98A1B':'#16805F'}` }}>
           {msg.text}
         </div>
       )}
@@ -292,11 +293,11 @@ export default function Users() {
       {/* SQL fallback */}
       {sqlFallback && (
         <div style={{ background:'#1a1a2e', borderRadius:10, padding:16, marginBottom:16, border:'1px solid var(--border)' }}>
-          <div style={{ color:'#EF9F27', fontSize:12, fontWeight:600, marginBottom:8 }}>⚡ Run in Supabase SQL Editor:</div>
+          <div style={{ color:'#C98A1B', fontSize:12, fontWeight:600, marginBottom:8 }}>Run in Supabase SQL Editor:</div>
           <pre style={{ color:'#a8d8a8', fontSize:12, whiteSpace:'pre-wrap', margin:0, fontFamily:'monospace' }}>{sqlFallback}</pre>
           <button onClick={() => { navigator.clipboard.writeText(sqlFallback); flash('SQL copied!') }}
             style={{ marginTop:10, background:'var(--green)', color:'white', border:'none', borderRadius:7, padding:'6px 14px', fontSize:12, cursor:'pointer' }}>
-            📋 Copy SQL
+            Copy SQL
           </button>
         </div>
       )}
@@ -325,18 +326,18 @@ export default function Users() {
                     <span style={{ fontSize:11, background:rc.bg, color:rc.text, border:`1px solid ${rc.border}`, borderRadius:20, padding:'1px 10px', fontWeight:600 }}>{u.role}</span>
                   </div>
                   <div style={{ fontSize:12, color:'var(--text3)', marginTop:3 }}>{u.email}</div>
-                  {u.phone && <div style={{ fontSize:11, color:'var(--text3)' }}>📞 {u.phone}</div>}
+                  {u.phone && <div style={{ fontSize:11, color:'var(--text3)' }}>{u.phone}</div>}
                   {/* Store tags */}
                   <div style={{ display:'flex', gap:4, flexWrap:'wrap', marginTop:6 }}>
                     {storeIds.length === 0 || storeIds.length === stores.length
-                      ? <span style={{ fontSize:11, background:'var(--surface)', border:'1px solid var(--border)', borderRadius:20, padding:'2px 10px', color:'var(--text3)' }}>🌍 All stores</span>
+                      ? <span style={{ fontSize:11, background:'var(--surface)', border:'1px solid var(--border)', borderRadius:20, padding:'2px 10px', color:'var(--text3)' }}>All stores</span>
                       : storeIds.map(sid => {
                           const sName = stores.find(s => s.id === sid)?.name
                           if (!sName) return null
                           const short = sName.includes('-') ? sName.split('-').pop().trim() : sName
                           return (
                             <span key={sid} style={{ fontSize:11, background:'var(--green)22', color:'var(--green)', border:'1px solid var(--green)44', borderRadius:20, padding:'2px 10px' }}>
-                              🏪 {short}
+                              {short}
                             </span>
                           )
                         })
@@ -367,12 +368,12 @@ export default function Users() {
                 <div style={{ display:'flex', gap:6, flexShrink:0 }}>
                   <button onClick={() => { setEditUser({...u}); setEditStores(storeIds); setShowEdit(true) }}
                     style={{ background:'var(--surface)', border:'1px solid var(--border)', borderRadius:8, padding:'7px 14px', fontSize:12, cursor:'pointer', color:'var(--text)' }}>
-                    ✏️ Edit
+                    Edit
                   </button>
                   {!isMe && (
                     <button onClick={() => setConfirmDel(u)}
-                      style={{ background:'#FBE9E7', border:'1px solid #E24B4A', borderRadius:8, padding:'7px 14px', fontSize:12, cursor:'pointer', color:'#E24B4A' }}>
-                      🗑️ Remove
+                      style={{ background:'#FBEAE8', border:'1px solid #C2302F', borderRadius:8, padding:'7px 14px', fontSize:12, cursor:'pointer', color:'#C2302F' }}>
+                      Remove
                     </button>
                   )}
                 </div>
@@ -482,12 +483,12 @@ export default function Users() {
       {confirmDel && (
         <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.55)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center', padding:20 }}>
           <div style={{ background:'var(--surface)', borderRadius:16, padding:28, width:'100%', maxWidth:380, textAlign:'center' }}>
-            <div style={{ fontSize:48, marginBottom:12 }}>⚠️</div>
+            <div style={{ fontSize:48, marginBottom:12 }}><TriangleAlert size={16} strokeWidth={1.75}/></div>
             <h3 style={{ margin:'0 0 8px', fontSize:18 }}>Remove {confirmDel.full_name}?</h3>
             <p style={{ color:'var(--text3)', fontSize:14, margin:'0 0 20px' }}>They won't be able to log in anymore.</p>
             <div style={{ display:'flex', gap:10, justifyContent:'center' }}>
               <button onClick={() => setConfirmDel(null)} style={{ background:'var(--surface)', border:'1px solid var(--border)', borderRadius:9, padding:'10px 24px', fontSize:14, cursor:'pointer', color:'var(--text)' }}>Cancel</button>
-              <button onClick={() => deleteUser(confirmDel)} disabled={saving} style={{ background:'#E24B4A', color:'white', border:'none', borderRadius:9, padding:'10px 24px', fontSize:14, cursor:'pointer', fontWeight:600, opacity:saving?0.6:1 }}>
+              <button onClick={() => deleteUser(confirmDel)} disabled={saving} style={{ background:'#C2302F', color:'white', border:'none', borderRadius:9, padding:'10px 24px', fontSize:14, cursor:'pointer', fontWeight:600, opacity:saving?0.6:1 }}>
                 {saving?'Removing…':'Remove'}
               </button>
             </div>

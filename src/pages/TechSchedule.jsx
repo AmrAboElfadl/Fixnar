@@ -7,7 +7,7 @@ import { useLive } from '../lib/useLive'
 // 30-day work schedule for one technician: what, where and when — ready to read on the phone or print.
 const DAYS = 30
 const MAX_PER_DAY = 8
-const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
+const P_COLORS = { P1:'#C2302F', P2:'#C98A1B', P3:'#6B8573', P4:'#16805F' }
 const P_LABEL  = { P1:'Critical', P2:'High', P3:'Medium', P4:'Low' }
 const STATUS_LABEL = { open:'To do', travelling:'On the way', arrived:'Arrived', in_progress:'In progress', on_hold:'On hold', completed:'Done – needs signature', closed:'Closed' }
 const pad2 = n => String(n).padStart(2, '0')
@@ -99,9 +99,9 @@ export default function TechSchedule() {
           <div style={{ fontWeight:600, fontSize:14, marginTop:3 }}>{w.stores?.name || 'Store'}</div>
           <div style={{ fontSize:13, color:'var(--text2)' }}>{w.title}{w.assets?.name ? ` · ${w.assets.name}` : ''}</div>
           <div style={{ display:'flex', gap:12, flexWrap:'wrap', fontSize:12, marginTop:4 }} onClick={e => e.stopPropagation()}>
-            {w.stores?.manager_name && <span style={{ color:'var(--text3)' }}>👤 {w.stores.manager_name}</span>}
-            {w.stores?.phone && <a href={`tel:${w.stores.phone}`} style={{ color:'var(--blue)', textDecoration:'none' }}>📞 {w.stores.phone}</a>}
-            {link && <a href={link} target="_blank" rel="noopener noreferrer" style={{ color:'var(--blue)', textDecoration:'none' }}>📍 Directions</a>}
+            {w.stores?.manager_name && <span style={{ color:'var(--text3)' }}>{w.stores.manager_name}</span>}
+            {w.stores?.phone && <a href={`tel:${w.stores.phone}`} style={{ color:'var(--blue)', textDecoration:'none' }}>{w.stores.phone}</a>}
+            {link && <a href={link} target="_blank" rel="noopener noreferrer" style={{ color:'var(--blue)', textDecoration:'none' }}>Directions</a>}
             <span style={{ color:'var(--text3)' }}>⏱ {dur >= 60 ? `${dur / 60}h` : `${dur}m`}</span>
           </div>
         </div>
@@ -113,7 +113,7 @@ export default function TechSchedule() {
     <div style={{ color:'var(--text)', maxWidth:900 }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:12, flexWrap:'wrap', marginBottom:16 }}>
         <div>
-          <h2 style={{ margin:0, fontSize:22, fontWeight:700 }}>{isTech ? 'My Schedule' : 'Technician Schedule'}</h2>
+          <h2 style={{ margin:0, fontSize:34, fontWeight:600 }}>{isTech ? 'My Schedule' : 'Technician Schedule'}</h2>
           <p style={{ margin:'4px 0 0', fontSize:13, color:'var(--text3)' }}>
             Next 30 days{techName ? ` · ${techName}` : ''} · 9am–6pm, Monday–Saturday · Sunday off · max {MAX_PER_DAY} jobs a day
           </p>
@@ -124,7 +124,7 @@ export default function TechSchedule() {
               {techs.map(t => <option key={t.id} value={t.id}>{t.full_name}</option>)}
             </select>
           )}
-          <button onClick={() => window.print()} style={{ background:'var(--surface)', border:'1px solid var(--border)', borderRadius:8, padding:'8px 14px', fontSize:13, cursor:'pointer', color:'var(--text)' }}>🖨 Print / PDF</button>
+          <button onClick={() => window.print()} style={{ background:'var(--surface)', border:'1px solid var(--border)', borderRadius:8, padding:'8px 14px', fontSize:13, cursor:'pointer', color:'var(--text)' }}>Print / PDF</button>
         </div>
       </div>
 
@@ -144,14 +144,14 @@ export default function TechSchedule() {
 
           {carried.length > 0 && (
             <div style={{ ...card, borderColor:'var(--red)', marginBottom:12, overflow:'hidden' }}>
-              <div style={{ padding:'10px 12px', fontWeight:700, color:'var(--red)', background:'var(--red-bg)' }}>⚠️ From previous days — not finished ({carried.length})</div>
+              <div style={{ padding:'10px 12px', fontWeight:700, color:'var(--red)', background:'var(--red-bg)' }}>From previous days — not finished ({carried.length})</div>
               {carried.map(w => <JobRow key={w.id} w={w} showDate/>)}
             </div>
           )}
 
           {awaitingSign.length > 0 && (
             <div style={{ ...card, marginBottom:12, overflow:'hidden' }}>
-              <div style={{ padding:'10px 12px', fontWeight:700, color:'var(--purple)' }}>✍️ Done — waiting for the manager's signature ({awaitingSign.length})</div>
+              <div style={{ padding:'10px 12px', fontWeight:700, color:'var(--purple)' }}>Done — waiting for the manager's signature ({awaitingSign.length})</div>
               {awaitingSign.map(w => <JobRow key={w.id} w={w} showDate={!!w.scheduled_date}/>)}
             </div>
           )}
@@ -171,13 +171,13 @@ export default function TechSchedule() {
                       {d === today ? 'Today · ' : i === 1 ? 'Tomorrow · ' : ''}{dt.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' })}
                     </span>
                     <span style={{ fontSize:12, color: off ? 'var(--text3)' : list.length >= MAX_PER_DAY ? 'var(--red)' : 'var(--text3)' }}>
-                      {off ? '🛌 Day off' : list.length === 0 && dayPpm.length === 0 ? 'Free' : `${list.length}/${MAX_PER_DAY} jobs · ${totalH}h${dayPpm.length ? ` · ${dayPpm.length} PPM due` : ''}`}
+                      {off ? 'Day off' : list.length === 0 && dayPpm.length === 0 ? 'Free' : `${list.length}/${MAX_PER_DAY} jobs · ${totalH}h${dayPpm.length ? ` · ${dayPpm.length} PPM due` : ''}`}
                     </span>
                   </button>
                   {!collapsed && list.map(w => <JobRow key={w.id} w={w}/>)}
                   {!collapsed && dayPpm.map(p => (
                     <div key={p.id} style={{ padding:'8px 12px', borderTop:'1px dashed var(--border)', fontSize:13, color:'var(--text2)' }}>
-                      🗓 <b>PPM due:</b> {p.title} · {p.stores?.name || ''} <span style={{ color:'var(--text3)' }}>(job will be created automatically a few days before)</span>
+                      <b>PPM due:</b> {p.title} · {p.stores?.name || ''} <span style={{ color:'var(--text3)' }}>(job will be created automatically a few days before)</span>
                     </div>
                   ))}
                 </div>

@@ -158,9 +158,9 @@ export default function Inspections() {
   return (
     <div style={{ maxWidth: 1000, color: 'var(--text)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
-        <h1 style={{ fontSize: 22, margin: 0 }}>Inspections & audits</h1>
+        <h1 style={{ fontSize:34, margin: 0 }}>Inspections & audits</h1>
         <span style={{ flex: 1 }}/>
-        {tab === 'list' && <button onClick={() => setShowNew(v => !v)} style={btn('var(--green)')}>📷 New inspection</button>}
+        {tab === 'list' && <button onClick={() => setShowNew(v => !v)} style={btn('var(--green)')}>New inspection</button>}
       </div>
       <div style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
         <button onClick={() => setTab('list')} style={btn(tab === 'list' ? 'var(--text)' : 'transparent', tab === 'list' ? 'var(--surface)' : 'var(--text)')}>Inspections</button>
@@ -195,7 +195,7 @@ export default function Inspections() {
               <div style={{ flex: 1, minWidth: 200 }}>
                 <div style={{ fontWeight: 600 }}>{r.stores?.name || 'Store'} <span style={{ color: 'var(--text3)', fontWeight: 400, fontSize: 12 }}>· {r.report_no}</span></div>
                 <div style={{ fontSize: 12, color: 'var(--text2)' }}>{r.template_name} · {r.inspector_name} · {fmtDateTime(r.started_at)}</div>
-                <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 2 }}>✓ {r.pass_count} · ✗ {r.fail_count} · N/A {r.na_count} · 📷 {r.photo_count}</div>
+                <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 2 }}>✓ {r.pass_count} · ✗ {r.fail_count} · N/A {r.na_count} · {r.photo_count}</div>
               </div>
               <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 6, background: r.status === 'completed' ? 'var(--green-bg, rgba(14,124,90,0.12))' : 'var(--amber-bg, rgba(154,91,0,0.12))', color: r.status === 'completed' ? 'var(--green)' : 'var(--amber)' }}>
                 {r.status === 'completed' ? 'Finished' : 'In progress'}

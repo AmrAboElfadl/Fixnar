@@ -65,7 +65,7 @@ export default function AuditLog() {
   return (
     <div style={{ color:'var(--text)' }}>
       <div style={{ marginBottom:20 }}>
-        <h2 style={{ margin:0, fontSize:22, fontWeight:700 }}>Audit Trail</h2>
+        <h2 style={{ margin:0, fontSize:34, fontWeight:600 }}>Audit Trail</h2>
         <p style={{ margin:'4px 0 0', color:'var(--text3)', fontSize:13 }}>
           Every create, change and delete — who did it and when. Only admins can see this page.
         </p>

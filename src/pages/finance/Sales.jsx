@@ -420,7 +420,7 @@ export function DocEditor({ kind, id }) {
       if (!isQuote && nextStatus === 'issued' && doc.quote_id) await supabase.from('fin_quotes').update({ status: 'invoiced' }).eq('id', doc.quote_id)
       if (!doc.id) navigate(`${base}/${docId}`, { replace: true })
       else await load()
-      setMsg({ type: 'ok', text: nextStatus === 'issued' ? `✅ ${title} issued.` : '✅ Saved.' })
+      setMsg({ type: 'ok', text: nextStatus === 'issued' ? `${title} issued.` : 'Saved.' })
     } catch (e) { setMsg({ text: e.message || String(e) }) } finally { setBusy('') }
   }
 
@@ -465,13 +465,13 @@ export function DocEditor({ kind, id }) {
           </div>
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {doc.id && <button onClick={print} style={BTN}>🖨 Print / PDF</button>}
-          {editable && <button onClick={() => save()} disabled={!!busy} style={BTN}>{busy === 'save' ? 'Saving…' : '💾 Save draft'}</button>}
-          {isQuote && doc.id && doc.status === 'draft' && <button onClick={() => quoteStatus('sent')} disabled={!!busy} style={BTN}>📤 Mark sent</button>}
+          {doc.id && <button onClick={print} style={BTN}>Print / PDF</button>}
+          {editable && <button onClick={() => save()} disabled={!!busy} style={BTN}>{busy === 'save' ? 'Saving…' : 'Save draft'}</button>}
+          {isQuote && doc.id && doc.status === 'draft' && <button onClick={() => quoteStatus('sent')} disabled={!!busy} style={BTN}>Mark sent</button>}
           {isQuote && doc.id && ['draft', 'sent'].includes(doc.status) && <><button onClick={() => quoteStatus('accepted')} style={{ ...BTN, color: 'var(--green)' }}>✓ Accepted</button><button onClick={() => quoteStatus('rejected')} style={{ ...BTN, color: 'var(--red)' }}>✕ Rejected</button></>}
           {isQuote && doc.id && ['sent', 'accepted', 'draft'].includes(doc.status) && <button onClick={() => navigate(`/finance/invoices/new?from_quote=${doc.id}`)} style={PRIMARY}>→ Convert to invoice</button>}
           {!isQuote && doc.status === 'draft' && <button onClick={issue} disabled={!!busy} style={PRIMARY}>✔ Issue {isCN ? 'credit note' : 'invoice'}</button>}
-          {!isQuote && !isCN && ['issued', 'partially_paid'].includes(doc.status) && <button onClick={() => setPayOpen(true)} style={PRIMARY}>💵 Record payment</button>}
+          {!isQuote && !isCN && ['issued', 'partially_paid'].includes(doc.status) && <button onClick={() => setPayOpen(true)} style={PRIMARY}>Record payment</button>}
           {!isQuote && !isCN && ['issued', 'partially_paid', 'paid'].includes(doc.status) && +doc.balance > 0 && <button onClick={() => navigate(`/finance/credit-notes/new?credit_for=${doc.id}`)} style={BTN}>↩ Credit note</button>}
           {!isQuote && ['issued', 'partially_paid'].includes(doc.status) && !payments.length && <button onClick={voidDoc} disabled={!!busy} style={DANGER}>Void</button>}
           {doc.id && (isQuote ? doc.status === 'draft' : doc.status === 'draft') && <button onClick={removeDraft} style={DANGER}>Delete draft</button>}
@@ -582,7 +582,7 @@ export function DocEditor({ kind, id }) {
         </div>
       </div>
 
-      {payOpen && <PaymentModal invoice={doc} accounts={accounts} onClose={() => setPayOpen(false)} onSaved={() => { setPayOpen(false); load(); setMsg({ type: 'ok', text: '✅ Payment recorded and posted.' }) }}/>}
+      {payOpen && <PaymentModal invoice={doc} accounts={accounts} onClose={() => setPayOpen(false)} onSaved={() => { setPayOpen(false); load(); setMsg({ type: 'ok', text: 'Payment recorded and posted.' }) }}/>}
       {clientForm && <ClientForm initial={clientForm} stores={stores} onClose={() => setClientForm(null)} onSaved={async cid => { setClientForm(null); setClients(await loadClients()); set('client_id', cid) }}/>}
     </div>
   )

@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { compressImage, dataUrlToBlob } from '../lib/files'
 import { assetAi, SPEC_FIELDS, ASSET_CATEGORIES } from '../lib/assetAi'
 import QRLabels from '../components/QRLabels'
+import { Camera, Tag } from 'lucide-react'
 
 const hasErr = (e) => e && Object.keys(e).length
 const AED = (n) => n == null || n === '' ? '—' : `AED ${Math.round(Number(n)).toLocaleString('en-US')}`
@@ -81,7 +82,7 @@ export function AssetForm({ initial, stores, canPrice, onClose, onSaved }) {
       specs.spec_match = data.spec_match || null
       specs.notes = [data.notes, searched ? null : 'from AI knowledge (no live search)'].filter(Boolean).join(' · ') || null
       setF(p => ({ ...p, specs: { ...(p.specs || {}), ...specs }, specs_source:'ai' }))
-      flash(`✅ Technical details filled (${data.spec_match || 'estimate'}). Check them against the nameplate.`, 'ok')
+      flash(`Technical details filled (${data.spec_match || 'estimate'}). Check them against the nameplate.`, 'ok')
     } catch (err) { flash(err.message) } finally { setBusy('') }
   }
 
@@ -94,7 +95,7 @@ export function AssetForm({ initial, stores, canPrice, onClose, onSaved }) {
       const info = { basis: data.basis, notes: data.notes, searched, listings: (data.listings || []).slice(0, 6), sources: sources || [] }
       setPriceInfo(info)
       if (!data.low && !data.mid) flash('No reliable price found — enter it manually.')
-      else flash(`✅ Market price found (${data.basis || 'estimate'}).`, 'ok')
+      else flash(`Market price found (${data.basis || 'estimate'}).`, 'ok')
     } catch (err) { flash(err.message) } finally { setBusy('') }
   }
 
@@ -164,16 +165,16 @@ export function AssetForm({ initial, stores, canPrice, onClose, onSaved }) {
         {section(1, 'Photo — AI identifies the machine',
           <div style={{ display:'flex', gap:14, alignItems:'center', flexWrap:'wrap' }}>
             <div style={{ width:150, height:150, borderRadius:10, background:'var(--bg3)', display:'flex', alignItems:'center', justifyContent:'center', overflow:'hidden', flexShrink:0 }}>
-              {photo || photoUrl ? <img src={photo || photoUrl} alt="asset" style={{ width:'100%', height:'100%', objectFit:'cover' }}/> : <span style={{ fontSize:40 }}>📷</span>}
+              {photo || photoUrl ? <img src={photo || photoUrl} alt="asset" style={{ width:'100%', height:'100%', objectFit:'cover' }}/> : <span style={{ fontSize:40 }}><Camera size={16} strokeWidth={1.75}/></span>}
             </div>
             <div style={{ flex:1, minWidth:200, display:'grid', gap:8 }}>
               <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
-                <button onClick={() => camRef.current?.click()} disabled={!!busy} style={PRIMARY}>📷 Take photo</button>
-                <button onClick={() => fileRef.current?.click()} disabled={!!busy} style={BTN}>🖼 Upload photo</button>
+                <button onClick={() => camRef.current?.click()} disabled={!!busy} style={PRIMARY}>Take photo</button>
+                <button onClick={() => fileRef.current?.click()} disabled={!!busy} style={BTN}>Upload photo</button>
                 <input ref={camRef} type="file" accept="image/*" capture="environment" onChange={onPhoto} style={{ display:'none' }}/>
                 <input ref={fileRef} type="file" accept="image/*" onChange={onPhoto} style={{ display:'none' }}/>
               </div>
-              {busy === 'identify' && <div style={{ fontSize:13, color:'var(--blue)' }}>🔎 Identifying the equipment…</div>}
+              {busy === 'identify' && <div style={{ fontSize:13, color:'var(--blue)' }}>Identifying the equipment…</div>}
               {aiNote && <div style={{ fontSize:12, color:'var(--text2)', background:'var(--blue-bg)', borderRadius:8, padding:'6px 10px' }}>{aiNote}</div>}
               <div style={{ fontSize:11, color:'var(--text3)' }}>Tip: include the nameplate/sticker in the photo so brand, model and serial can be read.</div>
             </div>
@@ -216,7 +217,7 @@ export function AssetForm({ initial, stores, canPrice, onClose, onSaved }) {
             </div>
             {(f.specs?.spec_match || f.specs?.notes) && <div style={{ fontSize:12, color:'var(--text3)', marginTop:8 }}>{[f.specs.spec_match && `Match: ${f.specs.spec_match}`, f.specs.notes].filter(Boolean).join(' · ')}</div>}
           </>,
-          <button onClick={getSpecs} disabled={!!busy} style={{ ...BTN, borderColor:'var(--blue)', color:'var(--blue)' }}>{busy === 'specs' ? 'Looking up…' : '✨ Get from brand & model'}</button>
+          <button onClick={getSpecs} disabled={!!busy} style={{ ...BTN, borderColor:'var(--blue)', color:'var(--blue)' }}>{busy === 'specs' ? 'Looking up…' : 'Get from brand & model'}</button>
         )}
 
         {canPrice && section(4, 'Current market price (new, UAE)',
@@ -239,7 +240,7 @@ export function AssetForm({ initial, stores, canPrice, onClose, onSaved }) {
               </div>
             )}
           </>,
-          <button onClick={getPrice} disabled={!!busy} style={{ ...BTN, borderColor:'var(--blue)', color:'var(--blue)' }}>{busy === 'price' ? 'Searching prices…' : '💰 Check market price'}</button>
+          <button onClick={getPrice} disabled={!!busy} style={{ ...BTN, borderColor:'var(--blue)', color:'var(--blue)' }}>{busy === 'price' ? 'Searching prices…' : 'Check market price'}</button>
         )}
 
         {msg && <div style={{ padding:'10px 12px', borderRadius:10, marginBottom:10, fontSize:13, background: msg.type === 'ok' ? 'var(--green-bg)' : 'var(--red-bg)', color: msg.type === 'ok' ? 'var(--green)' : 'var(--red)' }}>{msg.text}</div>}
@@ -280,9 +281,9 @@ function AssetDetail({ asset, stats, canEdit, canPrice, onClose, onEdit, onPrint
         {photoUrl && <img src={photoUrl} alt={asset.name} style={{ width:'100%', maxHeight:260, objectFit:'cover', borderRadius:12, marginTop:12 }}/>}
 
         <div style={{ display:'flex', gap:8, flexWrap:'wrap', margin:'12px 0' }}>
-          <button onClick={() => onPrint([asset])} style={PRIMARY}>🏷 Print barcode label</button>
-          {canEdit && <button onClick={() => onEdit(asset)} style={BTN}>✏️ Edit / add photo</button>}
-          <button onClick={() => navigate(`/work-orders?new=1&asset_id=${asset.id}&store_id=${asset.store_id}`)} style={{ ...BTN, color:'var(--red)', borderColor:'var(--red)' }}>⚠️ Report fault</button>
+          <button onClick={() => onPrint([asset])} style={PRIMARY}>Print barcode label</button>
+          {canEdit && <button onClick={() => onEdit(asset)} style={BTN}>Edit / add photo</button>}
+          <button onClick={() => navigate(`/work-orders?new=1&asset_id=${asset.id}&store_id=${asset.store_id}`)} style={{ ...BTN, color:'var(--red)', borderColor:'var(--red)' }}>Report fault</button>
         </div>
 
         <div style={{ display:'grid', gridTemplateColumns:'repeat(2, 1fr)', gap:8 }}>
@@ -340,7 +341,7 @@ function AssetDetail({ asset, stats, canEdit, canPrice, onClose, onEdit, onPrint
           {jobs.length === 0 && <div style={{ fontSize:13, color:'var(--text3)' }}>No work orders on this asset yet.</div>}
           {jobs.map(j => (
             <div key={j.id} onClick={() => navigate(`/work-orders/${j.id}`)} style={{ display:'flex', justifyContent:'space-between', gap:10, fontSize:13, padding:'7px 0', borderTop:'1px solid var(--border)', cursor:'pointer' }}>
-              <span>{j.wo_type === 'ppm' ? '🗓 ' : '⚠️ '}<b>{j.priority}</b> {j.title}</span>
+              <span>{j.wo_type === 'ppm' ? '' : ''}<b>{j.priority}</b> {j.title}</span>
               <span style={{ color:'var(--text3)', whiteSpace:'nowrap' }}>{new Date(j.created_at).toLocaleDateString('en-GB')} · {AED(Number(j.cost || 0) + Number(j.parts_cost || 0))}</span>
             </div>
           ))}
@@ -423,11 +424,11 @@ export default function AssetRegister() {
     <div style={{ color:'var(--text)' }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:12, flexWrap:'wrap', marginBottom:16 }}>
         <div>
-          <h2 style={{ margin:0, fontSize:22, fontWeight:700 }}>Asset Register</h2>
+          <h2 style={{ margin:0, fontSize:34, fontWeight:600 }}>Asset Register</h2>
           <p style={{ margin:'4px 0 0', fontSize:13, color:'var(--text3)' }}>Every machine with its barcode, photo, technical details, breakdowns, repair cost and market value.</p>
         </div>
         <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
-          {selected.size > 0 && <button onClick={() => setLabels(assets.filter(a => selected.has(a.id)))} style={BTN}>🏷 Print {selected.size} label{selected.size > 1 ? 's' : ''}</button>}
+          {selected.size > 0 && <button onClick={() => setLabels(assets.filter(a => selected.has(a.id)))} style={BTN}>Print {selected.size} label{selected.size > 1 ? 's' : ''}</button>}
           {canPrice && <button onClick={() => setForm({ ...EMPTY_ASSET, store_id: store !== 'all' ? store : '' })} style={PRIMARY}>+ Add asset</button>}
         </div>
       </div>
@@ -481,7 +482,7 @@ export default function AssetRegister() {
                     </td>
                     <td style={{ padding:'8px 10px', fontFamily:'monospace', fontWeight:700, color:'var(--green)', whiteSpace:'nowrap' }}>{a.asset_code}</td>
                     <td style={{ padding:'8px 10px' }}>
-                      <div style={{ fontWeight:600 }}>{a.photo_path ? '📷 ' : ''}{a.name}</div>
+                      <div style={{ fontWeight:600 }}>{a.photo_path ? '' : ''}{a.name}</div>
                       <div style={{ fontSize:11, color:'var(--text3)' }}>{[a.category, a.subcategory].filter(Boolean).join(' / ')}</div>
                     </td>
                     <td style={{ padding:'8px 10px', whiteSpace:'nowrap' }}>{a.stores?.name || '—'}</td>
@@ -490,7 +491,7 @@ export default function AssetRegister() {
                     <td style={{ padding:'8px 10px', whiteSpace:'nowrap' }}>{AED(s.repair_cost || 0)}</td>
                     <td style={{ padding:'8px 10px', whiteSpace:'nowrap' }}>{AED(a.market_value)}</td>
                     <td style={{ padding:'8px 10px', whiteSpace:'nowrap' }} onClick={e => e.stopPropagation()}>
-                      <button onClick={() => setLabels([a])} title="Print barcode label" style={{ ...BTN, padding:'4px 8px', fontSize:12 }}>🏷</button>
+                      <button onClick={() => setLabels([a])} title="Print barcode label" style={{ ...BTN, padding:'4px 8px', fontSize:12 }}><Tag size={16} strokeWidth={1.75}/></button>
                     </td>
                   </tr>
                 )

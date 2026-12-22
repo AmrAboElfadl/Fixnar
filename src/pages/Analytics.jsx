@@ -1,3 +1,5 @@
+import { PageHeader, StatTiles } from '../components/lux'
+import { Download } from 'lucide-react'
 import { useEffect, useState, useMemo } from 'react'
 import { supabase, fetchAllRows } from '../lib/supabase'
 import {
@@ -5,13 +7,13 @@ import {
   PieChart, Pie, Cell, LineChart, Line, Legend, CartesianGrid, LabelList
 } from 'recharts'
 
-const P_COLORS = { P1:'#E24B4A', P2:'#EF9F27', P3:'#6B8573', P4:'#16805F' }
+const P_COLORS = { P1:'#C2302F', P2:'#C98A1B', P3:'#6B8573', P4:'#16805F' }
 const SLA_HOURS = { P1:4, P2:8, P3:12, P4:63 }
 const STATUS_COLORS = {
-  open:'#EF9F27', travelling:'#6B8573', arrived:'#A9844F',
-  in_progress:'#16805F', on_hold:'#E24B4A', completed:'#16805F', closed:'#6b7280'
+  open:'#C98A1B', travelling:'#6B8573', arrived:'#A9844F',
+  in_progress:'#16805F', on_hold:'#C2302F', completed:'#16805F', closed:'#6b7280'
 }
-const CAT_COLORS = ['#6B8573','#16805F','#EF9F27','#E24B4A','#A9844F','#E85D8A','#20B2AA','#FF8C00']
+const CAT_COLORS = ['#0F5A43','#C5A572','#7A8B6F','#8C6A3F','#2F7A60','#D9C08F','#4F6B5B','#A9844F']
 
 function exportCSV(filename, headers, rows) {
   const csv = '\uFEFF' + [headers, ...rows]
@@ -68,7 +70,7 @@ function FilterBar({ filters, onChange, options }) {
   const sel = { background:'var(--input-bg)', border:'1px solid var(--border)', borderRadius:7, padding:'5px 9px', color:'var(--text)', fontSize:11, cursor:'pointer', outline:'none' }
   return (
     <div style={{ display:'flex', gap:8, flexWrap:'wrap', padding:'10px 14px', background:'var(--bg3)', borderRadius:8, marginBottom:14, alignItems:'center' }}>
-      <span style={{ color:'var(--text3)', fontSize:11, fontWeight:500 }}>🔍 Filter:</span>
+      <span style={{ color:'var(--text3)', fontSize:11, fontWeight:500 }}>Filter:</span>
       {options.map(opt => (
         <div key={opt.key} style={{ display:'flex', alignItems:'center', gap:4 }}>
           <label style={{ color:'var(--text3)', fontSize:11 }}>{opt.label}</label>
@@ -80,7 +82,7 @@ function FilterBar({ filters, onChange, options }) {
       ))}
       {Object.values(filters).some(v => v && v !== 'all') && (
         <button onClick={() => onChange('__reset__', null)}
-          style={{ background:'transparent', color:'#E24B4A', border:'1px solid #E24B4A', borderRadius:6, padding:'4px 10px', fontSize:11, cursor:'pointer' }}>
+          style={{ background:'transparent', color:'#C2302F', border:'1px solid #C2302F', borderRadius:6, padding:'4px 10px', fontSize:11, cursor:'pointer' }}>
           ✕ Clear
         </button>
       )}
@@ -93,13 +95,13 @@ function Section({ title, subtitle, onExport, children }) {
     <div style={{ background:'var(--card-bg)', border:'1px solid var(--border)', borderRadius:14, padding:22, marginBottom:20 }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:4 }}>
         <div>
-          <h2 style={{ color:'var(--text)', fontSize:15, fontWeight:600, margin:0 }}>{title}</h2>
+          <h2 style={{ color:'var(--text)', fontSize:34, margin:0 }}>{title}</h2>
           {subtitle && <p style={{ color:'var(--text3)', fontSize:12, margin:'3px 0 0' }}>{subtitle}</p>}
         </div>
         {onExport && (
           <button onClick={onExport}
-            style={{ background:'var(--green-bg)', color:'var(--green)', border:'1px solid var(--green)', borderRadius:7, padding:'5px 12px', fontSize:11, fontWeight:500, cursor:'pointer', display:'flex', alignItems:'center', gap:5, flexShrink:0 }}>
-            📥 Export to Excel
+            style={{ background:'var(--card-bg)', color:'var(--text)', border:'1px solid var(--border)', borderRadius:8, padding:'6px 12px', fontSize:12, fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', gap:6, flexShrink:0 }}>
+            <Download size={14} strokeWidth={1.8} color="var(--gold-text)"/> Export to Excel
           </button>
         )}
       </div>
@@ -308,41 +310,25 @@ export default function Analytics() {
     <div style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
 
       {/* ── HEADER ── */}
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:20 }}>
-        <div>
-          <h1 style={{ color:'var(--text)', fontSize:22, fontWeight:600, margin:0 }}>Analytics</h1>
-          <p style={{ color:'var(--text3)', fontSize:13, margin:'4px 0 0' }}>
-            {kpis.total} work orders · {techs.length} technicians · {stores.length} branches
-          </p>
-        </div>
-        <div style={{ display:'flex', gap:8, alignItems:'center' }}>
-          <span style={{ color:'var(--text3)', fontSize:12 }}>Show data for:</span>
-          <select value={period} onChange={e => setPeriod(e.target.value)} style={{ ...inp, fontWeight:500 }}>
-            <option value="week">This week</option>
-            <option value="month">This month</option>
-            <option value="3month">Last 3 months</option>
-            <option value="all">All time</option>
-          </select>
-        </div>
-      </div>
+      <PageHeader title="Analytics" subtitle={`${kpis.total} work orders · ${techs.length} technicians · ${stores.length} branches`}>
+        <span style={{ color:'var(--text3)', fontSize:12.5 }}>Show data for</span>
+        <select value={period} onChange={e => setPeriod(e.target.value)} style={{ ...inp, height:38, fontWeight:500 }}>
+          <option value="week">This week</option>
+          <option value="month">This month</option>
+          <option value="3month">Last 3 months</option>
+          <option value="all">All time</option>
+        </select>
+      </PageHeader>
 
       {/* ── KPI CARDS ── */}
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(6,1fr)', gap:10, marginBottom:20 }}>
-        {[
-          { label:'Total Work Orders', value:kpis.total,       sub:'in selected period',        color:'var(--blue)',  bg:'var(--blue-bg)' },
-          { label:'Closed / Completed', value:kpis.closed,     sub:`${kpis.total>0?Math.round(kpis.closed/kpis.total*100):0}% closure rate`, color:'var(--green)', bg:'var(--green-bg)' },
-          { label:'SLA Compliance',    value:kpis.slaRate+'%', sub:'of WOs within SLA target',  color:kpis.slaRate>=80?'var(--green)':kpis.slaRate>=60?'var(--amber)':'#E24B4A', bg:kpis.slaRate>=80?'var(--green-bg)':kpis.slaRate>=60?'var(--amber-bg)':'#fdeaea' },
-          { label:'SLA Breached',      value:kpis.breached,    sub:'exceeded response time',    color:'#E24B4A',      bg:'#fdeaea' },
-          { label:'Avg Close Time',    value:kpis.avgHrs+'h',  sub:'from open to closed',       color:'var(--purple)', bg:'#F7F1E6' },
-          { label:'Unassigned WOs',    value:kpis.unassigned,  sub:'need technician assignment',color:kpis.unassigned>0?'var(--amber)':'var(--green)', bg:kpis.unassigned>0?'var(--amber-bg)':'var(--green-bg)' },
-        ].map(k => (
-          <div key={k.label} style={{ background:k.bg, border:`1px solid ${k.color}33`, borderRadius:12, padding:'14px 12px' }}>
-            <div style={{ color:k.color, fontSize:26, fontWeight:700 }}>{k.value}</div>
-            <div style={{ color:k.color, fontSize:12, fontWeight:500, marginTop:2 }}>{k.label}</div>
-            <div style={{ color:k.color, fontSize:10, opacity:0.7, marginTop:3 }}>{k.sub}</div>
-          </div>
-        ))}
-      </div>
+      <StatTiles min={150} items={[
+        { label:'Total work orders', value:kpis.total,       sub:'in selected period' },
+        { label:'Closed / completed', value:kpis.closed,     sub:`${kpis.total>0?Math.round(kpis.closed/kpis.total*100):0}% closure rate`, dot:'#16805F' },
+        { label:'SLA compliance',    value:kpis.slaRate+'%', sub:'of jobs within SLA target', dot: kpis.slaRate>=80?'#16805F':kpis.slaRate>=60?'#C98A1B':'#C2302F' },
+        { label:'SLA breached',      value:kpis.breached,    sub:'exceeded response time',    dot:'#C2302F' },
+        { label:'Avg close time',    value:kpis.avgHrs+'h',  sub:'from open to closed',       dot:'#C5A572' },
+        { label:'Unassigned',        value:kpis.unassigned,  sub:'need a technician',         dot: kpis.unassigned>0?'#C98A1B':'#16805F' },
+      ]}/>
 
       {/* ── 1. CATEGORY ── */}
       <Section
@@ -363,12 +349,12 @@ export default function Analytics() {
             <YAxis tick={{ fontSize:10, fill:'var(--text3)' }} allowDecimals={false}/>
             <Tooltip content={<CustomTooltip/>}/>
             <Legend wrapperStyle={{ fontSize:11, paddingTop:10 }}/>
-            <Bar dataKey="total"      name="Total"       fill="#6B8573" radius={[4,4,0,0]}>
+            <Bar dataKey="total"      name="Total"       fill="#C5A572" radius={[4,4,0,0]}>
               {catData.map((_,i) => <Cell key={i} fill={CAT_COLORS[i % CAT_COLORS.length]}/>)}
               <LabelList dataKey="total" position="top" style={{ fontSize:10, fill:'var(--text3)' }}/>
             </Bar>
             <Bar dataKey="closed"     name="Closed ✓"    fill="#16805F" radius={[4,4,0,0]}/>
-            <Bar dataKey="breached"   name="SLA Breached" fill="#E24B4A" radius={[4,4,0,0]}/>
+            <Bar dataKey="breached"   name="SLA Breached" fill="#C2302F" radius={[4,4,0,0]}/>
           </BarChart>
         </ResponsiveContainer>
       </Section>
@@ -376,7 +362,7 @@ export default function Analytics() {
       {/* ── 2. BRANCH ── */}
       <Section
         title="Work Orders by Branch"
-        subtitle={topBranch ? `🏆 Highest volume: ${topBranch.fullName} — ${topBranch.total} WOs this period` : 'No data yet'}
+        subtitle={topBranch ? `Highest volume: ${topBranch.fullName} — ${topBranch.total} WOs this period` : 'No data yet'}
         onExport={() => exportCSV('WO_Branch', ['Branch','Total','Closed','Open','SLA Breached','Closure Rate %'],
           branchData.map(d => [d.fullName, d.total, d.closed, d.open, d.breached, d.total>0?Math.round(d.closed/d.total*100)+'%':'0%']))}>
         <FilterBar filters={branchFilters} onChange={(k,v) => handleFilter('branch',k,v)}
@@ -392,11 +378,11 @@ export default function Analytics() {
             <YAxis type="category" dataKey="name" tick={{ fontSize:10, fill:'var(--text3)' }} width={90}/>
             <Tooltip content={<CustomTooltip/>}/>
             <Legend wrapperStyle={{ fontSize:11 }}/>
-            <Bar dataKey="total"    name="Total"       fill="#A9844F" radius={[0,4,4,0]}>
+            <Bar dataKey="total"    name="Total"       fill="#C5A572" radius={[0,4,4,0]}>
               <LabelList dataKey="total" position="right" style={{ fontSize:10, fill:'var(--text3)' }}/>
             </Bar>
             <Bar dataKey="closed"   name="Closed ✓"    fill="#16805F" radius={[0,4,4,0]}/>
-            <Bar dataKey="breached" name="SLA Breached" fill="#E24B4A" radius={[0,4,4,0]}/>
+            <Bar dataKey="breached" name="SLA Breached" fill="#C2302F" radius={[0,4,4,0]}/>
           </BarChart>
         </ResponsiveContainer>
       </Section>
@@ -434,7 +420,7 @@ export default function Analytics() {
                     {[
                       { label:'Assigned',  value:t.assigned,         color:'var(--blue)' },
                       { label:'Closed',    value:t.closed,           color:'var(--green)' },
-                      { label:'Breached',  value:t.breached,         color:'#E24B4A' },
+                      { label:'Breached',  value:t.breached,         color:'#C2302F' },
                       { label:'Avg Time',  value:t.avgHrs+'h',       color:'var(--text2)' },
                     ].map(k => (
                       <div key={k.label} style={{ background:'var(--card-bg)', borderRadius:7, padding:'6px 8px' }}>
@@ -447,10 +433,10 @@ export default function Analytics() {
                   <div style={{ marginTop:10 }}>
                     <div style={{ display:'flex', justifyContent:'space-between', marginBottom:3 }}>
                       <span style={{ color:'var(--text3)', fontSize:10 }}>SLA Rate</span>
-                      <span style={{ color:t.slaRate>=80?'var(--green)':t.slaRate>=60?'var(--amber)':'#E24B4A', fontSize:11, fontWeight:600 }}>{t.slaRate}%</span>
+                      <span style={{ color:t.slaRate>=80?'var(--green)':t.slaRate>=60?'var(--amber)':'#C2302F', fontSize:11, fontWeight:600 }}>{t.slaRate}%</span>
                     </div>
                     <div style={{ height:6, background:'var(--border)', borderRadius:3 }}>
-                      <div style={{ width:t.slaRate+'%', height:'100%', background:t.slaRate>=80?'var(--green)':t.slaRate>=60?'var(--amber)':'#E24B4A', borderRadius:3, transition:'width 0.5s' }}/>
+                      <div style={{ width:t.slaRate+'%', height:'100%', background:t.slaRate>=80?'var(--green)':t.slaRate>=60?'var(--amber)':'#C2302F', borderRadius:3, transition:'width 0.5s' }}/>
                     </div>
                     <div style={{ display:'flex', justifyContent:'space-between', marginTop:3 }}>
                       <span style={{ color:'var(--text3)', fontSize:10 }}>Closure Rate</span>
@@ -470,11 +456,11 @@ export default function Analytics() {
                 <XAxis dataKey="name" tick={{ fontSize:11, fill:'var(--text3)' }} tickFormatter={v => v.split(' ')[0]}/>
                 <YAxis tick={{ fontSize:10, fill:'var(--text3)' }} allowDecimals={false}/>
                 <Tooltip content={<CustomTooltip/>}/>
-                <Bar dataKey="assigned" name="Assigned" fill="#A9844F" radius={[4,4,0,0]}>
+                <Bar dataKey="assigned" name="Assigned" fill="#C5A572" radius={[4,4,0,0]}>
                   <LabelList dataKey="assigned" position="top" style={{ fontSize:10, fill:'var(--text3)' }}/>
                 </Bar>
                 <Bar dataKey="closed"   name="Closed"   fill="#16805F" radius={[4,4,0,0]}/>
-                <Bar dataKey="breached" name="Breached"  fill="#E24B4A" radius={[4,4,0,0]}/>
+                <Bar dataKey="breached" name="Breached"  fill="#C2302F" radius={[4,4,0,0]}/>
                 <Legend wrapperStyle={{ fontSize:11 }}/>
               </BarChart>
             </ResponsiveContainer>
@@ -505,7 +491,7 @@ export default function Analytics() {
                 {slaData.map((d,i) => <Cell key={i} fill={P_COLORS[d.name]+'aa'}/>)}
                 <LabelList dataKey="onTime" position="top" style={{ fontSize:10, fill:'var(--text3)' }}/>
               </Bar>
-              <Bar dataKey="breached" name="Breached ✗"  fill="#E24B4A" radius={[4,4,0,0]}/>
+              <Bar dataKey="breached" name="Breached ✗"  fill="#C2302F" radius={[4,4,0,0]}/>
               <Legend wrapperStyle={{ fontSize:11 }}/>
             </BarChart>
           </ResponsiveContainer>
@@ -517,10 +503,10 @@ export default function Analytics() {
                     <span style={{ background:P_COLORS[d.name]+'22', color:P_COLORS[d.name], fontSize:12, padding:'2px 8px', borderRadius:6, fontWeight:700, marginRight:8 }}>{d.name}</span>
                     <span style={{ color:'var(--text3)', fontSize:11 }}>SLA: {SLA_HOURS[d.name] >= 24 ? Math.floor(SLA_HOURS[d.name]/9)+ ' days' : SLA_HOURS[d.name]+'h'}</span>
                   </div>
-                  <span style={{ color:d.rate>=80?'var(--green)':d.rate>=60?'var(--amber)':'#E24B4A', fontSize:16, fontWeight:700 }}>{d.rate}%</span>
+                  <span style={{ color:d.rate>=80?'var(--green)':d.rate>=60?'var(--amber)':'#C2302F', fontSize:16, fontWeight:700 }}>{d.rate}%</span>
                 </div>
                 <div style={{ height:8, background:'var(--border)', borderRadius:4 }}>
-                  <div style={{ width:d.rate+'%', height:'100%', background:d.rate>=80?'var(--green)':d.rate>=60?'var(--amber)':'#E24B4A', borderRadius:4, transition:'width 0.5s' }}/>
+                  <div style={{ width:d.rate+'%', height:'100%', background:d.rate>=80?'var(--green)':d.rate>=60?'var(--amber)':'#C2302F', borderRadius:4, transition:'width 0.5s' }}/>
                 </div>
                 <div style={{ display:'flex', justifyContent:'space-between', marginTop:4, fontSize:11, color:'var(--text3)' }}>
                   <span>✓ {d.onTime} on time</span>
@@ -548,10 +534,10 @@ export default function Analytics() {
         {/* Explain the chart */}
         <div style={{ display:'flex', gap:8, marginBottom:12, flexWrap:'wrap' }}>
           {[
-            { color:'#6B8573', label:'Total WOs created that month' },
+            { color:'#C5A572', label:'Total WOs created that month' },
             { color:'#16805F', label:'Closed/completed that month' },
-            { color:'#EF9F27', label:'Still open that month' },
-            { color:'#E24B4A', label:'SLA breached (dashed)' },
+            { color:'#C98A1B', label:'Still open that month' },
+            { color:'#C2302F', label:'SLA breached (dashed)' },
           ].map(l => (
             <div key={l.label} style={{ display:'flex', alignItems:'center', gap:5, fontSize:11, color:'var(--text3)' }}>
               <div style={{ width:24, height:3, background:l.color, borderRadius:2 }}/>
@@ -565,17 +551,17 @@ export default function Analytics() {
             <XAxis dataKey="name" tick={{ fontSize:11, fill:'var(--text3)' }}/>
             <YAxis tick={{ fontSize:10, fill:'var(--text3)' }} allowDecimals={false}/>
             <Tooltip content={<CustomTooltip/>}/>
-            <Line type="monotone" dataKey="total"    name="Total"         stroke="#6B8573" strokeWidth={2.5} dot={{ r:4, fill:'#6B8573' }} activeDot={{ r:6 }}/>
+            <Line type="monotone" dataKey="total"    name="Total"         stroke="#C5A572" strokeWidth={2.5} dot={{ r:4, fill:'#C5A572' }} activeDot={{ r:6 }}/>
             <Line type="monotone" dataKey="closed"   name="Closed"        stroke="#16805F" strokeWidth={2.5} dot={{ r:4, fill:'#16805F' }} activeDot={{ r:6 }}/>
-            <Line type="monotone" dataKey="open"     name="Open"          stroke="#EF9F27" strokeWidth={2} dot={{ r:3 }}/>
-            <Line type="monotone" dataKey="breached" name="SLA Breached"  stroke="#E24B4A" strokeWidth={2} dot={{ r:3 }} strokeDasharray="5 3"/>
-            <Line type="monotone" dataKey="P1"       name="P1 Critical"   stroke="#E24B4A" strokeWidth={1.5} dot={{ r:3 }} strokeDasharray="2 4"/>
+            <Line type="monotone" dataKey="open"     name="Open"          stroke="#C98A1B" strokeWidth={2} dot={{ r:3 }}/>
+            <Line type="monotone" dataKey="breached" name="SLA Breached"  stroke="#C2302F" strokeWidth={2} dot={{ r:3 }} strokeDasharray="5 3"/>
+            <Line type="monotone" dataKey="P1"       name="P1 Critical"   stroke="#C2302F" strokeWidth={1.5} dot={{ r:3 }} strokeDasharray="2 4"/>
             <Legend wrapperStyle={{ fontSize:11, paddingTop:8 }}/>
           </LineChart>
         </ResponsiveContainer>
         {/* Insight note */}
         <div style={{ marginTop:12, background:'var(--blue-bg)', border:'1px solid var(--blue)', borderRadius:8, padding:'10px 14px', fontSize:12, color:'var(--blue)' }}>
-          💡 <strong>How to read this:</strong> When "Total" is high but "Closed" is low, your team has a backlog. When "SLA Breached" rises, response times are slipping. A healthy month shows Total ≈ Closed and Breached near zero.
+          <strong>How to read this:</strong> When "Total" is high but "Closed" is low, your team has a backlog. When "SLA Breached" rises, response times are slipping. A healthy month shows Total ≈ Closed and Breached near zero.
         </div>
       </Section>
 

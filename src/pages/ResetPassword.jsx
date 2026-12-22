@@ -64,7 +64,7 @@ export default function ResetPassword() {
 
           {success ? (
             <div style={s.ok}>
-              ✅ Password updated successfully!<br/><br/>
+              Password updated successfully!<br/><br/>
               Redirecting to login in 3 seconds...
             </div>
           ) : validSession ? (

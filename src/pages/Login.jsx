@@ -144,7 +144,7 @@ export default function Login() {
     box:   { background:'#0E1E18', border:'1px solid #24392F', borderRadius:16, padding:32 },
     err:   { background:'#2d1b1b', border:'1px solid #f85149', borderRadius:8, padding:'10px 14px', marginBottom:16, color:'#f85149', fontSize:13, lineHeight:1.5 },
     ok:    { background:'#1d2f26', border:'1px solid var(--green)', borderRadius:8, padding:'14px 16px', marginBottom:16, color:'var(--green)', fontSize:13, lineHeight:1.6 },
-    warn:  { background:'#2d2208', border:'1px solid #EF9F27', borderRadius:8, padding:'10px 14px', marginBottom:16, color:'#EF9F27', fontSize:13 },
+    warn:  { background:'#2d2208', border:'1px solid #C98A1B', borderRadius:8, padding:'10px 14px', marginBottom:16, color:'#C98A1B', fontSize:13 },
     label: { display:'block', color:'#A9BDB3', fontSize:13, marginBottom:6 },
     inp:   { width:'100%', background:'#08130F', border:'1px solid #24392F', borderRadius:8, padding:'10px 14px', color:'#EEF2EE', fontSize:14, outline:'none', boxSizing:'border-box' },
     btn:   { width:'100%', color:'white', border:'none', borderRadius:8, padding:'12px', fontSize:15, fontWeight:500, transition:'background 0.2s' },
@@ -216,12 +216,12 @@ export default function Login() {
               </p>
               {error && <div style={s.err}>{error}</div>}
               {lockoutRemaining > 0 && (
-                <div style={s.warn}>🔒 Locked for {lockoutRemaining} more minute{lockoutRemaining > 1 ? 's' : ''}.</div>
+                <div style={s.warn}>Locked for {lockoutRemaining} more minute{lockoutRemaining > 1 ? 's' : ''}.</div>
               )}
               {resetSent ? (
                 <>
                   <div style={s.ok}>
-                    ✅ Reset link sent to <strong>{resetEmail}</strong><br/><br/>
+                    Reset link sent to <strong>{resetEmail}</strong><br/><br/>
                     Check your inbox and click the link. It expires in 1 hour.
                   </div>
                   {attemptsLeft < MAX_ATTEMPTS && attemptsLeft > 0 && (
@@ -244,8 +244,8 @@ export default function Login() {
                       placeholder="you@company.com"/>
                   </div>
                   {attemptsLeft < MAX_ATTEMPTS && attemptsLeft > 0 && (
-                    <div style={{ color:'#EF9F27', fontSize:12, marginBottom:12 }}>
-                      ⚠ {attemptsLeft} attempt{attemptsLeft !== 1 ? 's' : ''} remaining before 10-minute lockout
+                    <div style={{ color:'#C98A1B', fontSize:12, marginBottom:12 }}>
+                      {attemptsLeft} attempt{attemptsLeft !== 1 ? 's' : ''} remaining before 10-minute lockout
                     </div>
                   )}
                   <button type="submit" disabled={resetLoading || lockoutRemaining > 0}

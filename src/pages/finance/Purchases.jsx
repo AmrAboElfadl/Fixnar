@@ -143,7 +143,7 @@ export function BillEditor({ id }) {
       if (approve) { const { error } = await supabase.from('fin_bills').update({ status: 'approved' }).eq('id', bid); if (hasErr(error)) throw error }
       setFile(null)
       if (!bill.id) navigate(`/finance/bills/${bid}`, { replace: true }); else await load()
-      setMsg({ type: 'ok', text: approve ? '✅ Bill approved and posted to the accounts.' : '✅ Saved.' })
+      setMsg({ type: 'ok', text: approve ? 'Bill approved and posted to the accounts.' : 'Saved.' })
     } catch (e) { setMsg({ text: e.message || String(e) }) } finally { setBusy('') }
   }
   async function voidBill() {
@@ -171,9 +171,9 @@ export function BillEditor({ id }) {
           <Pill status={bill.status} labels={BILL_STATUS}/>
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {editable && <button onClick={() => save(false)} disabled={!!busy} style={BTN}>💾 Save draft</button>}
+          {editable && <button onClick={() => save(false)} disabled={!!busy} style={BTN}>Save draft</button>}
           {editable && <button onClick={() => save(true)} disabled={!!busy} style={PRIMARY}>✔ Approve & post</button>}
-          {['approved', 'partially_paid'].includes(bill.status) && <button onClick={() => setPayOpen(true)} style={PRIMARY}>💸 Pay</button>}
+          {['approved', 'partially_paid'].includes(bill.status) && <button onClick={() => setPayOpen(true)} style={PRIMARY}>Pay</button>}
           {['approved'].includes(bill.status) && !pays.length && <button onClick={voidBill} style={DANGER}>Void</button>}
           {bill.id && editable && <button onClick={delDraft} style={DANGER}>Delete draft</button>}
         </div>
@@ -190,7 +190,7 @@ export function BillEditor({ id }) {
           <Field label="For client (job cost)"><select value={bill.client_id || ''} onChange={e => set('client_id', e.target.value)} disabled={!editable} style={INP}><option value="">— overhead —</option>{clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
           <Field label="Attach vendor invoice (PDF/photo)">
             {editable ? <input type="file" accept="image/*,application/pdf" onChange={e => setFile(e.target.files?.[0] || null)} style={{ fontSize: 12 }}/> : null}
-            {fileUrl && <a href={fileUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--blue)' }}>📎 View attachment</a>}
+            {fileUrl && <a href={fileUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--blue)' }}>View attachment</a>}
           </Field>
           <Field label="Notes" span><input value={bill.notes || ''} onChange={e => set('notes', e.target.value)} style={INP} disabled={!editable}/></Field>
         </div>
