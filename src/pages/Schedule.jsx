@@ -4,7 +4,9 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { useLive } from '../lib/useLive'
-import { Lock, Users } from 'lucide-react'
+import { Lock, Users, Sparkles, RefreshCw, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { PageHeader, Btn, StatTiles } from '../components/lux'
+import { getSLAStatus } from '../lib/sla'
 
 const P_COLORS = { P1:'#C2302F', P2:'#C98A1B', P3:'#6B8573', P4:'#16805F' }
 const STATUS_CFG = {
@@ -422,6 +424,7 @@ export default function Schedule() {
   const woByTech = {}
   const dayWOs  = wos.filter(wo => wo.scheduled_date === day)
   const backlog = wos.filter(wo => !wo.scheduled_date && !['completed','closed'].includes(wo.status))
+  const openBreached = wos.filter(wo => !['completed','closed'].includes(wo.status) && getSLAStatus(wo.priority, wo.created_at, wo.status, wo.sla_due_at)?.status === 'breached').length
   dayWOs.forEach(wo => {
     const key = wo.assigned_to || 'unassigned'
     if (!woByTech[key]) woByTech[key] = []
@@ -455,38 +458,49 @@ export default function Schedule() {
     <div style={{color:'var(--text)'}}>
 
       {/* Header */}
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20,flexWrap:'wrap',gap:12}}>
-        <div>
-          <h2 style={{margin:0,fontSize:34,fontWeight:600}}>Dispatch Board</h2>
-          <p style={{margin:'4px 0 0',color:'var(--text3)',fontSize:13}}>
-            {Object.values(techLocs).length} active · {techs.length} technicians ·{' '}
-            auto-planned daily 9am–6pm · max {MAX_PER_DAY} jobs per technician · valid SLA first
-          </p>
+      <PageHeader title="Dispatch Board"
+        subtitle={`${Object.values(techLocs).length} active · ${techs.length} technicians · auto-planned daily 9am–6pm · max ${MAX_PER_DAY} jobs per technician · valid SLA first`}>
+        {isAdmin && <Btn icon={Users} onClick={()=>setShowAssign(true)}>Tech coverage</Btn>}
+        <Btn icon={RefreshCw} onClick={fetchAll}>Refresh</Btn>
+        <Btn icon={CalendarDays} onClick={()=>navigate('/my-schedule')}>30-day list</Btn>
+        {isStaff && <Btn kind="primary" icon={Sparkles} onClick={autoPlan} disabled={planning} title="Re-plan all open jobs: valid SLA first, 9am–6pm, max 8 per technician per day">{planning ? 'Planning…' : 'Auto-plan'}</Btn>}
+      </PageHeader>
+
+      {/* Smart summary */}
+      <StatTiles items={[
+        { label: day === localDay(new Date()) ? 'Jobs today' : 'Jobs this day', value: dayWOs.length, dot:'#16805F', sub: `${techs.length} technician${techs.length===1?'':'s'}` },
+        { label:'Not scheduled yet', value: backlog.length, dot: backlog.length ? '#C98A1B' : '#16805F', sub: backlog.length ? 'press Auto-plan' : 'all planned' },
+        { label:'Past SLA, still open', value: openBreached, dot: openBreached ? '#C2302F' : '#16805F', sub:'need attention first' },
+        { label:'Technicians online', value: `${Object.values(techLocs).length}/${techs.length}`, dot:'#C5A572', sub:'sharing live location' },
+      ]}/>
+
+      {/* Technician load for the chosen day */}
+      {view !== 'map' && techs.length > 0 && (
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(210px, 1fr))',gap:10,marginBottom:16}}>
+          {techs.map(t => {
+            const n = dayWOs.filter(w => w.assigned_to === t.id || (w.helper_ids || []).includes(t.id)).length
+            const pct = Math.min(100, n / MAX_PER_DAY * 100)
+            const col = n >= MAX_PER_DAY ? 'var(--red)' : n >= MAX_PER_DAY * 0.75 ? 'var(--amber)' : 'var(--green)'
+            return (
+              <div key={t.id} style={{background:'var(--card-bg)',border:'1px solid var(--border)',borderRadius:12,padding:'12px 14px'}}>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:8}}>
+                  <span style={{fontSize:13,fontWeight:600,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{t.full_name}</span>
+                  <span style={{fontSize:12,color:'var(--text3)',whiteSpace:'nowrap'}}><b style={{color:'var(--text)',fontWeight:600}}>{n}</b> / {MAX_PER_DAY} jobs</span>
+                </div>
+                <div style={{height:5,background:'var(--bg3)',borderRadius:3,marginTop:9,overflow:'hidden'}}><div style={{width:`${pct}%`,height:'100%',background:col,borderRadius:3}}/></div>
+              </div>
+            )
+          })}
         </div>
-        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-          {isAdmin && (
-            <button onClick={()=>setShowAssign(true)} style={{background:'var(--green)',color:'white',border:'none',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',fontWeight:600}}>
-              Tech Coverage
-            </button>
-          )}
-          {isStaff && (
-            <button onClick={autoPlan} disabled={planning} title="Re-plan all open jobs: valid SLA first, 9am–6pm, max 8 per technician per day"
-              style={{background:'var(--blue)',color:'white',border:'none',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',fontWeight:600,opacity:planning?0.6:1}}>
-              {planning ? 'Planning…' : 'Auto-plan'}
-            </button>
-          )}
-          <button onClick={fetchAll} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',color:'var(--text)'}}>
-            ↻ Refresh
-          </button>
-          <button onClick={()=>navigate('/my-schedule')} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',color:'var(--text)'}}>
-            30-day list
-          </button>
+      )}
+
+      {/* View switch */}
+      <div style={{display:'flex',justifyContent:'flex-end',marginBottom:10}}>
+        <div role="radiogroup" aria-label="View" style={{display:'flex',gap:2,background:'var(--bg3)',border:'1px solid var(--border)',borderRadius:9,padding:2}}>
           {['day','week','month','map'].map(v => (
-            <button key={v} onClick={()=>setView(v)} style={{
-              background:view===v?'var(--green)':'var(--surface)',
-              color:view===v?'white':'var(--text)',
-              border:`1px solid ${view===v?'var(--green)':'var(--border)'}`,
-              borderRadius:8,padding:'8px 14px',fontSize:13,cursor:'pointer',fontWeight:600,
+            <button key={v} role="radio" aria-checked={view===v} onClick={()=>setView(v)} style={{
+              border:'none',borderRadius:7,padding:'6px 14px',cursor:'pointer',fontSize:12.5,fontWeight:view===v?600:500,
+              background:view===v?'var(--card-bg)':'transparent',color:view===v?'var(--text)':'var(--text3)',boxShadow:view===v?'var(--shadow)':'none',
             }}>
               {{day:'Day',week:'Week',month:'Month',map:'Map'}[v]}
             </button>
@@ -498,7 +512,7 @@ export default function Schedule() {
 
       {view!=='map' && (
         <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:12,flexWrap:'wrap'}}>
-          <button onClick={()=>shiftDay(-1)} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 12px',cursor:'pointer',color:'var(--text)'}}>←</button>
+          <button onClick={()=>shiftDay(-1)} aria-label="Previous" style={{background:'var(--card-bg)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 9px',cursor:'pointer',color:'var(--text)',display:'flex'}}><ChevronLeft size={16}/></button>
           <div style={{fontWeight:700,fontSize:15,minWidth:210,textAlign:'center'}}>
             {(() => {
               const dt = parseYmd(day)
@@ -508,7 +522,7 @@ export default function Schedule() {
               return dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}) + (dt.getDay()===0 ? ' · day off' : '')
             })()}
           </div>
-          <button onClick={()=>shiftDay(1)} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 12px',cursor:'pointer',color:'var(--text)'}}>→</button>
+          <button onClick={()=>shiftDay(1)} aria-label="Next" style={{background:'var(--card-bg)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 9px',cursor:'pointer',color:'var(--text)',display:'flex'}}><ChevronRight size={16}/></button>
           {day !== localDay(new Date()) && <button onClick={()=>setDay(localDay(new Date()))} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 12px',cursor:'pointer',color:'var(--text)',fontSize:12}}>Today</button>}
           <input type="date" value={day} onChange={e=>e.target.value&&setDay(e.target.value)} style={{background:'var(--input-bg)',border:'1px solid var(--border)',borderRadius:8,padding:'5px 8px',color:'var(--text)',fontSize:12}}/>
           {view==='day' && <span style={{fontSize:12,color:'var(--text3)'}}>{dayWOs.length} job{dayWOs.length===1?'':'s'} this day</span>}

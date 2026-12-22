@@ -2,10 +2,11 @@ import { useEffect, useState, useRef } from 'react'
 import { supabase, fetchAllRows } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import SLABadge from '../components/SLABadge'
+import { getSLAStatus } from '../lib/sla'
 import { useLive } from '../lib/useLive'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { PageHeader, Btn, StatTiles, Pill, P_DOT, TH } from '../components/lux'
-import { Download, Plus, Search, SlidersHorizontal, X, ClipboardList } from 'lucide-react'
+import { Download, Plus, Search, SlidersHorizontal, X, ClipboardList, List, Columns3 } from 'lucide-react'
 
 const STATUSES = ['open','travelling','arrived','in_progress','on_hold','completed','closed']
 const P_COLORS = { P1:'#C2302F', P2:'#C98A1B', P3:'#6B8573', P4:'#16805F' }
@@ -175,6 +176,65 @@ function exportToExcel(data) {
   document.body.removeChild(link); URL.revokeObjectURL(url)
 }
 
+// SLA state of one job: 'breached' | 'warning' | 'ok' | 'completed'
+function slaState(w) {
+  const r = getSLAStatus(w.priority, w.created_at, w.status, w.sla_due_at)
+  return r ? r.status : 'ok'
+}
+
+// Board view: one column per stage, newest first
+const BOARD_COLS = [
+  { key:'open',        label:'Open',        statuses:['open'],                 dot:'#C98A1B' },
+  { key:'onway',       label:'On the way',  statuses:['travelling','arrived'], dot:'#7A8B6F' },
+  { key:'in_progress', label:'In progress', statuses:['in_progress'],          dot:'#16805F' },
+  { key:'on_hold',     label:'On hold',     statuses:['on_hold'],              dot:'#C2302F' },
+  { key:'completed',   label:'Completed',   statuses:['completed'],            dot:'#C5A572' },
+  { key:'closed',      label:'Closed',      statuses:['closed'],               dot:'#9A9488' },
+]
+
+function BoardCard({ wo, onOpen }) {
+  const st = slaState(wo)
+  return (
+    <div onClick={onOpen} style={{ background:'var(--card-bg)', border:'1px solid var(--border)', borderLeft:`3px solid ${st==='breached' ? 'var(--red)' : st==='warning' ? 'var(--amber)' : 'var(--border)'}`, borderRadius:10, padding:'11px 12px', cursor:'pointer', marginBottom:8 }}
+      onMouseEnter={e => e.currentTarget.style.boxShadow='0 6px 18px rgba(26,26,23,0.07)'}
+      onMouseLeave={e => e.currentTarget.style.boxShadow='none'}>
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8, marginBottom:6 }}>
+        <Pill dot={P_DOT[wo.priority]}>{wo.priority}</Pill>
+        <span style={{ fontSize:11, color:'var(--text3)' }}>{new Date(wo.created_at).toLocaleDateString('en-GB', { day:'numeric', month:'short' })}</span>
+      </div>
+      <div style={{ fontSize:13, fontWeight:600, color:'var(--text)', lineHeight:1.35, display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden' }}>{wo.title}</div>
+      <div style={{ fontSize:12, color:'var(--text3)', marginTop:4, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{wo.stores?.name || '—'}</div>
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:8, gap:8 }}>
+        <span style={{ fontSize:12, color: wo.tech_name ? 'var(--text2)' : 'var(--text3)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{wo.tech_name || wo.vendor_name || 'Unassigned'}</span>
+        {st === 'breached' && <span style={{ fontSize:11.5, fontWeight:600, color:'var(--red)' }}>Breached</span>}
+        {st === 'warning' && <span style={{ fontSize:11.5, fontWeight:600, color:'var(--amber)' }}>At risk</span>}
+      </div>
+    </div>
+  )
+}
+
+function Board({ list, onOpen }) {
+  return (
+    <div style={{ display:'grid', gridTemplateColumns:`repeat(${BOARD_COLS.length}, minmax(220px, 1fr))`, gap:12, overflowX:'auto', paddingBottom:6 }}>
+      {BOARD_COLS.map(c => {
+        const items = list.filter(w => c.statuses.includes(w.status))
+        const shown = c.key === 'closed' ? items.slice(0, 20) : items
+        return (
+          <div key={c.key} style={{ background:'var(--bg3)', borderRadius:12, padding:10, minHeight:200 }}>
+            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'2px 4px 10px' }}>
+              <span className="fx-cap" style={{ display:'flex', alignItems:'center', gap:6, color:'var(--text2)' }}><i style={{ width:7, height:7, borderRadius:'50%', background:c.dot, display:'inline-block' }}/>{c.label}</span>
+              <span style={{ fontSize:12, fontWeight:600, color:'var(--text3)' }}>{items.length}</span>
+            </div>
+            {shown.map(w => <BoardCard key={w.id} wo={w} onOpen={() => onOpen(w.id)}/>)}
+            {items.length === 0 && <div style={{ fontSize:12, color:'var(--text3)', padding:'14px 4px' }}>Nothing here</div>}
+            {shown.length < items.length && <div style={{ fontSize:12, color:'var(--text3)', padding:'4px' }}>+{items.length - shown.length} older — use the list view</div>}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 const EMPTY = {
   category:'', subcategory:'', fault:'',
   asset_id:'', store_id:'', assigned_to:'',
@@ -212,6 +272,9 @@ export default function WorkOrders() {
   const [filterCategory,  setFilterCategory]  = useState('all')   // ← NEW
   const [filterDateFrom,  setFilterDateFrom]  = useState('')
   const [filterDateTo,    setFilterDateTo]    = useState('')
+  const [filterSla,       setFilterSla]       = useState('all')   // all | risk | breached
+  const [view,            setView]            = useState(() => { try { return localStorage.getItem('fixnar_wo_view') || 'list' } catch { return 'list' } })
+  function pickView(v) { setView(v); try { localStorage.setItem('fixnar_wo_view', v) } catch { /* private mode */ } }
   const [showFilters,     setShowFilters]     = useState(false)
 
   useEffect(() => {
@@ -383,6 +446,7 @@ export default function WorkOrders() {
     if (filterStore !== 'all' && w.store_id !== filterStore) return false
     if (filterVendor !== 'all' && w.vendor_name !== filterVendor) return false   // ← NEW
     if (filterCategory !== 'all' && w.category !== filterCategory) return false  // ← NEW
+    if (filterSla !== 'all') { const st = slaState(w); if (filterSla === 'breached' ? st !== 'breached' : st !== 'warning') return false }
     if (filterDateFrom) {
       const created = new Date(w.created_at)
       if (created < new Date(filterDateFrom)) return false
@@ -403,10 +467,11 @@ export default function WorkOrders() {
     onHold:     wos.filter(w=>w.status==='on_hold').length,
     completed:  wos.filter(w=>['completed','closed'].includes(w.status)).length,
     assigned:   wos.filter(w=>w.assigned_to).length,
-    breached:   wos.filter(w=>!['closed','completed'].includes(w.status)).length,
+    breached:   wos.filter(w=>slaState(w)==='breached').length,
+    atRisk:     wos.filter(w=>slaState(w)==='warning').length,
   }
 
-  const activeFilters = [filterStatus,filterPriority,filterTech,filterStore,filterVendor,filterCategory,filterDateFrom,filterDateTo]
+  const activeFilters = [filterStatus,filterPriority,filterTech,filterStore,filterVendor,filterCategory,filterDateFrom,filterDateTo,filterSla]
     .filter(f=>f&&f!=='all').length
 
   const subcategories = form.category ? Object.keys(CATEGORIES[form.category]?.subcategories || {}) : []
@@ -436,13 +501,14 @@ export default function WorkOrders() {
       </PageHeader>
 
       {/* ── SUMMARY CARDS ── */}
-      <StatTiles min={120} items={[
-        { label:'Total',       value: counts.total,      active: filterStatus==='all' && filterTech==='all', onClick: () => { setFilterStatus('all'); setFilterTech('all') } },
+      <StatTiles min={118} items={[
+        { label:'Total',       value: counts.total,      active: filterStatus==='all' && filterTech==='all' && filterSla==='all', onClick: () => { setFilterStatus('all'); setFilterTech('all'); setFilterSla('all') } },
         { label:'Open',        value: counts.open,       dot:'#C98A1B', active: filterStatus==='open',        onClick: () => setFilterStatus(f => f === 'open' ? 'all' : 'open') },
         { label:'In progress', value: counts.inProgress, dot:'#16805F', active: filterStatus==='in_progress', onClick: () => setFilterStatus(f => f === 'in_progress' ? 'all' : 'in_progress') },
         { label:'On hold',     value: counts.onHold,     dot:'#C2302F', active: filterStatus==='on_hold',     onClick: () => setFilterStatus(f => f === 'on_hold' ? 'all' : 'on_hold') },
+        { label:'At risk',     value: counts.atRisk,     dot:'#C98A1B', sub:'75%+ of SLA used', active: filterSla==='risk',     onClick: () => setFilterSla(f => f === 'risk' ? 'all' : 'risk') },
+        { label:'Breached',    value: counts.breached,   dot:'#C2302F', sub:'past SLA, still open', active: filterSla==='breached', onClick: () => setFilterSla(f => f === 'breached' ? 'all' : 'breached') },
         { label:'Completed',   value: counts.completed,  dot:'#9A9488', active: filterStatus==='completed',   onClick: () => setFilterStatus(f => f === 'completed' ? 'all' : 'completed') },
-        { label:'Assigned',    value: counts.assigned,   dot:'#C5A572' },
         { label:'Unassigned',  value: wos.length - counts.assigned, active: filterTech==='unassigned', onClick: () => setFilterTech(f => f === 'unassigned' ? 'all' : 'unassigned') },
       ]}/>
 
@@ -462,14 +528,23 @@ export default function WorkOrders() {
           </button>
 
           {activeFilters > 0 && (
-            <button onClick={() => { setFilterStatus('all'); setFilterPriority('all'); setFilterTech('all'); setFilterStore('all'); setFilterVendor('all'); setFilterCategory('all'); setFilterDateFrom(''); setFilterDateTo('') }}
+            <button onClick={() => { setFilterStatus('all'); setFilterPriority('all'); setFilterTech('all'); setFilterStore('all'); setFilterVendor('all'); setFilterCategory('all'); setFilterDateFrom(''); setFilterDateTo(''); setFilterSla('all') }}
               style={{ background:'transparent', color:'var(--red)', border:'1px solid var(--red)', borderRadius:8, padding:'8px 12px', fontSize:12, cursor:'pointer', display:'flex', alignItems:'center', gap:5 }}>
               <X size={14}/> Clear all
             </button>
           )}
 
-          <div style={{ marginLeft:'auto', color:'var(--text3)', fontSize:12 }}>
-            {filtered.length} result{filtered.length !== 1 ? 's' : ''}
+          <div style={{ marginLeft:'auto', display:'flex', alignItems:'center', gap:12 }}>
+            <span style={{ color:'var(--text3)', fontSize:12 }}>{filtered.length} result{filtered.length !== 1 ? 's' : ''}</span>
+            <div role="radiogroup" aria-label="View" style={{ display:'flex', gap:2, background:'var(--bg3)', border:'1px solid var(--border)', borderRadius:9, padding:2 }}>
+              {[['list','List',List],['board','Board',Columns3]].map(([v,l,I]) => (
+                <button key={v} role="radio" aria-checked={view===v} onClick={() => pickView(v)}
+                  style={{ display:'flex', alignItems:'center', gap:6, border:'none', borderRadius:7, padding:'6px 11px', cursor:'pointer', fontSize:12.5, fontWeight: view===v ? 600 : 500,
+                    background: view===v ? 'var(--card-bg)' : 'transparent', color: view===v ? 'var(--text)' : 'var(--text3)', boxShadow: view===v ? 'var(--shadow)' : 'none' }}>
+                  <I size={15} strokeWidth={1.75}/>{l}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -659,7 +734,10 @@ export default function WorkOrders() {
         </div>
       )}
 
+      {view === 'board' && !loading && <Board list={filtered} onOpen={id => navigate(`/work-orders/${id}`)}/>}
+
       {/* ── TABLE ── */}
+      {view === 'list' && (
       <div style={{ background:'var(--card-bg)', border:'1px solid var(--border)', borderRadius:14, overflowX:'auto' }}>
         {loading ? (
           <div style={{ padding:48, textAlign:'center', color:'var(--text3)' }}>Loading work orders...</div>
@@ -760,9 +838,10 @@ export default function WorkOrders() {
           </table>
         )}
       </div>
+      )}
 
       {/* Footer count */}
-      {filtered.length > 0 && (
+      {view === 'list' && filtered.length > 0 && (
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:12, color:'var(--text3)', fontSize:12 }}>
           <span>Showing {filtered.length} of {wos.length} work orders</span>
           <button onClick={() => exportToExcel(filtered)}

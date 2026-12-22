@@ -326,3 +326,4 @@ body {
 .fx-bento .fx-span-c2 { grid-column: span 2; }
 @media (max-width: 1200px) { .fx-bento { grid-template-columns: 1fr 1fr; } .fx-bento .fx-span-r2 { grid-row: auto; } }
 @media (max-width: 640px)  { .fx-bento { grid-template-columns: 1fr; } .fx-bento .fx-span-c2 { grid-column: auto; } }
+@media (max-width: 900px) { .fx-ppm-top { grid-template-columns: 1fr !important; } }
