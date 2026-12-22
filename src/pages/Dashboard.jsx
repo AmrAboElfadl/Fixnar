@@ -58,7 +58,7 @@ function Ring({ pct }) {
       <circle cx="70" cy="70" r={r} fill="none" stroke="var(--bg3)" strokeWidth="12"/>
       <circle cx="70" cy="70" r={r} fill="none" stroke={GOLD} strokeWidth="12" strokeLinecap="round"
         strokeDasharray={`${c * pct / 100} ${c}`} transform="rotate(-90 70 70)"/>
-      <text x="70" y="79" textAnchor="middle" fontSize="28" fontWeight="500" fill="var(--text)" style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>{pct}%</text>
+      <text x="70" y="79" textAnchor="middle" fontSize="28" fontWeight="500" fill="var(--text)" style={{ fontFamily:'var(--font)' }}>{pct}%</text>
     </svg>
   )
 }

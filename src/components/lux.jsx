@@ -1,11 +1,11 @@
-// Shared building blocks for the EPD luxury look (emerald + gold, Inter + Cormorant).
+// Shared building blocks for the EPD luxury look (emerald + gold, Source Sans 3).
 // Plain inline styles + theme CSS variables, so Light / Dark / Retro / Pro all keep working.
 import { CircleCheck, CircleAlert, Clock } from 'lucide-react'
 
 export const P_DOT = { P1:'#C2302F', P2:'#C98A1B', P3:'#7A8B6F', P4:'#16805F' }
 export const STATUS_DOT = { open:'#C98A1B', travelling:'#7A8B6F', arrived:'#7A8B6F', in_progress:'#16805F', on_hold:'#C2302F', completed:'#16805F', closed:'#9A9488', pending:'#C98A1B', done:'#16805F', overdue:'#C2302F' }
 
-// Page title (serif) + subtitle on the left, actions on the right
+// Page title (bold sans) + subtitle on the left, actions on the right
 export function PageHeader({ title, subtitle, children }) {
   return (
     <div style={{ display:'flex', alignItems:'flex-end', justifyContent:'space-between', gap:16, flexWrap:'wrap', marginBottom:22 }}>
@@ -69,7 +69,7 @@ export function SlaText({ state, children }) {
   return <span style={{ display:'inline-flex', alignItems:'center', gap:5, color, fontSize:12.5, fontWeight:600, whiteSpace:'nowrap' }}><I size={14} strokeWidth={1.8}/>{children}</span>
 }
 
-// White card with optional serif title row
+// White card with optional title row
 export function Panel({ title, action, children, style, bodyStyle }) {
   return (
     <div style={{ background:'var(--card-bg)', border:'1px solid var(--border)', borderRadius:14, overflow:'hidden', ...style }}>

@@ -304,10 +304,10 @@ export default function Analytics() {
 
   const inp = { background:'var(--input-bg)', border:'1px solid var(--border)', borderRadius:7, padding:'6px 10px', color:'var(--text)', fontSize:12, cursor:'pointer', outline:'none' }
 
-  if (loading) return <div style={{ color:'var(--text3)', padding:48, textAlign:'center', fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>Loading analytics...</div>
+  if (loading) return <div style={{ color:'var(--text3)', padding:48, textAlign:'center', fontFamily:'var(--font)' }}>Loading analytics...</div>
 
   return (
-    <div style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
+    <div style={{ fontFamily:'var(--font)' }}>
 
       {/* ── HEADER ── */}
       <PageHeader title="Analytics" subtitle={`${kpis.total} work orders · ${techs.length} technicians · ${stores.length} branches`}>

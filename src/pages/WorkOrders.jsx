@@ -491,7 +491,7 @@ export default function WorkOrders() {
   const sel = { ...inp, cursor:'pointer' }
 
   return (
-    <div style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
+    <div style={{ fontFamily:'var(--font)' }}>
 
       {/* ── HEADER ── */}
       <PageHeader title={isVendor ? 'My Jobs' : 'Work Orders'}

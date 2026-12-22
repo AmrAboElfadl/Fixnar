@@ -38,13 +38,13 @@ function ProtectedRoute({ children, roles }) {
   const location = useLocation()
   if (loading || (user && !profile && !profileError)) return (
     <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', alignItems:'center', justifyContent:'center' }}>
-      <div style={{ color:'var(--green)', fontSize:14, fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>Loading {BRAND.name}...</div>
+      <div style={{ color:'var(--green)', fontSize:14, fontFamily:'var(--font)' }}>Loading {BRAND.name}...</div>
     </div>
   )
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }}/>
   if (!hasModule(moduleOfPath(location.pathname))) return <Navigate to="/" replace/>
   if (!profile) return (
-    <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', alignItems:'center', justifyContent:'center', padding:20, fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
+    <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', alignItems:'center', justifyContent:'center', padding:20, fontFamily:'var(--font)' }}>
       <div style={{ background:'var(--surface)', border:'1px solid var(--border)', borderRadius:14, padding:28, maxWidth:420, textAlign:'center', color:'var(--text)' }}>
         <div style={{ fontSize:40, marginBottom:10 }}><Lock size={16} strokeWidth={1.75}/></div>
         <h3 style={{ margin:'0 0 8px' }}>No access yet</h3>
@@ -133,7 +133,7 @@ function AssetScanRoute({ page }) {
   const id = decodeURIComponent(pathname.split('/')[2] || '')
   if (loading || (user && !profile && !profileError)) return (
     <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', alignItems:'center', justifyContent:'center' }}>
-      <div style={{ color:'var(--green)', fontSize:14, fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>Loading {BRAND.name}...</div>
+      <div style={{ color:'var(--green)', fontSize:14, fontFamily:'var(--font)' }}>Loading {BRAND.name}...</div>
     </div>
   )
   if (user && profile && INTERNAL.includes(profile.role) && hasModule('assets')) return page(<AssetScan/>, INTERNAL)

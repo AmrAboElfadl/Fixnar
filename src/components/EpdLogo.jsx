@@ -22,7 +22,7 @@ export function EpdWordmark({ size = 16, color = 'var(--text)', className, compa
       <span style={{ fontFamily:"'Cormorant Garamond', Georgia, serif", fontWeight:600, fontSize:size * 1.3, letterSpacing:'0.16em', color }}>EPD</span>
       {!compact && <>
         <span className="epd-sub" style={{ width:1, height:size * 0.9, background:color, opacity:0.3 }}/>
-        <span className="epd-sub" style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif", fontWeight:600, fontSize:Math.max(9, size * 0.5), letterSpacing:'0.3em', color:'var(--gold-text, #8C6A3F)' }}>FACILITIES</span>
+        <span className="epd-sub" style={{ fontFamily:'var(--font)', fontWeight:600, fontSize:Math.max(9, size * 0.5), letterSpacing:'0.3em', color:'var(--gold-text, #8C6A3F)' }}>FACILITIES</span>
       </>}
     </span>
   )

@@ -255,7 +255,7 @@
 @media (prefers-reduced-motion: reduce) { [data-theme="retro"] body::after { display: none; } }
 
 body {
-  font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  font-family: var(--font);
   -webkit-font-smoothing: antialiased;
   background: var(--bg);
   color: var(--text);
@@ -296,14 +296,13 @@ body {
 @media (max-width: 600px) { .fx-topbar .epd-sub { display: none !important; } }
 
 /* ── EPD luxury look (light + dark themes) ───────────────────────────── */
-:root { --serif: 'Cormorant Garamond', Georgia, serif; }
+:root { --serif: 'Cormorant Garamond', Georgia, serif; --font: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, sans-serif; }
 [data-theme="light"] .fx-main h1, [data-theme="light"] .fx-main h2,
 [data-theme="dark"] .fx-main h1, [data-theme="dark"] .fx-main h2,
 :root:not([data-theme]) .fx-main h1, :root:not([data-theme]) .fx-main h2 {
-  font-family: var(--serif) !important; font-weight: 600 !important; letter-spacing: 0.005em;
-  font-size-adjust: 0.47;  /* Cormorant runs small: match Inter's x-height so short titles read well */
+  font-family: var(--font) !important; font-weight: 700 !important; letter-spacing: -0.01em;
 }
-.fx-serif { font-family: var(--serif); font-weight: 600; letter-spacing: 0.005em; }
+.fx-serif { font-family: var(--font); font-weight: 600; letter-spacing: 0.005em; }
 .fx-cap { text-transform: uppercase; letter-spacing: 0.13em; font-size: 10.5px; font-weight: 600; color: var(--text3); }
 
 /* Emerald sidebar: its own dark palette so every control inside it reads well */
