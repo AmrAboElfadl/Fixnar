@@ -64,7 +64,7 @@ export default function WorkOrderReport() {
       <div className="sheet" translate="no" dir="ltr" style={{ width:794, maxWidth:'100%', margin:'0 auto', background:'#fff', color:'#111', padding:28, boxShadow:'0 2px 12px rgba(0,0,0,.12)', fontFamily:"'DM Sans', Arial, sans-serif" }}>
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', borderBottom:'2px solid #1D9E75', paddingBottom:12, marginBottom:14 }}>
           <div>
-            <div style={{ fontSize:20, fontWeight:800, color:'var(--green)' }}>Fixnar</div>
+            <div style={{ fontSize:20, fontWeight:800, color:'var(--green)' }}>EPD</div>
             <div style={{ fontSize:11, color:'#666' }}>Maintenance job report</div>
           </div>
           <div style={{ textAlign:'right', fontSize:12 }}>

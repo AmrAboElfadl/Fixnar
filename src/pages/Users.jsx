@@ -109,7 +109,7 @@ export default function Users() {
   const [sqlFallback,setSqlFallback]= useState('')
 
   // Invite form state
-  const [form, setForm] = useState({ email:'', name:'', role:'technician', password:'Fixnar2024!', vendor_id:'' })
+  const [form, setForm] = useState({ email:'', name:'', role:'technician', password:'EPD2024!', vendor_id:'' })
   const [vendors, setVendors] = useState([])
   const [inviteStores, setInviteStores] = useState([])
 
@@ -215,7 +215,7 @@ export default function Users() {
       }
       flash(`✅ ${form.name} created! Login: ${email} / ${form.password}`)
       setShowInvite(false)
-      setForm({ email:'', name:'', role:'technician', password:'Fixnar2024!', vendor_id:'' })
+      setForm({ email:'', name:'', role:'technician', password:'EPD2024!', vendor_id:'' })
       setInviteStores([])
       loadAll()
     })

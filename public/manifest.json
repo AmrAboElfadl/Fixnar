@@ -1,6 +1,6 @@
 {
-  "name": "Fixnar — Maintenance Management",
-  "short_name": "Fixnar",
+  "name": "EPD — Maintenance Management",
+  "short_name": "EPD",
   "description": "Work orders, PPM and assets for F&B branches",
   "start_url": "/",
   "scope": "/",

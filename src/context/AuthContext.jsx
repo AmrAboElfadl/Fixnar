@@ -13,7 +13,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let done = false
 
-    // FAILSAFE: never let "Loading Fixnar..." hang forever.
+    // FAILSAFE: never let "Loading EPD..." hang forever.
     // If anything stalls (network, getSession never resolves), force-resolve at 8s.
     const failsafe = setTimeout(() => {
       if (!done) {
@@ -80,7 +80,7 @@ export function AuthProvider({ children }) {
           setProfileError(null)
         } else {
           setProfile(null)
-          setProfileError('Your account has no Fixnar profile yet. Ask the admin to give you access.')
+          setProfileError('Your account has no EPD profile yet. Ask the admin to give you access.')
         }
       } catch (e) {
         console.error('Profile error (threw):', e)

@@ -134,7 +134,7 @@ function UsersTab() {
   const [editing,setEditing]= useState(null)
   const [saving, setSaving] = useState(false)
   const [msg,    setMsg]    = useState('')
-  const [newUser,setNewUser] = useState({ email:'', name:'', role:'technician', password:'Fixnar2024!' })
+  const [newUser,setNewUser] = useState({ email:'', name:'', role:'technician', password:'EPD2024!' })
   const [showNew,setShowNew] = useState(false)
   const [sqlBox, setSqlBox]  = useState('')
 

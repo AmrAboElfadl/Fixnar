@@ -69,7 +69,7 @@ export default function NotificationBell() {
 
   // Unread count in the browser tab title
   useEffect(() => {
-    const base = 'Fixnar'
+    const base = 'EPD'
     document.title = unread > 0 ? `(${unread}) ${base}` : base
   }, [unread])
 
