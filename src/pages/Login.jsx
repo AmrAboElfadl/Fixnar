@@ -140,7 +140,7 @@ export default function Login() {
   }
 
   const s = {
-    wrap:  { minHeight:'100vh', background:'#08130F', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:"'Inter Variable', 'Inter', sans-serif" },
+    wrap:  { minHeight:'100vh', background:'#08130F', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--font)' },
     box:   { background:'#0E1E18', border:'1px solid #24392F', borderRadius:16, padding:32 },
     err:   { background:'#2d1b1b', border:'1px solid #f85149', borderRadius:8, padding:'10px 14px', marginBottom:16, color:'#f85149', fontSize:13, lineHeight:1.5 },
     ok:    { background:'#1d2f26', border:'1px solid var(--green)', borderRadius:8, padding:'14px 16px', marginBottom:16, color:'var(--green)', fontSize:13, lineHeight:1.6 },

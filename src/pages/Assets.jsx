@@ -90,7 +90,7 @@ export default function Assets() {
 
   // ── STORES LIST VIEW ──
   if (view === 'stores') return (
-    <div style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
+    <div style={{ fontFamily:'var(--font)' }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:20 }}>
         <div>
           <h1 style={{ color:'#e6edf3', fontSize:34, fontWeight:600, margin:0 }}>Stores</h1>
@@ -140,7 +140,7 @@ export default function Assets() {
 
   // ── STORE DETAIL VIEW ──
   if (view === 'store-detail' && selectedStore) return (
-    <div style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
+    <div style={{ fontFamily:'var(--font)' }}>
       {/* Breadcrumb */}
       <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:20 }}>
         <button onClick={goBack} style={{ background:'transparent', border:'none', color:'#6b7280', cursor:'pointer', fontSize:13, padding:0 }}>
@@ -247,7 +247,7 @@ export default function Assets() {
 
   // ── STORE ASSETS VIEW ──
   if (view === 'store-assets' && selectedStore) return (
-    <div style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>
+    <div style={{ fontFamily:'var(--font)' }}>
       {/* Breadcrumb */}
       <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:20 }}>
         <button onClick={() => { setView('stores'); setSelectedStore(null) }} style={{ background:'transparent', border:'none', color:'#6b7280', cursor:'pointer', fontSize:13, padding:0 }}>

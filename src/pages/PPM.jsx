@@ -37,7 +37,7 @@ function ScheduleRing({ pct }) {
     <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label={`${pct}% on schedule`}>
       <circle cx="60" cy="60" r={r} fill="none" stroke="var(--bg3)" strokeWidth="11"/>
       <circle cx="60" cy="60" r={r} fill="none" stroke="#C5A572" strokeWidth="11" strokeLinecap="round" strokeDasharray={`${c * pct / 100} ${c}`} transform="rotate(-90 60 60)"/>
-      <text x="60" y="68" textAnchor="middle" fontSize="24" fontWeight="500" fill="var(--text)" style={{ fontFamily:"'Inter Variable', 'Inter', sans-serif" }}>{pct}%</text>
+      <text x="60" y="68" textAnchor="middle" fontSize="24" fontWeight="500" fill="var(--text)" style={{ fontFamily:'var(--font)' }}>{pct}%</text>
     </svg>
   )
 }
