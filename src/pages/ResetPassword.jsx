@@ -33,12 +33,12 @@ export default function ResetPassword() {
   }
 
   const s = {
-    wrap: { minHeight:'100vh', background:'#0d1117', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:"'Inter Variable', 'Inter', sans-serif" },
-    box: { background:'#161b22', border:'1px solid #30363d', borderRadius:16, padding:32 },
+    wrap: { minHeight:'100vh', background:'#08130F', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:"'Inter Variable', 'Inter', sans-serif" },
+    box: { background:'#0E1E18', border:'1px solid #24392F', borderRadius:16, padding:32 },
     err: { background:'#2d1b1b', border:'1px solid #f85149', borderRadius:8, padding:'12px 16px', marginBottom:16, color:'#f85149', fontSize:13 },
     ok: { background:'#1d2f26', border:'1px solid var(--green)', borderRadius:8, padding:'16px', marginBottom:16, color:'var(--green)', fontSize:13, lineHeight:1.6, textAlign:'center' },
-    label: { display:'block', color:'#8b949e', fontSize:13, marginBottom:6 },
-    inp: { width:'100%', background:'#0d1117', border:'1px solid #30363d', borderRadius:8, padding:'10px 14px', color:'#e6edf3', fontSize:14, outline:'none', boxSizing:'border-box' },
+    label: { display:'block', color:'#A9BDB3', fontSize:13, marginBottom:6 },
+    inp: { width:'100%', background:'#08130F', border:'1px solid #24392F', borderRadius:8, padding:'10px 14px', color:'#EEF2EE', fontSize:14, outline:'none', boxSizing:'border-box' },
     btn: { width:'100%', color:'white', border:'none', borderRadius:8, padding:'12px', fontSize:15, fontWeight:500, cursor:'pointer' },
   }
 
@@ -57,7 +57,7 @@ export default function ResetPassword() {
         </div>
 
         <div style={s.box}>
-          <h2 style={{ color:'#e6edf3', fontSize:18, fontWeight:500, margin:'0 0 8px' }}>Set new password</h2>
+          <h2 style={{ color:'#EEF2EE', fontSize:18, fontWeight:500, margin:'0 0 8px' }}>Set new password</h2>
           <p style={{ color:'#6b7280', fontSize:13, margin:'0 0 24px', lineHeight:1.6 }}>Choose a strong password for your account.</p>
 
           {error && <div style={s.err}>{error}</div>}
@@ -75,7 +75,7 @@ export default function ResetPassword() {
               </div>
               <div style={{ marginBottom:24 }}>
                 <label style={s.label}>Confirm new password</label>
-                <input type="password" value={confirm} onChange={e => setConfirm(e.target.value)} required style={{ ...s.inp, border: confirm && confirm !== password ? '1px solid #f85149' : '1px solid #30363d' }} placeholder="Repeat your password"/>
+                <input type="password" value={confirm} onChange={e => setConfirm(e.target.value)} required style={{ ...s.inp, border: confirm && confirm !== password ? '1px solid #f85149' : '1px solid #24392F' }} placeholder="Repeat your password"/>
               </div>
               <button type="submit" disabled={loading || !password || !confirm} style={{ ...s.btn, background: loading || !password || !confirm ? '#0E4A38' : '#16805F', cursor: loading || !password || !confirm ? 'not-allowed' : 'pointer' }}>
                 {loading ? 'Updating...' : 'Set new password'}
