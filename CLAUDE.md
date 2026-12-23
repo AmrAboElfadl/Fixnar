@@ -1,6 +1,6 @@
 # Fixnar — notes for Claude
 
-CMMS for F&B maintenance (18 UAE branches). Live: https://fixnar.vercel.app
+CMMS for F&B maintenance (18 UAE branches). Live: https://epd-cmms.vercel.app
 
 ## Stack
 - React 18 + React Router 6, Create React App (`react-scripts build`), plain inline styles + CSS variables in `src/index.css`

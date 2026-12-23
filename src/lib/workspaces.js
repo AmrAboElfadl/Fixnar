@@ -1,5 +1,5 @@
 // Every company that uses this site, each with its own separate database.
-// One link (fixnar.vercel.app): a user signs in and lands in the workspace(s) where their email exists.
+// One link (epd-cmms.vercel.app; the old fixnar.vercel.app still works): a user signs in and lands in the workspace(s) where their email exists.
 // Anon keys are public by design (they ship in every Supabase web app); security is the database's RLS.
 const ALL_MODULES = null // null = every module
 
