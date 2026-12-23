@@ -504,7 +504,7 @@ function SettingsTab() {
           ['🟢 Supabase Dashboard', 'https://supabase.com/dashboard',        '#16805F'],
           ['⚫ GitHub Repository',   'https://github.com/AmrAboElfadl/Fixnar','#24292e'],
           ['🔺 Vercel Dashboard',   'https://vercel.com/dashboard',           '#000'],
-          ['🌐 Live Site',           'https://fixnar.vercel.app',              '#A9844F'],
+          ['🌐 Live Site',           'https://epd-cmms.vercel.app',              '#A9844F'],
         ].map(([label,url,bg])=>(
           <a key={label} href={url} target="_blank" rel="noreferrer"
             style={{background:bg,color:'white',borderRadius:10,padding:'14px 16px',textDecoration:'none',fontWeight:600,fontSize:13,display:'block'}}>
